@@ -1,14 +1,15 @@
 package aggbench.scafi2.programs
 
-import aggbench.scafi2.workload.Benchmark
+import aggbench.scafi2.workload.{Benchmark, Params}
 
 object Programs {
-  def of(benchmark: Benchmark): BenchmarkProgram = benchmark match {
+  def of(benchmark: Benchmark, params: Params): BenchmarkProgram = benchmark match {
     case Benchmark.Noop         => new Noop
     case Benchmark.StateCounter => new StateCounter
     case Benchmark.NbrMin       => new NbrMin
     case Benchmark.Gradient     => new Gradient
     case Benchmark.Channel      => new Channel
+    case Benchmark.CallDepth    => new CallDepth(params.depth)
   }
 }
 
@@ -42,4 +43,12 @@ final class Channel extends BenchmarkProgram {
 
   private def gossipMin(local: Double): Double =
     share(Unreachable)((_, nbrValue) => math.min(local, foldhood(Unreachable)(math.min)(nbrValue())))
+}
+
+final class CallDepth(depth: Int) extends BenchmarkProgram {
+  override def main(): Double = nested(depth, mid().toDouble)
+
+  private def nested(level: Int, value: Double): Double =
+    if (level <= 1) nbrMin(value) + 1
+    else align("d")(_ => nested(level - 1, value)) + 1
 }

@@ -51,7 +51,7 @@ final class Network private (
 object Network {
   def build(topology: Topology, benchmark: Benchmark, params: Params): Network =
     new Network(
-      program = Programs.of(benchmark),
+      program = Programs.of(benchmark, params),
       neighbourhoods = topology.devices.map(device => device +: topology.neighbors(device)),
       sensors = Sensors.of(topology, params.payloadLength)
     )
