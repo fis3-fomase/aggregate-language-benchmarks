@@ -34,6 +34,8 @@ std::unique_ptr<network> make_network(benchmark workload, topology const& graph,
         return make<workloads::call_depth>(graph, params);
     case benchmark::comm_width:
         return make<workloads::comm_width>(graph, params);
+    case benchmark::domain_branch:
+        return make<workloads::domain_branch>(graph, params);
     default:
         throw std::logic_error("benchmark not implemented yet");
     }

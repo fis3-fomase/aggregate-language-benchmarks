@@ -1,6 +1,7 @@
 #pragma once
 
 #include <algorithm>
+#include <bit>
 #include <cmath>
 #include <limits>
 #include <vector>
@@ -53,7 +54,6 @@ FUN real_t min_of_neighbors(ARGS, real_t value) {
 FUN_EXPORT min_of_neighbors_t = common::export_list<nbr_t<real_t>>;
 
 //! `depth` nested aggregate calls (each one an alignment scope) around a neighbor minimum.
-// NOLINTNEXTLINE(misc-no-recursion): the call_depth workload is recursive by definition.
 FUN real_t nested(ARGS, int depth, real_t value) {
     CODE
     if (depth <= 1) {
@@ -62,6 +62,18 @@ FUN real_t nested(ARGS, int depth, real_t value) {
     return nested(CALL, depth - 1, value) + 1;
 }
 FUN_EXPORT nested_t = min_of_neighbors_t;
+
+//! `level` nested branches on the bits of `partition` around a neighbor minimum: devices of
+//! different partitions end up in different domains and do not align.
+FUN real_t tree(ARGS, unsigned level, unsigned partition, real_t value) {
+    CODE
+    if (level == 0) {
+        return min_of_neighbors(CALL, value);
+    }
+    bool const bit = ((partition >> (level - 1U)) & 1U) != 0;
+    return split(CALL, bit, [&] { return tree(CALL, level - 1U, partition, value); });
+}
+FUN_EXPORT tree_t = min_of_neighbors_t;
 
 //! Workloads: each one names its export types and its aggregate entry point `run`.
 namespace workloads {
@@ -147,6 +159,17 @@ struct comm_width {
             total += min_of_neighbors(CALL, base + static_cast<real_t>(k));
         }
         return total;
+    }
+};
+
+struct domain_branch {
+    using exports = tree_t;
+
+    FUN static real_t run(ARGS) {
+        CODE
+        auto const branches = static_cast<unsigned>(node.net.storage(tags::branches{}));
+        auto const levels = static_cast<unsigned>(std::bit_width(branches - 1));
+        return tree(CALL, levels, node.uid % branches, static_cast<real_t>(node.uid));
     }
 };
 

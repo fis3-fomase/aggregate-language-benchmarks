@@ -121,3 +121,7 @@ TEST_CASE("call_depth matches the golden results") {
 TEST_CASE("comm_width matches the golden results") {
     check_matches_golden_results("comm_width");
 }
+
+TEST_CASE("domain_branch matches the golden results") {
+    check_matches_golden_results("domain_branch");
+}
