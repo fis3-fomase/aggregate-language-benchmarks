@@ -40,6 +40,8 @@ type Field = number | Distribution | null;
 
 export interface MetricDefinition {
   readonly id: MetricId;
+  /** Column name in CSV exports (snake case, unit included). */
+  readonly column: string;
   readonly label: string;
   readonly unit: Unit;
   readonly unitLabel: string;
@@ -58,6 +60,7 @@ const MODE_OF_SECTION: Readonly<Record<Section, MeasurementMode>> = {
 export const METRICS: readonly MetricDefinition[] = [
   {
     id: 'wall',
+    column: 'wall_ns_per_node_round',
     label: 'Wall time',
     unit: 'ns',
     unitLabel: 'ns / node-round',
@@ -68,6 +71,7 @@ export const METRICS: readonly MetricDefinition[] = [
   },
   {
     id: 'cpu',
+    column: 'cpu_ns_per_node_round',
     label: 'CPU time',
     unit: 'ns',
     unitLabel: 'ns / node-round',
@@ -78,6 +82,7 @@ export const METRICS: readonly MetricDefinition[] = [
   },
   {
     id: 'cold',
+    column: 'cold_round_ns_per_node',
     label: 'Cold round',
     unit: 'ns',
     unitLabel: 'ns / node',
@@ -88,6 +93,7 @@ export const METRICS: readonly MetricDefinition[] = [
   },
   {
     id: 'throughput',
+    column: 'node_rounds_per_second',
     label: 'Throughput',
     unit: 'rate',
     unitLabel: 'node-rounds / s',
@@ -98,6 +104,7 @@ export const METRICS: readonly MetricDefinition[] = [
   },
   {
     id: 'rss',
+    column: 'peak_rss_mib',
     label: 'Peak RSS',
     unit: 'MiB',
     unitLabel: 'MiB',
@@ -108,6 +115,7 @@ export const METRICS: readonly MetricDefinition[] = [
   },
   {
     id: 'retained',
+    column: 'retained_bytes_per_node',
     label: 'Retained memory',
     unit: 'bytes',
     unitLabel: 'bytes / node',
@@ -118,6 +126,7 @@ export const METRICS: readonly MetricDefinition[] = [
   },
   {
     id: 'alloc',
+    column: 'alloc_bytes_per_node_round',
     label: 'Allocation',
     unit: 'bytes',
     unitLabel: 'bytes / node-round',
@@ -128,6 +137,7 @@ export const METRICS: readonly MetricDefinition[] = [
   },
   {
     id: 'packet',
+    column: 'packet_bytes_per_node',
     label: 'Packet size',
     unit: 'bytes',
     unitLabel: 'bytes / node',
@@ -138,6 +148,7 @@ export const METRICS: readonly MetricDefinition[] = [
   },
   {
     id: 'delivered',
+    column: 'delivered_bytes_per_link',
     label: 'Delivered bytes',
     unit: 'bytes',
     unitLabel: 'bytes / link',
@@ -148,6 +159,7 @@ export const METRICS: readonly MetricDefinition[] = [
   },
   {
     id: 'exports',
+    column: 'export_entries_per_node',
     label: 'Export entries',
     unit: 'count',
     unitLabel: 'entries / node',
