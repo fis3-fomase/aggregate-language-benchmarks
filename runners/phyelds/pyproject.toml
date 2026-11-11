@@ -1,0 +1,43 @@
+[project]
+name = "aggbench-phyelds"
+version = "0.1.0"
+description = "Phyelds runner of the Aggregate Computing microbenchmarks (CPython, CPython free-threaded, MicroPython)"
+readme = "README.md"
+requires-python = ">=3.14"
+license = "Apache-2.0"
+dependencies = [
+    "phyelds==10.0.1",
+]
+
+[dependency-groups]
+dev = [
+    "jsonschema==4.26.0",
+    "mypy==2.4.1",
+    "pytest==9.2.0",
+    "ruff==0.17.4",
+]
+
+[build-system]
+requires = ["hatchling==1.33.0"]
+build-backend = "hatchling.build"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = ["-ra", "--strict-markers"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py314"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "N", "UP", "B", "SIM", "RUF", "PTH", "PL"]
+ignore = ["PLR2004"]
+
+[tool.mypy]
+strict = true
+python_version = "3.14"
+files = ["src", "tests"]
+
+[[tool.mypy.overrides]]
+module = ["phyelds", "phyelds.*"]
+ignore_missing_imports = true
