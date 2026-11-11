@@ -1,4 +1,11 @@
-"""The workloads, as Phyelds ``@aggregate`` programs (see ``docs/runner-contract.md``)."""
+"""
+The workloads, as Phyelds ``@aggregate`` programs (see ``docs/runner-contract.md``).
+
+No ``@aggregate`` function calls itself: on CPython, ``@aggregate`` runs a rewritten copy of
+the function in which the recursive call skips the alignment point of the function, while
+MicroPython, rewritten at build time, enters it. Recursion goes through plain functions
+instead, so that both runtimes align the same paths.
+"""
 
 import math
 from collections.abc import Callable
@@ -73,9 +80,8 @@ def call_depth(params: Params) -> float:
     return nested(params.depth, float(local_id()))
 
 
-@aggregate
 def nested(depth: int, value: float) -> float:
-    """``depth`` nested alignment scopes around a neighbor minimum of ``value``, plus one each."""
+    """Neighbor minimum of ``value`` under ``depth - 1`` nested alignment scopes, plus one each."""
     if depth <= 1:
         return neighbors(value).min() + 1
     with align("d"):
@@ -108,14 +114,16 @@ def branch_levels(branches: int) -> int:
     return levels
 
 
-@aggregate
 def tree(level: int, partition: int, value: float) -> float:
-    """
-    Neighbor minimum of ``value`` after ``level`` branches on the bits of ``partition``: both
-    arms do the same on purpose, only the branch alignment separates the domains.
-    """
+    """Neighbor minimum of ``value`` after ``level`` branches on the bits of ``partition``."""
     if level == 0:
         return neighbors(value).min()
+    return branch_on_bit(level, partition, value)
+
+
+@aggregate
+def branch_on_bit(level: int, partition: int, value: float) -> float:
+    """Both arms do the same on purpose: only the branch alignment separates the domains."""
     if (partition >> (level - 1)) & 1:
         return tree(level - 1, partition, value)
     else:
