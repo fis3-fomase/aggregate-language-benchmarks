@@ -11,8 +11,9 @@ object Benchmark {
   case object CallDepth extends Benchmark("call_depth")
   case object CommWidth extends Benchmark("comm_width")
   case object DomainBranch extends Benchmark("domain_branch")
+  case object VectorPayload extends Benchmark("vector_payload")
 
-  val values: Seq[Benchmark] = Seq(Noop, StateCounter, NbrMin, Gradient, Channel, CallDepth, CommWidth, DomainBranch)
+  val values: Seq[Benchmark] = Seq(Noop, StateCounter, NbrMin, Gradient, Channel, CallDepth, CommWidth, DomainBranch, VectorPayload)
 
   def fromName(name: String): Option[Benchmark] = values.find(_.name == name)
 }

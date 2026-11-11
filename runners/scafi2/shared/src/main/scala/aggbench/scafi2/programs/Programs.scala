@@ -12,6 +12,7 @@ object Programs {
     case Benchmark.CallDepth    => new CallDepth(params.depth)
     case Benchmark.CommWidth    => new CommWidth(params.width)
     case Benchmark.DomainBranch => new DomainBranch(params.branches)
+    case Benchmark.VectorPayload => new VectorPayload
   }
 }
 
@@ -76,4 +77,16 @@ final class DomainBranch(branches: Int) extends BenchmarkProgram {
       )
 
   private def bit(number: Int, position: Int): Boolean = ((number >> position) & 1) == 1
+}
+
+final class VectorPayload extends BenchmarkProgram {
+  override def main(): Double = {
+    val payload = sense[Array[Double]](SensorNames.Payload)
+    val zero = Array.fill(payload.length)(0.0)
+    val total = foldhood(zero)(sum)(nbr(payload))
+    total.head + total.last
+  }
+
+  private def sum(left: Array[Double], right: Array[Double]): Array[Double] =
+    Array.tabulate(left.length)(component => left(component) + right(component))
 }
