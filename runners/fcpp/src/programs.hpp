@@ -24,6 +24,17 @@ struct width {};
 struct branches {};
 } // namespace tags
 
+constexpr real_t infinity = std::numeric_limits<real_t>::infinity();
+
+//! Weighted distance from the closest source: `share(+inf) { d -> min over nbrs of d + weight }`.
+FUN real_t metric(ARGS, bool source, field<real_t> const& weight) {
+    CODE
+    return nbr(CALL, infinity, [&](field<real_t> const& distance) {
+        return min_hood(CALL, distance + weight, source ? real_t{0} : infinity);
+    });
+}
+FUN_EXPORT metric_t = common::export_list<nbr_t<real_t>>;
+
 //! Workloads: each one names its export types and its aggregate entry point `run`.
 namespace workloads {
 
@@ -53,6 +64,15 @@ struct nbr_min {
     FUN static real_t run(ARGS) {
         CODE
         return min_hood(CALL, nbr(CALL, static_cast<real_t>(node.uid)));
+    }
+};
+
+struct gradient {
+    using exports = metric_t;
+
+    FUN static real_t run(ARGS) {
+        CODE
+        return metric(CALL, node.storage(tags::is_source{}), node.storage(tags::nbr_weight{}));
     }
 };
 
