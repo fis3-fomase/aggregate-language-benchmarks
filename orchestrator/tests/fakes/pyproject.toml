@@ -1,0 +1,4 @@
+[project]
+name = "reference-runner"
+version = "1.0.0"
+dependencies = ["reference==1.0.0"]

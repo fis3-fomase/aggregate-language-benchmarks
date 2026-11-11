@@ -145,3 +145,31 @@ def results_match(
         if not _values_match(wanted, got):
             return False, f"node {node}: expected {wanted}, got {got}"
     return True, "ok"
+
+
+@dataclass(frozen=True)
+class CaseFixture:
+    """A conformance case as read back from the committed fixture files."""
+
+    id: str
+    topology_path: Path
+    benchmark: Benchmark
+    params: Mapping[str, int] = field(hash=False)
+    rounds: int
+    expected: tuple[ExpectedValue, ...]
+
+
+def load_cases(cases_file: Path) -> list[CaseFixture]:
+    """Read ``cases.json``; topology paths are resolved relative to its directory."""
+    document = json.loads(cases_file.read_text(encoding="utf-8"))
+    return [
+        CaseFixture(
+            id=case["id"],
+            topology_path=cases_file.parent / case["topology"],
+            benchmark=Benchmark(case["benchmark"]),
+            params=case["params"],
+            rounds=case["rounds"],
+            expected=tuple(case["expected"]),
+        )
+        for case in document["cases"]
+    ]
