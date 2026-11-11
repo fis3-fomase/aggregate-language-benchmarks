@@ -73,7 +73,9 @@ lazy val runner = crossProject(JVMPlatform, JSPlatform, NativePlatform)
       "-Werror",
       "-Wunused:all",
       "-Wvalue-discard",
-      "-Wnonunit-statement"
+      "-Wnonunit-statement",
+      // ScaFi 3 is compiled with safer exceptions, which marks its whole API as experimental.
+      "-experimental"
     ),
     Compile / mainClass := Some(MainClass),
     Test / sourceGenerators += conformanceFilesSource.taskValue
