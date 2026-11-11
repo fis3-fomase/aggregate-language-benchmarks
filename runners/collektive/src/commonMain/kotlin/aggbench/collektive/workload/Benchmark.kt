@@ -7,6 +7,7 @@ enum class Benchmark {
     NBR_MIN,
     GRADIENT,
     CHANNEL,
+    CALL_DEPTH,
     ;
 
     /** Identifier used on the command line and in the conformance cases. */

@@ -16,4 +16,5 @@ fun Workload.program(): Program =
         Benchmark.NBR_MIN -> { _ -> nbrMin() }
         Benchmark.GRADIENT -> { sensors -> gradient(sensors) }
         Benchmark.CHANNEL -> { sensors -> channel(sensors) }
+        Benchmark.CALL_DEPTH -> { _ -> callDepth(params.depth) }
     }
