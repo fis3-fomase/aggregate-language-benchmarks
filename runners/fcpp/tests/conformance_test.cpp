@@ -109,3 +109,7 @@ TEST_CASE("nbr_min matches the golden results") {
 TEST_CASE("gradient matches the golden results") {
     check_matches_golden_results("gradient");
 }
+
+TEST_CASE("channel matches the golden results") {
+    check_matches_golden_results("channel");
+}

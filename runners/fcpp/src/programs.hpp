@@ -1,5 +1,7 @@
 #pragma once
 
+#include <algorithm>
+#include <cmath>
 #include <limits>
 #include <vector>
 
@@ -34,6 +36,14 @@ FUN real_t metric(ARGS, bool source, field<real_t> const& weight) {
     });
 }
 FUN_EXPORT metric_t = common::export_list<nbr_t<real_t>>;
+
+//! Minimum of `local` gossiped over the network: `share(+inf) { f -> min(local, min of f) }`.
+FUN real_t gossip_min(ARGS, real_t local) {
+    CODE
+    return nbr(CALL, infinity,
+               [&](field<real_t> const& known) { return std::min(local, min_hood(CALL, known)); });
+}
+FUN_EXPORT gossip_min_t = common::export_list<nbr_t<real_t>>;
 
 //! Workloads: each one names its export types and its aggregate entry point `run`.
 namespace workloads {
@@ -73,6 +83,25 @@ struct gradient {
     FUN static real_t run(ARGS) {
         CODE
         return metric(CALL, node.storage(tags::is_source{}), node.storage(tags::nbr_weight{}));
+    }
+};
+
+//! Whether the device lies on a shortest path between a source and a target (1) or not (0).
+struct channel {
+    //! Slack added to the source-target distance when deciding channel membership.
+    static constexpr real_t width = 0.5;
+
+    using exports = common::export_list<metric_t, gossip_min_t>;
+
+    FUN static real_t run(ARGS) {
+        CODE
+        auto const& weight = node.storage(tags::nbr_weight{});
+        bool const is_target = node.storage(tags::is_target{});
+        real_t const to_source = metric(CALL, node.storage(tags::is_source{}), weight);
+        real_t const to_target = metric(CALL, is_target, weight);
+        real_t const between = gossip_min(CALL, is_target ? to_source : infinity);
+        bool const on_channel = std::isfinite(between) && to_source + to_target <= between + width;
+        return on_channel ? 1 : 0;
     }
 };
 
