@@ -14,7 +14,7 @@ object PlatformProbes extends Probes {
   }
 
   override def collectGarbage(): Unit = {
-    val collect = js.Dynamic.global.gc
+    val collect = js.Dynamic.global.globalThis.gc // a bare `gc` reference throws when missing
     if (js.typeOf(collect) != "function")
       throw new IllegalStateException("garbage collector not exposed: run node with --expose-gc")
     collect.asInstanceOf[js.Function0[Unit]]()
