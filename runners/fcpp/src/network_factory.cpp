@@ -24,6 +24,8 @@ std::unique_ptr<network> make_network(benchmark workload, topology const& graph,
         return make<workloads::noop>(graph, params);
     case benchmark::state_counter:
         return make<workloads::state_counter>(graph, params);
+    case benchmark::nbr_min:
+        return make<workloads::nbr_min>(graph, params);
     default:
         throw std::logic_error("benchmark not implemented yet");
     }

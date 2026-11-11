@@ -46,6 +46,16 @@ struct state_counter {
     }
 };
 
+//! Smallest identifier among the device and its neighbors.
+struct nbr_min {
+    using exports = common::export_list<nbr_t<real_t>>;
+
+    FUN static real_t run(ARGS) {
+        CODE
+        return min_hood(CALL, nbr(CALL, static_cast<real_t>(node.uid)));
+    }
+};
+
 } // namespace workloads
 
 //! Round program storing the result of `Workload` in the node storage.

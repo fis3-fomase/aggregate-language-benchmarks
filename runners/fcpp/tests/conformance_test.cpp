@@ -101,3 +101,7 @@ TEST_CASE("noop matches the golden results") {
 TEST_CASE("state_counter matches the golden results") {
     check_matches_golden_results("state_counter");
 }
+
+TEST_CASE("nbr_min matches the golden results") {
+    check_matches_golden_results("nbr_min");
+}
