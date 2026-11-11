@@ -9,21 +9,10 @@ import jsonschema
 import pytest
 
 from aggbench_phyelds.app import main
-from tests.spec import RUNNER_OUTPUT_SCHEMA, TOPOLOGY_16
+from tests.builders import command_line
+from tests.spec import RUNNER_OUTPUT_SCHEMA
 
 MODES = ("verify", "timing", "memory", "comm")
-
-
-def command_line(mode: str, benchmark: str = "gradient", params: str = "{}") -> list[str]:
-    return [
-        *("--topology", str(TOPOLOGY_16)),
-        *("--benchmark", benchmark),
-        *("--params", params),
-        *("--warmup-rounds", "3"),
-        *("--measure-rounds", "5"),
-        *("--repetitions", "3"),
-        *("--mode", mode),
-    ]
 
 
 @pytest.fixture(autouse=True)
@@ -59,7 +48,7 @@ def test_prints_one_json_line_valid_for_the_schema(
 def test_comm_describes_parametric_workloads(
     benchmark: str, params: str, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    status, out, _ = run(command_line("comm", benchmark, params), capsys)
+    status, out, _ = run(command_line("comm", benchmark, params=params), capsys)
 
     assert status == 0
     assert all(node["broadcastable"] for node in json.loads(out)["nodes"])

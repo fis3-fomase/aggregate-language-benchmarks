@@ -1,4 +1,4 @@
-"""Experiments on the conformance topologies."""
+"""Experiments and command lines on the conformance topologies."""
 
 from pathlib import Path
 from typing import Any
@@ -24,3 +24,22 @@ def experiment(
         params=params_from_json(params or {}),
         rounds=rounds,
     )
+
+
+def command_line(
+    mode: str,
+    benchmark: str = "gradient",
+    *,
+    topology: Path = TOPOLOGY_16,
+    params: str = "{}",
+    rounds: Rounds = ROUNDS,
+) -> list[str]:
+    return [
+        *("--topology", str(topology)),
+        *("--benchmark", benchmark),
+        *("--params", params),
+        *("--warmup-rounds", str(rounds.warmup)),
+        *("--measure-rounds", str(rounds.measure)),
+        *("--repetitions", str(rounds.repetitions)),
+        *("--mode", mode),
+    ]
