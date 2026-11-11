@@ -1,4 +1,5 @@
 add_library(fcpp_runner STATIC
+    sensors.cpp
     topology.cpp
     workload.cpp
 )

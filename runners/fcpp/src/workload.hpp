@@ -19,9 +19,13 @@ enum class benchmark : std::uint8_t {
 
 //! Structural parameters of the parametric workloads (ignored by the others).
 struct workload_params {
-    int depth = 8;
-    int width = 4;
-    int branches = 4;
+    static constexpr int default_depth = 8;
+    static constexpr int default_width = 4;
+    static constexpr int default_branches = 4;
+
+    int depth = default_depth;
+    int width = default_width;
+    int branches = default_branches;
     int payload_len = 1;
 };
 
