@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatRatio, formatValue } from './units';
+import { commonScale, formatInScale, formatRatio, formatValue } from './units';
 
 describe('formatValue', () => {
   it.each([
@@ -40,5 +40,20 @@ describe('formatRatio', () => {
     expect(formatRatio(1)).toBe('1×');
     expect(formatRatio(3.456)).toBe('3.46×');
     expect(formatRatio(1234.5)).toBe('1,235×');
+  });
+});
+
+describe('commonScale', () => {
+  it('picks one prefix for a column from its median magnitude', () => {
+    const scale = commonScale([831, 9_477, 24_408, 37_105], 'ns');
+    expect(scale.symbol).toBe('µs');
+    expect(formatInScale(831, scale)).toBe('0.831');
+    expect(formatInScale(37_105, scale)).toBe('37.1');
+  });
+
+  it('converts MiB through bytes and keeps rate units', () => {
+    expect(commonScale([0.5, 0.75], 'MiB').symbol).toBe('KiB');
+    expect(commonScale([219_424], 'rate').symbol).toBe('k/s');
+    expect(commonScale([], 'bytes').symbol).toBe('B');
   });
 });
