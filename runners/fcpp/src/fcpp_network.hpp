@@ -37,6 +37,13 @@ class fcpp_network final : public network {
         return checksum;
     }
 
+    void restart() override {
+        nodes_.clear();
+        outbox_.clear();
+        round_time_ = 0;
+        build();
+    }
+
     [[nodiscard]] std::vector<double> results() const override {
         std::vector<double> results;
         results.reserve(nodes_.size());

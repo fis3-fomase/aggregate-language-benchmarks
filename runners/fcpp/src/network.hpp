@@ -19,6 +19,10 @@ class network {
     //! Runs one round on every node, then delivers the messages; returns the step checksum.
     virtual double step() = 0;
 
+    //! The contract's `reset()`: drops every state and message, so that the next step behaves
+    //! like round 1 of a fresh network.
+    virtual void restart() = 0;
+
     //! Results computed by every node in the last round.
     [[nodiscard]] virtual std::vector<double> results() const = 0;
 };
