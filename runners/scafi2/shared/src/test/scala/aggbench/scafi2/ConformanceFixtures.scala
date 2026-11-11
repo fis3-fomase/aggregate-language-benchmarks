@@ -28,8 +28,9 @@ object ConformanceFixtures {
 
   def load(): ConformanceFixtures = read[ConformanceFixtures](readFixture("cases.json"))
 
-  def topologyOf(testCase: ConformanceCase): Topology =
-    Topology.fromJson(readFixture(testCase.topology))
+  def topologyOf(testCase: ConformanceCase): Topology = topology(testCase.topology)
+
+  def topology(relativePath: String): Topology = Topology.fromJson(readFixture(relativePath))
 
   private def readFixture(relativePath: String): String =
     HostFiles.readText(s"${ConformancePaths.directory}/$relativePath")
