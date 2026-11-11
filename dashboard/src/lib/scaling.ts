@@ -21,6 +21,8 @@ export interface Scaling {
   readonly variable: AxisVariable | null;
   readonly xs: readonly number[];
   readonly series: readonly ScalingSeries[];
+  /** Selected targets with no measurement at all on the axis. */
+  readonly unmeasured: readonly TargetInfo[];
 }
 
 export interface ScalingQuery {
@@ -49,20 +51,24 @@ export function scalingAxes(index: RecordIndex): string[] {
 export function scalingSeries(query: ScalingQuery): Scaling {
   const points = pointsOfSweep(query.index, query.axis, query.benchmark);
   const variable = axisVariable(points.map((p) => p.experiment));
-  if (!variable) return { variable, xs: [], series: [] };
+  if (!variable) return { variable, xs: [], series: [], unmeasured: [] };
   const sweep = points
     .map((point) => ({ x: variable.valueOf(point.experiment), point }))
     .sort((a, b) => a.x - b.x);
   const measured = (target: TargetInfo) => points.some((p) => query.index.record(target.id, p.key));
-  const series = query.catalogue.targets
-    .filter((target) => query.targetIds.has(target.id) && measured(target))
-    .map((target) => ({
-      target,
-      points: sweep.map(({ x, point }) => ({
-        x,
-        point,
-        reading: readAt(query.index, target.id, point.key, query.metric),
-      })),
-    }));
-  return { variable, xs: sweep.map((s) => s.x), series };
+  const selected = query.catalogue.targets.filter((target) => query.targetIds.has(target.id));
+  const series = selected.filter(measured).map((target) => ({
+    target,
+    points: sweep.map(({ x, point }) => ({
+      x,
+      point,
+      reading: readAt(query.index, target.id, point.key, query.metric),
+    })),
+  }));
+  return {
+    variable,
+    xs: sweep.map((s) => s.x),
+    series,
+    unmeasured: selected.filter((target) => !measured(target)),
+  };
 }

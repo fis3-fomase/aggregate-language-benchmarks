@@ -38,6 +38,10 @@ describe('scalingSeries', () => {
     expect(cpython?.points.every((p) => p.reading.kind === 'value')).toBe(true);
   });
 
+  it('lists selected targets without any measurement on the axis', () => {
+    expect(scaling.unmeasured.map((t) => t.id)).toEqual(['phyelds/micropython']);
+  });
+
   it('keeps missing readings with their reason', () => {
     const jsNode = scaling.series.find((s) => s.target.id === 'collektive/js-node');
     expect(jsNode?.points[0]?.reading).toEqual({
