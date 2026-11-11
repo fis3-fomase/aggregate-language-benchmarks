@@ -37,6 +37,35 @@ impl Stopwatch {
 /// Rust has no garbage collector: there is nothing to collect.
 pub fn collect_garbage() {}
 
+pub use heap::{allocated_bytes, live_bytes};
+
+/// Heap counters: exact only in builds that install the counting allocator.
+#[cfg(feature = "count-alloc")]
+mod heap {
+    use crate::alloc_counter;
+
+    /// Bytes currently allocated on the heap.
+    pub fn live_bytes() -> Option<u64> {
+        Some(alloc_counter::live_bytes())
+    }
+
+    /// Bytes allocated on the heap since the process started.
+    pub fn allocated_bytes() -> Option<u64> {
+        Some(alloc_counter::allocated_bytes())
+    }
+}
+
+#[cfg(not(feature = "count-alloc"))]
+mod heap {
+    pub fn live_bytes() -> Option<u64> {
+        None
+    }
+
+    pub fn allocated_bytes() -> Option<u64> {
+        None
+    }
+}
+
 #[cfg(unix)]
 mod platform {
     use std::time::Duration;

@@ -77,6 +77,19 @@ fn timing_prints_one_sample_per_repetition() {
 }
 
 #[test]
+fn memory_prints_heap_counters_only_with_the_counting_allocator() {
+    let json = json_line(&[("--mode", "memory")]);
+    assert_eq!(json["mode"], "memory");
+    if cfg!(feature = "count-alloc") {
+        assert!(json["retained_bytes"].as_i64().unwrap() > 0);
+        assert!(json["allocated_bytes"].as_u64().unwrap() > 0);
+    } else {
+        assert!(json["retained_bytes"].is_null());
+        assert!(json["allocated_bytes"].is_null());
+    }
+}
+
+#[test]
 fn usage_errors_exit_with_code_2() {
     assert_eq!(exit_code(&[("--target-id", "x")]), Some(USAGE_ERROR));
     assert_eq!(exit_code(&[("--benchmark", "fib")]), Some(USAGE_ERROR));

@@ -1,5 +1,7 @@
 //! YAAIR runner of the aggregate language microbenchmarks (see `docs/runner-contract.md`).
 
+#[cfg(feature = "count-alloc")]
+mod alloc_counter;
 pub mod cli;
 mod error;
 pub mod modes;
@@ -18,7 +20,7 @@ pub mod wire;
 pub use error::Error;
 
 use cli::Cli;
-use modes::{Mode, timing, verify};
+use modes::{Mode, memory, timing, verify};
 use output::Output;
 use scenario::Scenario;
 use topology::Topology;
@@ -31,7 +33,8 @@ pub fn run(cli: &Cli) -> Result<Output, Error> {
     let output = match cli.mode {
         Mode::Verify => Output::Verify(verify::run(&scenario, rounds.measure)?),
         Mode::Timing => Output::Timing(timing::run(&scenario, rounds)?),
-        Mode::Memory | Mode::Comm => todo!(),
+        Mode::Memory => Output::Memory(memory::run(&scenario, rounds)?),
+        Mode::Comm => todo!(),
     };
     Ok(output)
 }

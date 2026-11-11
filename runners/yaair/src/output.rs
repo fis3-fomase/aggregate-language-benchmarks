@@ -4,6 +4,7 @@ use std::fmt;
 
 use serde::Serialize;
 
+use crate::modes::memory::MemoryReport;
 use crate::modes::timing::TimingReport;
 use crate::modes::verify::VerifyReport;
 
@@ -12,6 +13,7 @@ use crate::modes::verify::VerifyReport;
 pub enum Output {
     Verify(VerifyReport),
     Timing(TimingReport),
+    Memory(MemoryReport),
 }
 
 impl fmt::Display for Output {
@@ -48,6 +50,16 @@ mod tests {
             checksum: 4312.5,
         });
         let expected = r#"{"mode":"timing","cold_round_ns":81234,"samples":[{"wall_ns":1203345,"cpu_ns":null}],"checksum":4312.5}"#;
+        assert_eq!(output.to_string(), expected);
+    }
+
+    #[test]
+    fn memory_reports_unknown_counters_as_null() {
+        let output = Output::Memory(MemoryReport {
+            retained_bytes: Some(-12),
+            allocated_bytes: None,
+        });
+        let expected = r#"{"mode":"memory","retained_bytes":-12,"allocated_bytes":null}"#;
         assert_eq!(output.to_string(), expected);
     }
 }
