@@ -32,7 +32,7 @@ function withoutPath(record: Record<string, unknown>, path: string[]): Record<st
   const copy = structuredClone(record);
   let cursor: Record<string, unknown> = copy;
   for (const key of path.slice(0, -1)) cursor = cursor[key] as Record<string, unknown>;
-  delete cursor[path.at(-1) as string];
+  Reflect.deleteProperty(cursor, path.at(-1) as string);
   return copy;
 }
 
