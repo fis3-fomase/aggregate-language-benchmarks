@@ -16,6 +16,12 @@ class ConformanceTest {
     @Test
     fun noop() = assertConformance(Benchmark.NOOP)
 
+    @Test
+    fun stateCounter() = assertConformance(Benchmark.STATE_COUNTER)
+
+    @Test
+    fun nbrMin() = assertConformance(Benchmark.NBR_MIN)
+
     private fun assertConformance(benchmark: Benchmark) {
         val cases = suite.cases.filter { it.benchmark == benchmark.id }
         assertTrue(cases.isNotEmpty(), "no conformance case for ${benchmark.id}")

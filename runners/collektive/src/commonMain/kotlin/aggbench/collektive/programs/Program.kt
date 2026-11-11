@@ -12,4 +12,6 @@ typealias Program = Aggregate<Int>.(Sensors) -> Double
 fun Workload.program(): Program =
     when (benchmark) {
         Benchmark.NOOP -> { _ -> 0.0 }
+        Benchmark.STATE_COUNTER -> { _ -> stateCounter() }
+        Benchmark.NBR_MIN -> { _ -> nbrMin() }
     }
