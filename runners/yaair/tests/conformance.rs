@@ -117,3 +117,8 @@ fn channel() {
 fn call_depth() {
     check("call_depth");
 }
+
+#[test]
+fn comm_width() {
+    check("comm_width");
+}

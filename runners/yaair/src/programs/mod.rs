@@ -11,6 +11,9 @@ use crate::topology::DeviceId;
 /// Slack added to the source-target distance when deciding channel membership.
 const CHANNEL_WIDTH: f64 = 0.5;
 
+/// Exchange `k` of device `i` in `comm_width` shares `i * WIDTH_STRIDE + k`.
+const WIDTH_STRIDE: DeviceId = 100;
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq, ValueEnum)]
 #[value(rename_all = "snake_case")]
 pub enum Benchmark {
@@ -20,6 +23,7 @@ pub enum Benchmark {
     Gradient,
     Channel,
     CallDepth,
+    CommWidth,
 }
 
 /// A benchmark together with the parameters it uses.
@@ -31,6 +35,7 @@ pub enum Program {
     Gradient,
     Channel,
     CallDepth { depth: u32 },
+    CommWidth { width: u32 },
 }
 
 impl Program {
@@ -43,6 +48,9 @@ impl Program {
             Benchmark::Channel => Self::Channel,
             Benchmark::CallDepth => Self::CallDepth {
                 depth: params.depth,
+            },
+            Benchmark::CommWidth => Self::CommWidth {
+                width: params.width,
             },
         }
     }
@@ -60,6 +68,7 @@ impl Program {
             Self::Gradient => metric(vm, sensors.is_source, &sensors.weights),
             Self::Channel => channel(vm, sensors),
             Self::CallDepth { depth } => nested(vm, depth, sensors.uid),
+            Self::CommWidth { width } => independent_exchanges(vm, width, sensors.uid),
         }
     }
 }
@@ -125,6 +134,17 @@ fn nested<A: Aggregate<DeviceId>>(
         align(vm, |vm| nested(vm, depth - 1, value))
     };
     Ok(inner? + 1.0)
+}
+
+/// Sum of `width` neighborhood minima, each exchanged in its own alignment scope.
+fn independent_exchanges<A: Aggregate<DeviceId>>(
+    vm: &mut A,
+    width: u32,
+    uid: DeviceId,
+) -> Result<f64, AggregateError> {
+    (0..width)
+        .map(|k| align(vm, |vm| neighborhood_min(vm, uid * WIDTH_STRIDE + k)))
+        .sum()
 }
 
 /// Opens an alignment scope around `body`. YAAIR has no explicit `align`: its idiom is a
