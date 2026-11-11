@@ -13,3 +13,19 @@ sealed interface RunnerOutput
 data class VerifyOutput(
     val results: List<Double?>,
 ) : RunnerOutput
+
+/** Wall-clock length of the very first round and of each measured window, plus the checksum of every round. */
+@Serializable
+@SerialName("timing")
+data class TimingOutput(
+    @SerialName("cold_round_ns") val coldRoundNanos: Long,
+    val samples: List<TimingSample>,
+    val checksum: Double,
+) : RunnerOutput
+
+/** Wall-clock and process CPU time of one measured window, in nanoseconds. */
+@Serializable
+data class TimingSample(
+    @SerialName("wall_ns") val wallNanos: Long,
+    @SerialName("cpu_ns") val cpuNanos: Long?,
+)
