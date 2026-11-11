@@ -6,7 +6,7 @@ AccessModifierOffset: -2
 AllowShortFunctionsOnASingleLine: Inline
 AllowShortLambdasOnASingleLine: All
 PointerAlignment: Left
-QualifierAlignment: Left
+QualifierAlignment: Right
 IncludeBlocks: Regroup
 IncludeCategories:
   - Regex: '^"lib/'
