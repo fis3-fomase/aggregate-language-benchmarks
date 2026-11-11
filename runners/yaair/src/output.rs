@@ -4,6 +4,7 @@ use std::fmt;
 
 use serde::Serialize;
 
+use crate::modes::comm::CommReport;
 use crate::modes::memory::MemoryReport;
 use crate::modes::timing::TimingReport;
 use crate::modes::verify::VerifyReport;
@@ -14,6 +15,7 @@ pub enum Output {
     Verify(VerifyReport),
     Timing(TimingReport),
     Memory(MemoryReport),
+    Comm(CommReport),
 }
 
 impl fmt::Display for Output {
@@ -26,6 +28,7 @@ impl fmt::Display for Output {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::modes::comm::NodeMessages;
     use crate::modes::timing::Sample;
 
     #[test]
@@ -60,6 +63,21 @@ mod tests {
             allocated_bytes: None,
         });
         let expected = r#"{"mode":"memory","retained_bytes":-12,"allocated_bytes":null}"#;
+        assert_eq!(output.to_string(), expected);
+    }
+
+    #[test]
+    fn comm_describes_the_messages_of_every_node() {
+        let output = Output::Comm(CommReport {
+            wire_format: "yaair-bincode",
+            nodes: vec![NodeMessages {
+                entries: 1,
+                max_depth: 1,
+                bytes_to: vec![51, 51],
+                broadcastable: true,
+            }],
+        });
+        let expected = r#"{"mode":"comm","wire_format":"yaair-bincode","nodes":[{"entries":1,"max_depth":1,"bytes_to":[51,51],"broadcastable":true}]}"#;
         assert_eq!(output.to_string(), expected);
     }
 }

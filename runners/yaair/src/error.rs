@@ -2,6 +2,7 @@
 
 use crate::network::RoundError;
 use crate::topology::TopologyError;
+use crate::wire::WireError;
 
 #[derive(Debug, thiserror::Error)]
 pub enum Error {
@@ -9,4 +10,6 @@ pub enum Error {
     Topology(#[from] TopologyError),
     #[error(transparent)]
     Round(#[from] RoundError),
+    #[error("cannot describe a message: {0}")]
+    Wire(#[from] WireError),
 }

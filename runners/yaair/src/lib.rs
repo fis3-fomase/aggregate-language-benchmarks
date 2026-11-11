@@ -20,7 +20,7 @@ pub mod wire;
 pub use error::Error;
 
 use cli::Cli;
-use modes::{Mode, memory, timing, verify};
+use modes::{Mode, comm, memory, timing, verify};
 use output::Output;
 use scenario::Scenario;
 use topology::Topology;
@@ -34,7 +34,7 @@ pub fn run(cli: &Cli) -> Result<Output, Error> {
         Mode::Verify => Output::Verify(verify::run(&scenario, rounds.measure)?),
         Mode::Timing => Output::Timing(timing::run(&scenario, rounds)?),
         Mode::Memory => Output::Memory(memory::run(&scenario, rounds)?),
-        Mode::Comm => todo!(),
+        Mode::Comm => Output::Comm(comm::run(&scenario, rounds)?),
     };
     Ok(output)
 }

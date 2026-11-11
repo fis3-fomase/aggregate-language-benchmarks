@@ -90,6 +90,21 @@ fn memory_prints_heap_counters_only_with_the_counting_allocator() {
 }
 
 #[test]
+fn comm_describes_the_broadcast_of_every_device() {
+    let json = json_line(&[("--mode", "comm")]);
+    assert_eq!(json["mode"], "comm");
+    assert_eq!(json["wire_format"], "yaair-bincode");
+    let nodes = json["nodes"].as_array().unwrap();
+    assert_eq!(nodes.len(), NODES);
+    for node in nodes {
+        assert_eq!(node["entries"], 1);
+        assert_eq!(node["max_depth"], 1);
+        assert_eq!(node["bytes_to"], serde_json::json!([51, 51, 51, 51]));
+        assert_eq!(node["broadcastable"], true);
+    }
+}
+
+#[test]
 fn usage_errors_exit_with_code_2() {
     assert_eq!(exit_code(&[("--target-id", "x")]), Some(USAGE_ERROR));
     assert_eq!(exit_code(&[("--benchmark", "fib")]), Some(USAGE_ERROR));
