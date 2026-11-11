@@ -11,6 +11,7 @@ TOPOLOGIES_DIR = CONFORMANCE_DIR / "topologies"
 TOPOLOGY_16 = TOPOLOGIES_DIR / "kreg_n16_k4_s7.json"
 LINE_10 = TOPOLOGIES_DIR / "line_n10_s7.json"
 ISOLATED_4 = TOPOLOGIES_DIR / "kreg_n4_k0_s7.json"
+RUNNER_OUTPUT_SCHEMA = SPEC_DIR / "schemas" / "runner-output.schema.json"
 
 _CONFORMANCE = json.loads((CONFORMANCE_DIR / "cases.json").read_text())
 CASES: list[dict[str, Any]] = _CONFORMANCE["cases"]
