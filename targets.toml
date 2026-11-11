@@ -1,0 +1,172 @@
+# Registry of benchmark targets. Every target honours docs/runner-contract.md.
+#
+# Placeholders: {ROOT} repository root, {BUILD_DIR} directory filled by runners/*/build.sh,
+# and runtime executables {PYTHON_CPYTHON} {PYTHON_FREETHREADED} {MICROPYTHON} {JAVA}
+# {NODE} {WASMTIME}, each overridable through an AGGBENCH_<NAME> environment variable.
+#
+# Fields: `command` runs every mode; `memory_command` (optional) replaces it in memory
+# mode for instrumented builds; `artifacts` lists files that must exist besides the
+# executable; `timing_includes_serialization` flags runners whose framework API forces
+# message serialization inside the timed round.
+
+# --- Languages ----------------------------------------------------------------------
+
+[languages.phyelds]
+display_name = "Phyelds"
+calculus = "XC"
+version = { file = "runners/phyelds/pyproject.toml", kind = "pep508", key = "phyelds" }
+
+[languages.collektive]
+display_name = "Collektive"
+calculus = "XC"
+version = { file = "runners/collektive/gradle/libs.versions.toml", kind = "gradle-catalog", key = "collektive" }
+
+[languages.scafi2]
+display_name = "ScaFi 2"
+calculus = "HOFC"
+version = { file = "runners/scafi2/build.sbt", kind = "sbt-val", key = "scafiVersion" }
+
+[languages.scafi3]
+display_name = "ScaFi 3"
+calculus = "XC"
+version = { file = "runners/scafi3/build.sbt", kind = "sbt-val", key = "scafiVersion" }
+
+[languages.fcpp]
+display_name = "FCPP"
+calculus = "XC"
+version = { file = "runners/fcpp/CMakeLists.txt", kind = "cmake-var", key = "FCPP_VERSION" }
+
+[languages.yaair]
+display_name = "YAAIR"
+calculus = "FC"
+version = { file = "runners/yaair/Cargo.toml", kind = "cargo", key = "yaair" }
+
+# --- Phyelds --------------------------------------------------------------------------
+
+[targets."phyelds/cpython"]
+language = "phyelds"
+runtime = "interpreted"
+display_name = "Phyelds (CPython 3.14)"
+command = ["{PYTHON_CPYTHON}", "-m", "aggbench_phyelds"]
+
+[targets."phyelds/cpython-ft"]
+language = "phyelds"
+runtime = "interpreted"
+display_name = "Phyelds (CPython 3.14t, free-threaded)"
+command = ["{PYTHON_FREETHREADED}", "-m", "aggbench_phyelds"]
+
+[targets."phyelds/micropython"]
+language = "phyelds"
+runtime = "interpreted"
+display_name = "Phyelds (MicroPython)"
+command = ["{MICROPYTHON}", "-X", "heapsize=256m", "{BUILD_DIR}/phyelds/micropython/main.py"]
+artifacts = ["{BUILD_DIR}/phyelds/micropython/main.py"]
+
+# --- Collektive -----------------------------------------------------------------------
+
+[targets."collektive/jvm"]
+language = "collektive"
+runtime = "managed-jit"
+display_name = "Collektive (JVM 21)"
+command = ["{JAVA}", "-Xms512m", "-Xmx4g", "-jar", "{BUILD_DIR}/collektive/collektive-jvm.jar"]
+artifacts = ["{BUILD_DIR}/collektive/collektive-jvm.jar"]
+
+[targets."collektive/js-node"]
+language = "collektive"
+runtime = "managed-jit"
+display_name = "Collektive (Kotlin/JS, Node.js)"
+command = ["{NODE}", "--expose-gc", "{BUILD_DIR}/collektive/js/collektive-bench.mjs"]
+artifacts = ["{BUILD_DIR}/collektive/js/collektive-bench.mjs"]
+
+[targets."collektive/native"]
+language = "collektive"
+runtime = "native-aot"
+display_name = "Collektive (Kotlin/Native)"
+command = ["{BUILD_DIR}/collektive/collektive-native.kexe"]
+
+# --- ScaFi 2 --------------------------------------------------------------------------
+
+[targets."scafi2/jvm-scala2"]
+language = "scafi2"
+runtime = "managed-jit"
+display_name = "ScaFi 2 (JVM 21, Scala 2.13)"
+command = ["{JAVA}", "-Xms512m", "-Xmx4g", "-jar", "{BUILD_DIR}/scafi2/scafi2-jvm-scala2.jar"]
+artifacts = ["{BUILD_DIR}/scafi2/scafi2-jvm-scala2.jar"]
+
+[targets."scafi2/jvm-scala3"]
+language = "scafi2"
+runtime = "managed-jit"
+display_name = "ScaFi 2 (JVM 21, Scala 3)"
+command = ["{JAVA}", "-Xms512m", "-Xmx4g", "-jar", "{BUILD_DIR}/scafi2/scafi2-jvm-scala3.jar"]
+artifacts = ["{BUILD_DIR}/scafi2/scafi2-jvm-scala3.jar"]
+
+[targets."scafi2/js-scala2"]
+language = "scafi2"
+runtime = "managed-jit"
+display_name = "ScaFi 2 (Scala.js, Scala 2.13)"
+command = ["{NODE}", "--expose-gc", "{BUILD_DIR}/scafi2/scafi2-js-scala2.js"]
+artifacts = ["{BUILD_DIR}/scafi2/scafi2-js-scala2.js"]
+
+[targets."scafi2/js-scala3"]
+language = "scafi2"
+runtime = "managed-jit"
+display_name = "ScaFi 2 (Scala.js, Scala 3)"
+command = ["{NODE}", "--expose-gc", "{BUILD_DIR}/scafi2/scafi2-js-scala3.js"]
+artifacts = ["{BUILD_DIR}/scafi2/scafi2-js-scala3.js"]
+
+# --- ScaFi 3 --------------------------------------------------------------------------
+
+[targets."scafi3/jvm"]
+language = "scafi3"
+runtime = "managed-jit"
+display_name = "ScaFi 3 (JVM 21)"
+command = ["{JAVA}", "-Xms512m", "-Xmx4g", "-jar", "{BUILD_DIR}/scafi3/scafi3-jvm.jar"]
+artifacts = ["{BUILD_DIR}/scafi3/scafi3-jvm.jar"]
+
+[targets."scafi3/js-node"]
+language = "scafi3"
+runtime = "managed-jit"
+display_name = "ScaFi 3 (Scala.js, Node.js)"
+command = ["{NODE}", "--expose-gc", "{BUILD_DIR}/scafi3/scafi3-js.mjs"]
+artifacts = ["{BUILD_DIR}/scafi3/scafi3-js.mjs"]
+
+[targets."scafi3/native"]
+language = "scafi3"
+runtime = "native-aot"
+display_name = "ScaFi 3 (Scala Native)"
+command = ["{BUILD_DIR}/scafi3/scafi3-native"]
+
+# --- FCPP -----------------------------------------------------------------------------
+
+[targets."fcpp/cpp-gcc"]
+language = "fcpp"
+runtime = "native-aot"
+display_name = "FCPP (C++, GCC -O3)"
+command = ["{BUILD_DIR}/fcpp/fcpp-gcc"]
+memory_command = ["{BUILD_DIR}/fcpp/fcpp-gcc-memory"]
+
+[targets."fcpp/cpp-clang"]
+language = "fcpp"
+runtime = "native-aot"
+display_name = "FCPP (C++, Clang -O3)"
+command = ["{BUILD_DIR}/fcpp/fcpp-clang"]
+memory_command = ["{BUILD_DIR}/fcpp/fcpp-clang-memory"]
+
+# --- YAAIR ----------------------------------------------------------------------------
+
+[targets."yaair/rust-native"]
+language = "yaair"
+runtime = "native-aot"
+display_name = "YAAIR (Rust, native)"
+command = ["{BUILD_DIR}/yaair/yaair-native"]
+memory_command = ["{BUILD_DIR}/yaair/yaair-native-memory"]
+timing_includes_serialization = true
+
+[targets."yaair/wasm-wasi"]
+language = "yaair"
+runtime = "wasm"
+display_name = "YAAIR (WASI, Wasmtime)"
+command = ["{WASMTIME}", "run", "--dir=/", "{BUILD_DIR}/yaair/yaair.wasm"]
+memory_command = ["{WASMTIME}", "run", "--dir=/", "{BUILD_DIR}/yaair/yaair-memory.wasm"]
+artifacts = ["{BUILD_DIR}/yaair/yaair.wasm", "{BUILD_DIR}/yaair/yaair-memory.wasm"]
+timing_includes_serialization = true
