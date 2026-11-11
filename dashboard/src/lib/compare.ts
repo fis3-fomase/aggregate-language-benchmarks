@@ -1,5 +1,5 @@
 /** The Compare view: one metric at one experiment point across the selected targets. */
-import { getMetric, readMetric, valueOf, type MetricId, type Reading } from './metrics';
+import { byReading, getMetric, readMetric, valueOf, type MetricId, type Reading } from './metrics';
 import type { RecordIndex } from './points';
 import { bestOf, slowdown } from './stats';
 import type { Catalogue, TargetInfo } from './targets';
@@ -64,15 +64,12 @@ export function compareTargets(query: CompareQuery): Comparison {
     vsBest: relative(reading, best),
     vsBaseline: relative(reading, baselineValue),
   }));
-  const direction = better === 'lower' ? 1 : -1;
-  const measured = rows
-    .filter((r) => r.reading.kind === 'value')
-    .sort((a, b) => direction * ((valueOf(a.reading) ?? 0) - (valueOf(b.reading) ?? 0)));
-  const missing = rows.filter((r) => r.reading.kind === 'missing');
+  const ranked = [...rows].sort((a, b) => byReading(better)(a.reading, b.reading));
+  const measured = ranked.filter((r) => r.reading.kind === 'value');
   const bestRow = measured[0] ?? null;
   const baselineRow =
     query.baselineId === null
       ? bestRow
       : (measured.find((r) => r.target.id === query.baselineId) ?? null);
-  return { rows: [...measured, ...missing], best: bestRow, baseline: baselineRow };
+  return { rows: ranked, best: bestRow, baseline: baselineRow };
 }

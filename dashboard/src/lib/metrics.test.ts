@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { makeRecord } from '../test/builders';
 import { fixtureObjects } from '../test/fixtures';
-import { METRICS, METRIC_IDS, formatReading, getMetric, readMetric } from './metrics';
+import { METRICS, METRIC_IDS, byReading, formatReading, getMetric, readMetric } from './metrics';
 import type { MeasurementRecord } from './record';
 
 const fixture = fixtureObjects() as unknown as MeasurementRecord[];
@@ -86,5 +86,21 @@ describe('formatReading', () => {
     expect(
       formatReading({ kind: 'missing', reason: 'not measurable on V8' }, getMetric('alloc')),
     ).toBe('n/a — not measurable on V8');
+  });
+});
+
+describe('byReading', () => {
+  const value = (v: number) => ({ kind: 'value', value: v }) as const;
+  const missing = { kind: 'missing', reason: 'x' } as const;
+
+  it('orders values best first and missing readings last', () => {
+    const readings = [missing, value(3), value(1), value(2)];
+    expect([...readings].sort(byReading('lower'))).toEqual([value(1), value(2), value(3), missing]);
+    expect([...readings].sort(byReading('higher'))).toEqual([
+      value(3),
+      value(2),
+      value(1),
+      missing,
+    ]);
   });
 });

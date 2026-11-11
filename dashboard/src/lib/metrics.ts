@@ -1,5 +1,6 @@
 /** The metric catalogue: what each metric reads from a record, its unit, and its direction. */
 import type { Distribution, MeasurementMode, MeasurementRecord } from './record';
+import type { Direction } from './stats';
 import { runtimeName } from './targets';
 import { formatValue, type Unit } from './units';
 
@@ -43,7 +44,7 @@ export interface MetricDefinition {
   readonly unit: Unit;
   readonly unitLabel: string;
   readonly description: string;
-  readonly better: 'lower' | 'higher';
+  readonly better: Direction;
   readonly section: Section;
   readonly field: (record: MeasurementRecord) => Field | undefined;
 }
@@ -197,3 +198,14 @@ export function formatReading(reading: Reading, metric: MetricDefinition): strin
 /** The numeric value of a reading, or null when missing. */
 export const valueOf = (reading: Reading): number | null =>
   reading.kind === 'value' ? reading.value : null;
+
+/** Comparator: values best first (by direction), missing readings last in their original order. */
+export function byReading(better: Direction): (a: Reading, b: Reading) => number {
+  const sign = better === 'lower' ? 1 : -1;
+  return (a, b) => {
+    if (a.kind === 'missing' || b.kind === 'missing') {
+      return Number(a.kind === 'missing') - Number(b.kind === 'missing');
+    }
+    return sign * (a.value - b.value);
+  };
+}
