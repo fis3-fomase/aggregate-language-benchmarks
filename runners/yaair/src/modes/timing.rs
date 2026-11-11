@@ -1,6 +1,6 @@
 //! `timing`: wall and CPU time of `R` steps on a primed network, `M` times.
 
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use serde::Serialize;
 
@@ -38,9 +38,9 @@ impl From<Elapsed> for Sample {
 
 pub fn run(scenario: &Scenario, rounds: Rounds) -> Result<TimingReport, RoundError> {
     let mut network = scenario.network();
-    let cold = Stopwatch::start();
+    let cold = Instant::now();
     let mut checksum = network.step()?;
-    let cold_round_ns = nanos(cold.elapsed().wall);
+    let cold_round_ns = nanos(cold.elapsed());
     checksum += network.run(rounds.warmup.saturating_sub(1))?;
     let mut samples = Vec::new();
     for _ in 0..rounds.repetitions {
