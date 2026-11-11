@@ -107,3 +107,8 @@ fn nbr_min() {
 fn gradient() {
     check("gradient");
 }
+
+#[test]
+fn channel() {
+    check("channel");
+}

@@ -8,6 +8,9 @@ use crate::params::Params;
 use crate::sensors::Sensors;
 use crate::topology::DeviceId;
 
+/// Slack added to the source-target distance when deciding channel membership.
+const CHANNEL_WIDTH: f64 = 0.5;
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq, ValueEnum)]
 #[value(rename_all = "snake_case")]
 pub enum Benchmark {
@@ -15,6 +18,7 @@ pub enum Benchmark {
     StateCounter,
     NbrMin,
     Gradient,
+    Channel,
 }
 
 /// A benchmark together with the parameters it uses.
@@ -24,6 +28,7 @@ pub enum Program {
     StateCounter,
     NbrMin,
     Gradient,
+    Channel,
 }
 
 impl Program {
@@ -33,6 +38,7 @@ impl Program {
             Benchmark::StateCounter => Self::StateCounter,
             Benchmark::NbrMin => Self::NbrMin,
             Benchmark::Gradient => Self::Gradient,
+            Benchmark::Channel => Self::Channel,
         }
     }
 
@@ -47,6 +53,7 @@ impl Program {
             Self::StateCounter => Ok(rounds_so_far(vm)),
             Self::NbrMin => neighborhood_min(vm, sensors.uid),
             Self::Gradient => metric(vm, sensors.is_source, &sensors.weights),
+            Self::Channel => channel(vm, sensors),
         }
     }
 }
@@ -79,5 +86,34 @@ fn metric<A: Aggregate<DeviceId>>(
                 .copied()
                 .unwrap_or(f64::INFINITY)
         }
+    })
+}
+
+/// 1.0 on the devices lying on a shortest path between the sources and the targets.
+fn channel<A: Aggregate<DeviceId>>(vm: &mut A, sensors: &Sensors) -> Result<f64, AggregateError> {
+    let to_source = align(vm, |vm| metric(vm, sensors.is_source, &sensors.weights))?;
+    let to_target = align(vm, |vm| metric(vm, sensors.is_target, &sensors.weights))?;
+    let local = if sensors.is_target {
+        to_source
+    } else {
+        f64::INFINITY
+    };
+    let between = align(vm, |vm| {
+        vm.share(&f64::INFINITY, |_, gossiped| {
+            local.min(*gossiped.min_by(f64::total_cmp))
+        })
+    })?;
+    let on_channel = between.is_finite() && to_source + to_target <= between + CHANNEL_WIDTH;
+    Ok(if on_channel { 1.0 } else { 0.0 })
+}
+
+/// Opens an alignment scope around `body`. YAAIR has no explicit `align`: its idiom is a
+/// `branch` on a constant condition, whose invocation counter tells the scopes apart.
+fn align<A, V>(vm: &mut A, body: impl FnOnce(&mut A) -> V) -> V
+where
+    A: Aggregate<DeviceId>,
+{
+    vm.branch(true, body, |_| {
+        unreachable!("an alignment scope always takes its first arm")
     })
 }
