@@ -1,0 +1,64 @@
+# Fast suite for CI and sanity checks: every axis, few points, few repetitions.
+name = "smoke"
+description = "Quick pass over every micro-axis on small networks"
+seed = 1
+modes = ["timing", "memory", "comm"]
+
+[protocol.timing]
+warmup_rounds = 15
+warmup_node_rounds = 5000
+measure_rounds = 15
+repetitions = 5
+
+[protocol.memory]
+warmup_rounds = 5
+measure_rounds = 10
+
+[protocol.comm]
+warmup_rounds = 4
+
+[[experiments]]
+axis = "workloads"
+nodes = [128]
+degrees = [8]
+benchmarks = ["noop", "state_counter", "nbr_min", "gradient", "channel"]
+
+[[experiments]]
+axis = "neighborhood_degree"
+nodes = [128]
+degrees = [0, 2, 8, 32, 64]
+benchmarks = ["gradient"]
+
+[[experiments]]
+axis = "network_nodes"
+nodes = [32, 128, 512]
+degrees = [8]
+benchmarks = ["gradient"]
+
+[[experiments]]
+axis = "call_depth"
+nodes = [64]
+degrees = [8]
+benchmarks = ["call_depth"]
+params = { depth = [1, 4, 16, 32] }
+
+[[experiments]]
+axis = "comm_width"
+nodes = [64]
+degrees = [8]
+benchmarks = ["comm_width"]
+params = { width = [1, 4, 16] }
+
+[[experiments]]
+axis = "domain_branch"
+nodes = [64]
+degrees = [8]
+benchmarks = ["domain_branch"]
+params = { branches = [1, 2, 8, 16] }
+
+[[experiments]]
+axis = "vector_payload"
+nodes = [64]
+degrees = [8]
+benchmarks = ["vector_payload"]
+params = { payload_len = [1, 16, 256, 1024] }

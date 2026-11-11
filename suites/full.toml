@@ -1,0 +1,71 @@
+# Publication suite: orthogonal sweeps, each axis varied while the others stay fixed.
+name = "full"
+description = "Orthogonal sweeps over degree, scale, depth, width, branching and payload"
+seed = 1
+modes = ["timing", "memory", "comm"]
+
+[protocol.timing]
+warmup_rounds = 20
+warmup_node_rounds = 20000
+measure_rounds = 40
+repetitions = 9
+
+[protocol.memory]
+warmup_rounds = 10
+measure_rounds = 20
+
+[protocol.comm]
+warmup_rounds = 4
+
+# Canonical workloads at the baseline point (N = 256, k = 8).
+[[experiments]]
+axis = "workloads"
+nodes = [256]
+degrees = [8]
+benchmarks = ["noop", "state_counter", "nbr_min", "gradient", "channel"]
+
+# Neighborhood size: field construction, alignment and folding cost.
+[[experiments]]
+axis = "neighborhood_degree"
+nodes = [256]
+degrees = [0, 1, 2, 4, 8, 16, 32, 64, 128]
+benchmarks = ["nbr_min", "gradient"]
+
+# Network size at constant degree: per-node cost should stay flat (cache, GC effects).
+[[experiments]]
+axis = "network_nodes"
+nodes = [16, 64, 256, 1024, 4096]
+degrees = [8]
+benchmarks = ["noop", "gradient", "channel"]
+
+# Nested alignment scopes: path representation cost.
+[[experiments]]
+axis = "call_depth"
+nodes = [256]
+degrees = [8]
+benchmarks = ["call_depth"]
+params = { depth = [1, 2, 4, 8, 16, 32, 64] }
+
+# Sibling exchanges: export map insertion and lookup.
+[[experiments]]
+axis = "comm_width"
+nodes = [256]
+degrees = [8]
+benchmarks = ["comm_width"]
+params = { width = [1, 2, 4, 8, 16, 32] }
+
+# Nested branches: domain partitioning (alignment by branch).
+[[experiments]]
+axis = "domain_branch"
+nodes = [256]
+degrees = [8]
+benchmarks = ["domain_branch"]
+params = { branches = [1, 2, 4, 8, 16] }
+
+# Exchanged vector size: DSL overhead vs. data movement and serialization.
+[[experiments]]
+axis = "vector_payload"
+nodes = [128]
+degrees = [8]
+benchmarks = ["vector_payload"]
+params = { payload_len = [1, 8, 64, 512, 4096] }
