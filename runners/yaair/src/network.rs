@@ -172,6 +172,16 @@ mod tests {
     }
 
     #[test]
+    fn reset_restarts_every_device_from_its_first_round() {
+        let mut network = triangle(Benchmark::StateCounter);
+        network.step().unwrap();
+        network.step().unwrap();
+        network.reset();
+        network.step().unwrap();
+        assert_eq!(network.results().collect::<Vec<_>>(), [1.0; 3]);
+    }
+
+    #[test]
     fn reset_drops_the_sent_messages() {
         let mut network = triangle(Benchmark::Noop);
         network.step().unwrap();

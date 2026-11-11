@@ -92,3 +92,8 @@ fn check(benchmark: &str) {
 fn noop() {
     check("noop");
 }
+
+#[test]
+fn state_counter() {
+    check("state_counter");
+}
