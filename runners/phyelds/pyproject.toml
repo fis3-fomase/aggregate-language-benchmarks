@@ -44,6 +44,7 @@ module = ["phyelds", "phyelds.*"]
 ignore_missing_imports = true
 
 [[tool.mypy.overrides]]
-# phyelds ships no type information: its @aggregate decorator is untyped.
+# phyelds ships no type information: @aggregate functions return Any.
 module = ["aggbench_phyelds.programs"]
 disallow_untyped_decorators = false
+warn_return_any = false
