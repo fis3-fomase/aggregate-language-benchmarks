@@ -1,0 +1,34 @@
+package aggbench.collektive.conformance
+
+import aggbench.collektive.modes.verify
+import aggbench.collektive.topology.Topology
+import aggbench.collektive.workload.Benchmark
+import aggbench.collektive.workload.Params
+import aggbench.collektive.workload.Scenario
+import aggbench.collektive.workload.Workload
+import kotlin.test.Test
+import kotlin.test.assertTrue
+import kotlin.test.fail
+
+class ConformanceTest {
+    private val suite = ConformanceSuite.load()
+
+    @Test
+    fun noop() = assertConformance(Benchmark.NOOP)
+
+    private fun assertConformance(benchmark: Benchmark) {
+        val cases = suite.cases.filter { it.benchmark == benchmark.id }
+        assertTrue(cases.isNotEmpty(), "no conformance case for ${benchmark.id}")
+        val mismatches = cases.mapNotNull { case -> case.mismatch() }
+        if (mismatches.isNotEmpty()) {
+            fail(mismatches.joinToString(separator = "\n"))
+        }
+    }
+
+    private fun ConformanceCase.mismatch(): String? {
+        val workload = Workload(Benchmark.entries.single { it.id == benchmark }, Params.parse(params.toString()))
+        val actual = Scenario(Topology.load(topologyPath), workload).verify(rounds).results
+        val matches = actual.size == expected.size && expected.zip(actual).all { (e, a) -> suite.tolerance.accepts(e, a) }
+        return if (matches) null else "$id: expected $expected but was $actual"
+    }
+}

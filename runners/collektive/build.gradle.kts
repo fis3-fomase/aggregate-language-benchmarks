@@ -1,4 +1,6 @@
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+import org.jetbrains.kotlin.gradle.plugin.mpp.DisableCacheInKotlinVersion
+import org.jetbrains.kotlin.gradle.plugin.mpp.KotlinNativeCacheApi
 import org.jetbrains.kotlin.gradle.targets.js.dsl.ExperimentalMainFunctionArgumentsDsl
 
 plugins {
@@ -11,6 +13,22 @@ plugins {
 val nativeTargetName = "linuxNative"
 val mainPackage = "aggbench.collektive"
 val artifactsDirectory = layout.buildDirectory.dir("runners")
+val specDirectory = layout.projectDirectory.dir("../../spec")
+
+val generateSpecLocation =
+  tasks.register("generateSpecLocation") {
+    description = "Exposes the location of the shared specification to the tests."
+    val packageName = mainPackage
+    val specPath = specDirectory.asFile.canonicalPath
+    val outputDirectory = layout.buildDirectory.dir("generated/specLocation")
+    inputs.property("specPath", specPath)
+    outputs.dir(outputDirectory)
+    doLast {
+      val source = outputDirectory.get().file("${packageName.replace('.', '/')}/SpecLocation.kt").asFile
+      source.parentFile.mkdirs()
+      source.writeText("package $packageName\n\nconst val SPEC_DIRECTORY = \"$specPath\"\n")
+    }
+  }
 
 kotlin {
   compilerOptions {
@@ -29,14 +47,24 @@ kotlin {
       passProcessArgvToMainFunction()
     }
     binaries.executable()
-    useEsModules()
   }
 
   val hostIsArm64 = System.getProperty("os.arch") in setOf("aarch64", "arm64")
   val nativeTarget = if (hostIsArm64) linuxArm64(nativeTargetName) else linuxX64(nativeTargetName)
-  nativeTarget.binaries.executable {
-    entryPoint = "$mainPackage.main"
-    baseName = "collektive-native"
+  nativeTarget.binaries {
+    executable {
+      entryPoint = "$mainPackage.main"
+      baseName = "collektive-native"
+    }
+    configureEach {
+      // The toolchain sysroot links libcrypt, which recent distributions no longer ship.
+      linkerOpts("-Wl,--as-needed")
+      @OptIn(KotlinNativeCacheApi::class)
+      disableNativeCache(
+        DisableCacheInKotlinVersion.`2_4_10`,
+        "the cached Clikt and Clikt-Mordant libraries define the same symbol and fail to link",
+      )
+    }
   }
 
   sourceSets {
@@ -48,14 +76,20 @@ kotlin {
       implementation(libs.kotlinx.serialization.cbor)
       implementation(libs.kotlinx.serialization.json)
     }
-    commonTest.dependencies {
-      implementation(kotlin("test"))
+    commonTest {
+      kotlin.srcDir(generateSpecLocation)
+      dependencies {
+        implementation(kotlin("test"))
+      }
     }
   }
 }
 
 ktlint {
   version = libs.versions.ktlint.asProvider()
+  filter {
+    exclude { element -> element.file.startsWith(layout.buildDirectory.get().asFile) }
+  }
 }
 
 tasks.register<Jar>("jvmFatJar") {

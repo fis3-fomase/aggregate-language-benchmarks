@@ -1,0 +1,15 @@
+package aggbench.collektive.programs
+
+import aggbench.collektive.sensors.Sensors
+import aggbench.collektive.workload.Benchmark
+import aggbench.collektive.workload.Workload
+import it.unibo.collektive.aggregate.api.Aggregate
+
+/** Aggregate program run by every device in every round. */
+typealias Program = Aggregate<Int>.(Sensors) -> Double
+
+/** The aggregate program implementing this workload. */
+fun Workload.program(): Program =
+    when (benchmark) {
+        Benchmark.NOOP -> { _ -> 0.0 }
+    }
