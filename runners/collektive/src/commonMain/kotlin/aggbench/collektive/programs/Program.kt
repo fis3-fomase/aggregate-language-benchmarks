@@ -19,4 +19,5 @@ fun Workload.program(): Program =
         Benchmark.CALL_DEPTH -> { _ -> callDepth(params.depth) }
         Benchmark.COMM_WIDTH -> { _ -> commWidth(params.width) }
         Benchmark.DOMAIN_BRANCH -> { _ -> domainBranch(params.branches) }
+        Benchmark.VECTOR_PAYLOAD -> { sensors -> vectorPayload(sensors.payload) }
     }

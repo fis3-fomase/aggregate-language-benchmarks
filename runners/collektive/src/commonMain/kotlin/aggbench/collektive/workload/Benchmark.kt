@@ -10,6 +10,7 @@ enum class Benchmark {
     CALL_DEPTH,
     COMM_WIDTH,
     DOMAIN_BRANCH,
+    VECTOR_PAYLOAD,
     ;
 
     /** Identifier used on the command line and in the conformance cases. */

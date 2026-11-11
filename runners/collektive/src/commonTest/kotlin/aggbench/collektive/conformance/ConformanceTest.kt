@@ -37,6 +37,9 @@ class ConformanceTest {
     @Test
     fun domainBranch() = assertConformance(Benchmark.DOMAIN_BRANCH)
 
+    @Test
+    fun vectorPayload() = assertConformance(Benchmark.VECTOR_PAYLOAD)
+
     private fun assertConformance(benchmark: Benchmark) {
         val cases = suite.cases.filter { it.benchmark == benchmark.id }
         assertTrue(cases.isNotEmpty(), "no conformance case for ${benchmark.id}")
