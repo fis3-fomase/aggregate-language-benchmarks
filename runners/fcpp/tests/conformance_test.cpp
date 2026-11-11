@@ -117,3 +117,7 @@ TEST_CASE("channel matches the golden results") {
 TEST_CASE("call_depth matches the golden results") {
     check_matches_golden_results("call_depth");
 }
+
+TEST_CASE("comm_width matches the golden results") {
+    check_matches_golden_results("comm_width");
+}

@@ -132,6 +132,24 @@ struct call_depth {
     }
 };
 
+//! Sum over `width` loop-aligned exchanges of the neighbor minimum of `uid * stride + k`.
+struct comm_width {
+    static constexpr real_t stride = 100;
+
+    using exports = min_of_neighbors_t;
+
+    FUN static real_t run(ARGS) {
+        CODE
+        auto const width = static_cast<trace_t>(node.net.storage(tags::width{}));
+        real_t const base = static_cast<real_t>(node.uid) * stride;
+        real_t total = 0;
+        for (LOOP(k, 0); k < width; ++k) {
+            total += min_of_neighbors(CALL, base + static_cast<real_t>(k));
+        }
+        return total;
+    }
+};
+
 } // namespace workloads
 
 //! Round program storing the result of `Workload` in the node storage.
