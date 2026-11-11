@@ -11,12 +11,12 @@ class ConformanceSuite extends munit.FunSuite:
 
   for testCase <- conformance.cases do
     test(testCase.id):
-      val results = Verify.run(networkFor(testCase), testCase.rounds)
+      val results = Verify.run(networkFor(testCase), testCase.rounds).results
       assertEquals(results.size, testCase.expected.size)
       results.zip(testCase.expected).zipWithIndex.foreach { case ((actual, expected), node) =>
         assert(
           conformance.tolerance.accepts(actual, expected),
-          s"node $node: expected ${expected.getOrElse("+inf")}, got $actual",
+          s"node $node: expected $expected, got $actual",
         )
       }
 
@@ -28,10 +28,12 @@ class ConformanceSuite extends munit.FunSuite:
 
 object ConformanceSuite:
   final case class Tolerance(relative: Double, absolute: Double) derives Reader:
-    def accepts(actual: Double, expected: Option[Double]): Boolean = expected match
-      case None        => actual == Double.PositiveInfinity
-      case Some(value) =>
-        math.abs(actual - value) <= math.max(relative * math.max(actual.abs, value.abs), absolute)
+    /** `None` stands for +infinity, both in the golden values and in the reports. */
+    def accepts(actual: Option[Double], expected: Option[Double]): Boolean =
+      (actual, expected) match
+        case (Some(obtained), Some(value)) =>
+          (obtained - value).abs <= (relative * obtained.abs.max(value.abs)).max(absolute)
+        case _ => actual == expected
 
   final case class Case(
       id: String,
