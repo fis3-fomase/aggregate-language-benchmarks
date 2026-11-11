@@ -6,8 +6,9 @@ object Benchmark {
   case object Noop extends Benchmark("noop")
   case object StateCounter extends Benchmark("state_counter")
   case object NbrMin extends Benchmark("nbr_min")
+  case object Gradient extends Benchmark("gradient")
 
-  val values: Seq[Benchmark] = Seq(Noop, StateCounter, NbrMin)
+  val values: Seq[Benchmark] = Seq(Noop, StateCounter, NbrMin, Gradient)
 
   def fromName(name: String): Option[Benchmark] = values.find(_.name == name)
 }

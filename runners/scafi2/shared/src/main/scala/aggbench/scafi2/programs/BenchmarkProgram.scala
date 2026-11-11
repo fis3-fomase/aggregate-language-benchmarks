@@ -13,4 +13,13 @@ abstract class BenchmarkProgram
 
   /** Minimum of `value` over the device and its aligned neighbours. */
   protected def nbrMin(value: => Double): Double = foldhood(Unreachable)(math.min)(nbr(value))
+
+  protected def isSource: Boolean = sense[Boolean](SensorNames.IsSource)
+
+  /** Weighted hop-by-hop distance from the closest device where `source` holds. */
+  protected def distanceTo(source: Boolean): Double =
+    share(Unreachable) { (_, nbrDistance) =>
+      val throughNeighbours = foldhoodPlus(Unreachable)(math.min)(nbrDistance() + nbrRange())
+      mux(source)(0.0)(throughNeighbours)
+    }
 }

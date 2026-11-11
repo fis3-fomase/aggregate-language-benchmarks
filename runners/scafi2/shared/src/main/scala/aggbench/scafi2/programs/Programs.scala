@@ -7,6 +7,7 @@ object Programs {
     case Benchmark.Noop         => new Noop
     case Benchmark.StateCounter => new StateCounter
     case Benchmark.NbrMin       => new NbrMin
+    case Benchmark.Gradient     => new Gradient
   }
 }
 
@@ -20,4 +21,8 @@ final class StateCounter extends BenchmarkProgram {
 
 final class NbrMin extends BenchmarkProgram {
   override def main(): Double = nbrMin(mid().toDouble)
+}
+
+final class Gradient extends BenchmarkProgram {
+  override def main(): Double = distanceTo(isSource)
 }

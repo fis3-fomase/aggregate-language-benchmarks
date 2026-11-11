@@ -6,7 +6,7 @@ import aggbench.scafi2.workload.{Benchmark, Params}
 
 class ConformanceSuite extends munit.FunSuite {
   private val fixtures = ConformanceFixtures.load()
-  private val implementedBenchmarks = Set("noop", "state_counter", "nbr_min")
+  private val implementedBenchmarks = Set("noop", "state_counter", "nbr_min", "gradient")
 
   fixtures.cases.filter(c => implementedBenchmarks(c.benchmark)).foreach { testCase =>
     test(testCase.id) {
