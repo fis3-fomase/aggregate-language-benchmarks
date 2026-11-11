@@ -1,12 +1,12 @@
 #pragma once
 
-#include <cstddef>
 #include <cstdint>
 #include <filesystem>
 #include <span>
 #include <string>
 #include <variant>
 
+#include "modes/round_plan.hpp"
 #include "workload.hpp"
 
 namespace fcpp_runner {
@@ -18,9 +18,7 @@ struct run_config {
     std::filesystem::path topology;
     benchmark workload{};
     workload_params params;
-    std::size_t warmup_rounds = 0;
-    std::size_t measure_rounds = 0;
-    std::size_t repetitions = 0;
+    round_plan rounds;
     run_mode mode{};
 };
 

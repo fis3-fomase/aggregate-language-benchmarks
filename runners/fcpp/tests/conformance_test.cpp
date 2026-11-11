@@ -69,7 +69,7 @@ std::vector<double> verify(conformance_case const& golden) {
     auto const factory = [&] {
         return fcpp_runner::make_network(golden.workload, graph, golden.params);
     };
-    return fcpp_runner::run_verify(factory, golden.rounds).results;
+    return fcpp_runner::run_verify(factory, {.measure_rounds = golden.rounds}).results;
 }
 
 void check_matches_golden_results(std::string const& benchmark) {

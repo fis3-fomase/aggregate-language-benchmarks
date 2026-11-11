@@ -73,9 +73,9 @@ TEST_CASE("a complete command line is parsed into a run configuration") {
     CHECK(config.topology == "topo.json");
     CHECK(config.workload == benchmark::call_depth);
     CHECK(config.params.depth == 16);
-    CHECK(config.warmup_rounds == 3);
-    CHECK(config.measure_rounds == 5);
-    CHECK(config.repetitions == 7);
+    CHECK(config.rounds.warmup_rounds == 3);
+    CHECK(config.rounds.measure_rounds == 5);
+    CHECK(config.rounds.repetitions == 7);
     CHECK(config.mode == run_mode::timing);
 }
 

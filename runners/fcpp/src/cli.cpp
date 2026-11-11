@@ -32,12 +32,12 @@ std::variant<run_config, cli_help> parse_cli(std::span<char const* const> argv) 
         ->transform(CLI::CheckedTransformer(benchmarks_by_name()));
     app.add_option("--params", params_json, "JSON object of workload parameters")
         ->capture_default_str();
-    app.add_option("--warmup-rounds", config.warmup_rounds, "Rounds run before measuring")
+    app.add_option("--warmup-rounds", config.rounds.warmup_rounds, "Rounds run before measuring")
         ->required();
-    app.add_option("--measure-rounds", config.measure_rounds, "Rounds per measured sample")
+    app.add_option("--measure-rounds", config.rounds.measure_rounds, "Rounds per measured sample")
         ->required()
         ->check(CLI::PositiveNumber);
-    app.add_option("--repetitions", config.repetitions, "Timing samples")
+    app.add_option("--repetitions", config.rounds.repetitions, "Timing samples")
         ->required()
         ->check(CLI::PositiveNumber);
     app.add_option("--mode", config.mode, "Measurement protocol")
