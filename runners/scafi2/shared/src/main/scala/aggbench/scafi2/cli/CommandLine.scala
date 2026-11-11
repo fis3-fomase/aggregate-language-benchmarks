@@ -22,12 +22,13 @@ object CommandLine {
     override def read(tokens: Seq[String]): Either[String, Params] = Params.parse(tokens.last)
   }
 
+  private val ProgramName = "scafi2-runner"
   private val parser = ParserForClass[RunConfig]
 
   /** Parses the runner arguments; `Left` carries the usage error to report. */
   def parse(arguments: Seq[String]): Either[String, RunConfig] =
     parser
-      .constructEither(arguments, autoPrintHelpAndExit = None)
+      .constructEither(arguments, autoPrintHelpAndExit = None, customName = ProgramName)
       .flatMap(validateRounds)
 
   private def named[A](tokens: Seq[String])(lookup: String => Option[A], kind: String) =
