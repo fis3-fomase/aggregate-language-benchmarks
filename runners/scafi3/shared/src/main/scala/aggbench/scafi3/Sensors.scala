@@ -5,7 +5,7 @@ final case class Sensors(
     isSource: Boolean,
     isTarget: Boolean,
     distances: Map[Int, Double],
-    payload: IArray[Double]
+    payload: IArray[Double],
 )
 
 object Sensors:
@@ -16,5 +16,5 @@ object Sensors:
     isSource = topology.sources.contains(node),
     isTarget = topology.targets.contains(node),
     distances = topology.neighbors(node).zip(topology.weights(node)).toMap + (node -> SelfDistance),
-    payload = IArray.tabulate(params.payloadLen)(index => (node + 1) + index * PayloadStep)
+    payload = IArray.tabulate(params.payloadLen)(index => (node + 1) + index * PayloadStep),
   )

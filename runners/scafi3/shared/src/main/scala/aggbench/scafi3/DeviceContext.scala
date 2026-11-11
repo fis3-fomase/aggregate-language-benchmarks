@@ -10,7 +10,7 @@ final class DeviceContext(
     id: Int,
     inbox: Import[Int],
     previousSelfMessages: ValueTree,
-    val sensors: Sensors
+    val sensors: Sensors,
 ) extends ExchangeAggregateContext[Int](id, inbox, previousSelfMessages),
       DistanceSensor[Double]:
   override def senseDistance: SharedData[Double] = device.map(sensors.distances)

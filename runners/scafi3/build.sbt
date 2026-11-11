@@ -29,7 +29,7 @@ lazy val conformanceFilesSource = Def.task {
         |
         |object ConformanceFiles:
         |  val directory: String = "${conformance.getCanonicalPath}"
-        |""".stripMargin
+        |""".stripMargin,
   )
   Seq(source)
 }
@@ -44,13 +44,13 @@ lazy val root = project
       val artifacts = Seq(
         (runner.jvm / assembly).value -> "scafi3-jvm.jar",
         (runner.js / Compile / fullLinkJSOutput).value / "main.mjs" -> "scafi3-js.mjs",
-        (runner.native / Compile / nativeLink).value -> "scafi3-native"
+        (runner.native / Compile / nativeLink).value -> "scafi3-native",
       )
       artifacts.foreach { case (artifact, name) =>
         IO.copyFile(artifact, directory / name, CopyOptions().withPreserveExecutable(true))
       }
       directory
-    }
+    },
   )
 
 lazy val runner = crossProject(JVMPlatform, JSPlatform, NativePlatform)
@@ -64,7 +64,7 @@ lazy val runner = crossProject(JVMPlatform, JSPlatform, NativePlatform)
       "io.bullet" %%% "borer-core" % BorerVersion,
       "com.lihaoyi" %%% "upickle" % UpickleVersion,
       "com.lihaoyi" %%% "mainargs" % MainargsVersion,
-      "org.scalameta" %%% "munit" % MunitVersion % Test
+      "org.scalameta" %%% "munit" % MunitVersion % Test,
     ),
     scalacOptions ++= Seq(
       "-deprecation",
@@ -75,10 +75,10 @@ lazy val runner = crossProject(JVMPlatform, JSPlatform, NativePlatform)
       "-Wvalue-discard",
       "-Wnonunit-statement",
       // ScaFi 3 is compiled with safer exceptions, which marks its whole API as experimental.
-      "-experimental"
+      "-experimental",
     ),
     Compile / mainClass := Some(MainClass),
-    Test / sourceGenerators += conformanceFilesSource.taskValue
+    Test / sourceGenerators += conformanceFilesSource.taskValue,
   )
   .jvmSettings(
     assembly / mainClass := Some(MainClass)
@@ -89,7 +89,7 @@ lazy val runner = crossProject(JVMPlatform, JSPlatform, NativePlatform)
       _.withModuleKind(ModuleKind.ESModule)
         .withOutputPatterns(OutputPatterns.fromJSFile("%s.mjs"))
     },
-    Test / jsEnv := new NodeJSEnv(NodeJSEnv.Config().withArgs(List("--expose-gc")))
+    Test / jsEnv := new NodeJSEnv(NodeJSEnv.Config().withArgs(List("--expose-gc"))),
   )
   .nativeSettings(
     nativeConfig ~= { config =>
@@ -99,5 +99,5 @@ lazy val runner = crossProject(JVMPlatform, JSPlatform, NativePlatform)
         .withGC(GC.immix)
         .withLinkingOptions(config.linkingOptions :+ "-fuse-ld=lld")
     },
-    Test / nativeConfig ~= { _.withMode(Mode.debug).withLTO(LTO.none) }
+    Test / nativeConfig ~= { _.withMode(Mode.debug).withLTO(LTO.none) },
   )

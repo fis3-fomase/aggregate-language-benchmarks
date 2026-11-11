@@ -14,7 +14,10 @@ class ConformanceSuite extends munit.FunSuite:
     Benchmark.StateCounter,
     Benchmark.NbrMin,
     Benchmark.Gradient,
-    Benchmark.Channel
+    Benchmark.Channel,
+    Benchmark.CallDepth,
+    Benchmark.CommWidth,
+    Benchmark.DomainBranch,
   )
 
   for testCase <- conformance.cases if covered.exists(_.id == testCase.benchmark) do
@@ -24,7 +27,7 @@ class ConformanceSuite extends munit.FunSuite:
       results.zip(testCase.expected).zipWithIndex.foreach { case ((actual, expected), node) =>
         assert(
           conformance.tolerance.accepts(actual, expected),
-          s"node $node: expected ${expected.getOrElse("+inf")}, got $actual"
+          s"node $node: expected ${expected.getOrElse("+inf")}, got $actual",
         )
       }
 
@@ -47,7 +50,7 @@ object ConformanceSuite:
       benchmark: String,
       params: ujson.Value,
       rounds: Int,
-      expected: Seq[Option[Double]]
+      expected: Seq[Option[Double]],
   ) derives Reader
 
   final case class Conformance(tolerance: Tolerance, cases: Seq[Case]) derives Reader

@@ -13,8 +13,8 @@ class BenchmarkSuite extends munit.FunSuite:
         "call_depth",
         "comm_width",
         "domain_branch",
-        "vector_payload"
-      )
+        "vector_payload",
+      ),
     )
 
   test("looks benchmarks up by name"):

@@ -35,19 +35,19 @@ final class Network(topology: Topology, sensors: IndexedSeq[Sensors], program: P
     val engine = ScafiEngine[Int, DeviceContext, Mailbox, Double](
       mailbox,
       (link: Mailbox, previousSelfMessages: ValueTree) =>
-        DeviceContext(link.localId, link.receive, previousSelfMessages, sensors(id))
+        DeviceContext(link.localId, link.receive, previousSelfMessages, sensors(id)),
     )(program)
     Device(mailbox, engine)
 
 object Network:
   final private case class Device(
       mailbox: Mailbox,
-      engine: ScafiEngine[Int, DeviceContext, Mailbox, Double]
+      engine: ScafiEngine[Int, DeviceContext, Mailbox, Double],
   )
 
   def apply(topology: Topology, benchmark: Benchmark, params: Params, wire: Wire): Network =
     new Network(
       topology,
       topology.devices.map(Sensors.of(topology, params)),
-      Programs(wire).of(benchmark)
+      Programs(params, wire).of(benchmark),
     )

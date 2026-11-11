@@ -7,7 +7,7 @@ import it.unibo.scafi.message.Codable
 type Program = DeviceContext ?=> Double
 
 /** The benchmark workloads, written with the ScaFi 3 standard libraries. */
-final class Programs(wire: Wire):
+final class Programs(params: Params, wire: Wire):
   import Programs.*
 
   private given Codable[Double, wire.Scalar] = wire.scalar
@@ -18,7 +18,11 @@ final class Programs(wire: Wire):
     case Benchmark.NbrMin       => nbrMin(localId)
     case Benchmark.Gradient     => distanceTo(sensors.isSource)
     case Benchmark.Channel      => channel
-    case unsupported            => throw UnsupportedOperationException(unsupported.id)
+    case Benchmark.CallDepth    => nested(params.depth, localId)
+    case Benchmark.CommWidth    => (0 until params.width).map(index => widthExchange(index)).sum
+    case Benchmark.DomainBranch =>
+      tree(params.branchLevels, localId % params.branches, localId)
+    case unsupported => throw UnsupportedOperationException(unsupported.id)
 
   private def nbrMin(value: Double)(using DeviceContext): Double =
     neighborValues[wire.Scalar, Double](value).min
@@ -36,7 +40,27 @@ final class Programs(wire: Wire):
   private def gossipMin(local: Double)(using DeviceContext): Double =
     share[wire.Scalar, Double](Double.PositiveInfinity)(shared => local.min(shared.min))
 
+  private def nested(depth: Int, value: Double)(using DeviceContext): Double =
+    if depth <= 1 then nbrMin(value) + 1
+    else align(NestingToken)(() => nested(depth - 1, value)) + 1
+
+  private def widthExchange(index: Int)(using DeviceContext): Double =
+    align(index.toString)(() => nbrMin(localId * WidthStride + index))
+
+  /** Both arms are the same on purpose: only the branch alignment separates the domains. */
+  private def tree(level: Int, partition: Int, value: Double)(using DeviceContext): Double =
+    if level == 0 then nbrMin(value)
+    else
+      val upperHalf = (partition >> (level - 1) & 1) == 1
+      branch(upperHalf)(tree(level - 1, partition, value))(tree(level - 1, partition, value))
+
 object Programs:
+  /** Alignment token of every nesting level of `call_depth`. */
+  private val NestingToken = "d"
+
+  /** Exchange `k` of node `i` in `comm_width` shares `i * WidthStride + k`. */
+  private val WidthStride = 100
+
   /** Slack added to the source-target distance when deciding channel membership. */
   private val ChannelWidth = 0.5
 

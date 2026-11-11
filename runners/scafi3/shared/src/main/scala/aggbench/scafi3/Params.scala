@@ -11,7 +11,7 @@ final case class Params(
     depth: Int = 8,
     width: Int = 4,
     branches: Int = 4,
-    @key("payload_len") payloadLen: Int = 1
+    @key("payload_len") payloadLen: Int = 1,
 ) derives Reader:
   /** Depth of the binary branch tree that separates `branches` domains, `ceil(log2(branches))`. */
   def branchLevels: Int = Integer.SIZE - Integer.numberOfLeadingZeros(branches - 1)

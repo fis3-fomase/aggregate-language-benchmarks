@@ -8,7 +8,7 @@ final case class Topology(
     sources: Set[Int],
     targets: Set[Int],
     neighbors: IndexedSeq[IndexedSeq[Int]],
-    weights: IndexedSeq[IndexedSeq[Double]]
+    weights: IndexedSeq[IndexedSeq[Double]],
 ) derives Reader:
   def devices: Range = 0 until nodes
 
