@@ -1,11 +1,32 @@
 //! YAAIR runner of the aggregate language microbenchmarks (see `docs/runner-contract.md`).
 
 pub mod cli;
+mod error;
 pub mod modes;
 pub mod network;
+pub mod output;
 pub mod params;
 pub mod programs;
 pub mod scenario;
 pub mod sensors;
 pub mod topology;
 pub mod wire;
+
+pub use error::Error;
+
+use cli::Cli;
+use modes::{Mode, verify};
+use output::Output;
+use scenario::Scenario;
+use topology::Topology;
+
+/// Runs the measurement protocol selected on the command line.
+pub fn run(cli: &Cli) -> Result<Output, Error> {
+    let topology = Topology::load(&cli.topology)?;
+    let scenario = Scenario::new(topology, cli.benchmark, cli.params);
+    let output = match cli.mode {
+        Mode::Verify => Output::Verify(verify::run(&scenario, cli.measure_rounds)?),
+        Mode::Timing | Mode::Memory | Mode::Comm => todo!(),
+    };
+    Ok(output)
+}
