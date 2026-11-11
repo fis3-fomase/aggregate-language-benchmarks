@@ -45,6 +45,11 @@ kotlin {
     nodejs {
       @OptIn(ExperimentalMainFunctionArgumentsDsl::class)
       passProcessArgvToMainFunction()
+      testTask {
+        useMocha {
+          timeout = "60s"
+        }
+      }
     }
     binaries.executable()
   }

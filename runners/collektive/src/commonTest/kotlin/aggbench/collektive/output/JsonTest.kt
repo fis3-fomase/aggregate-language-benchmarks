@@ -6,7 +6,7 @@ import kotlin.test.assertEquals
 class JsonTest {
     @Test
     fun encodesVerifyOutputWithNullForNonFiniteResults() =
-        assertEquals("""{"mode":"verify","results":[0.0,1.5,null]}""", VerifyOutput(listOf(0.0, 1.5, null)).toJson())
+        assertEquals("""{"mode":"verify","results":[0.25,1.5,null]}""", VerifyOutput(listOf(0.25, 1.5, null)).toJson())
 
     @Test
     fun encodesTimingOutput() =
