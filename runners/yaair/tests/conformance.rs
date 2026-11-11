@@ -122,3 +122,8 @@ fn call_depth() {
 fn comm_width() {
     check("comm_width");
 }
+
+#[test]
+fn domain_branch() {
+    check("domain_branch");
+}

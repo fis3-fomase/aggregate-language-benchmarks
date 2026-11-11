@@ -24,6 +24,7 @@ pub enum Benchmark {
     Channel,
     CallDepth,
     CommWidth,
+    DomainBranch,
 }
 
 /// A benchmark together with the parameters it uses.
@@ -36,6 +37,7 @@ pub enum Program {
     Channel,
     CallDepth { depth: u32 },
     CommWidth { width: u32 },
+    DomainBranch { branches: u32, levels: u32 },
 }
 
 impl Program {
@@ -51,6 +53,10 @@ impl Program {
             },
             Benchmark::CommWidth => Self::CommWidth {
                 width: params.width,
+            },
+            Benchmark::DomainBranch => Self::DomainBranch {
+                branches: params.branches,
+                levels: branch_levels(params.branches),
             },
         }
     }
@@ -69,6 +75,9 @@ impl Program {
             Self::Channel => channel(vm, sensors),
             Self::CallDepth { depth } => nested(vm, depth, sensors.uid),
             Self::CommWidth { width } => independent_exchanges(vm, width, sensors.uid),
+            Self::DomainBranch { branches, levels } => {
+                domain_tree(vm, levels, sensors.uid % branches, sensors.uid)
+            }
         }
     }
 }
@@ -147,6 +156,27 @@ fn independent_exchanges<A: Aggregate<DeviceId>>(
         .sum()
 }
 
+/// Depth of the binary branch tree that separates `branches` domains: `ceil(log2 branches)`.
+fn branch_levels(branches: u32) -> u32 {
+    u32::BITS - (branches - 1).leading_zeros()
+}
+
+/// Neighborhood minimum within the domain `partition`, isolated by `level` nested branches
+/// whose arms run the same code: only the branch alignment separates the domains.
+fn domain_tree<A: Aggregate<DeviceId>>(
+    vm: &mut A,
+    level: u32,
+    partition: u32,
+    value: DeviceId,
+) -> Result<f64, AggregateError> {
+    if level == 0 {
+        return neighborhood_min(vm, value);
+    }
+    let bit_set = (partition >> (level - 1)) & 1 == 1;
+    let subtree = |vm: &mut A| domain_tree(vm, level - 1, partition, value);
+    vm.branch(bit_set, subtree, subtree)
+}
+
 /// Opens an alignment scope around `body`. YAAIR has no explicit `align`: its idiom is a
 /// `branch` on a constant condition, whose invocation counter tells the scopes apart.
 fn align<A, V>(vm: &mut A, body: impl FnOnce(&mut A) -> V) -> V
@@ -156,4 +186,15 @@ where
     vm.branch(true, body, |_| {
         unreachable!("an alignment scope always takes its first arm")
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn branch_levels_is_the_ceiling_of_the_binary_logarithm() {
+        let levels: Vec<u32> = (1..=9).map(branch_levels).collect();
+        assert_eq!(levels, [0, 1, 2, 2, 3, 3, 3, 3, 4]);
+    }
 }
