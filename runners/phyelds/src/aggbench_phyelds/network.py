@@ -44,6 +44,10 @@ class Network:
         self.results = [done.result for done in rounds]
         return sum((result for result in self.results if math.isfinite(result)), 0.0)
 
+    def steps(self, count: int) -> float:
+        """Run ``count`` steps; return the sum of their checksums."""
+        return sum((self.step() for _ in range(count)), 0.0)
+
     def outbox(self, device: int) -> dict[Any, Any]:
         """The messages ``device`` sent in the last step, by alignment path."""
         return self._outboxes[device] or {}

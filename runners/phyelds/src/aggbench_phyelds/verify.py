@@ -9,6 +9,5 @@ from aggbench_phyelds.probes import Probes
 
 def run(experiment: Experiment, _probes: Probes) -> dict[str, Any]:
     network = experiment.network()
-    for _ in range(experiment.rounds.measure):
-        network.step()
+    network.steps(experiment.rounds.measure)
     return {"mode": "verify", "results": [finite_or_null(result) for result in network.results]}
