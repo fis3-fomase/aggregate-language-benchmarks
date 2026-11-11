@@ -12,6 +12,7 @@ use crate::topology::DeviceId;
 pub enum Benchmark {
     Noop,
     StateCounter,
+    NbrMin,
 }
 
 /// A benchmark together with the parameters it uses.
@@ -19,6 +20,7 @@ pub enum Benchmark {
 pub enum Program {
     Noop,
     StateCounter,
+    NbrMin,
 }
 
 impl Program {
@@ -26,6 +28,7 @@ impl Program {
         match benchmark {
             Benchmark::Noop => Self::Noop,
             Benchmark::StateCounter => Self::StateCounter,
+            Benchmark::NbrMin => Self::NbrMin,
         }
     }
 
@@ -33,15 +36,24 @@ impl Program {
     pub fn run<A: Aggregate<DeviceId>>(
         self,
         vm: &mut A,
-        _sensors: &Sensors,
+        sensors: &Sensors,
     ) -> Result<f64, AggregateError> {
         match self {
             Self::Noop => Ok(0.0),
             Self::StateCounter => Ok(rounds_so_far(vm)),
+            Self::NbrMin => neighborhood_min(vm, sensors.uid),
         }
     }
 }
 
 fn rounds_so_far<A: Aggregate<DeviceId>>(vm: &mut A) -> f64 {
     f64::from(vm.repeat(&0_u32, |count, _| count + 1))
+}
+
+/// Minimum of `value` over the device and its aligned neighbors.
+fn neighborhood_min<A: Aggregate<DeviceId>>(
+    vm: &mut A,
+    value: DeviceId,
+) -> Result<f64, AggregateError> {
+    Ok(f64::from(*vm.neighboring(&value)?.min()))
 }

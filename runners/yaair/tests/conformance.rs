@@ -97,3 +97,8 @@ fn noop() {
 fn state_counter() {
     check("state_counter");
 }
+
+#[test]
+fn nbr_min() {
+    check("nbr_min");
+}
