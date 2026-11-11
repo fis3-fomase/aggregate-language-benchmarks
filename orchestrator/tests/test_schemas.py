@@ -44,7 +44,9 @@ def test_conformance_fixtures_match_schema() -> None:
         {
             "mode": "comm",
             "wire_format": "scafi3-borer-cbor",
-            "nodes": [{"entries": 3, "max_depth": None, "bytes_to": [57, 57]}],
+            "nodes": [
+                {"entries": 3, "max_depth": None, "bytes_to": [57, 57], "broadcastable": True}
+            ],
         },
     ],
 )

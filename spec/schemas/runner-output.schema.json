@@ -59,11 +59,12 @@
           "type": "array",
           "items": {
             "type": "object",
-            "required": ["entries", "max_depth", "bytes_to"],
+            "required": ["entries", "max_depth", "bytes_to", "broadcastable"],
             "properties": {
               "entries": { "type": "integer", "minimum": 0 },
               "max_depth": { "$ref": "#/$defs/nullableCount" },
-              "bytes_to": { "type": "array", "items": { "type": "integer", "minimum": 0 } }
+              "bytes_to": { "type": "array", "items": { "type": "integer", "minimum": 0 } },
+              "broadcastable": { "type": "boolean", "description": "True when the messages to all neighbors are byte-identical." }
             }
           }
         }

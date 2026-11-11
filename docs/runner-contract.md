@@ -203,13 +203,17 @@ Run `W` steps, then describe the messages produced in the last round, node by no
 
 ```json
 {"mode": "comm", "wire_format": "scafi3-borer-cbor",
- "nodes": [{"entries": 3, "max_depth": 2, "bytes_to": [57, 57, 57, 57]}]}
+ "nodes": [{"entries": 3, "max_depth": 2, "bytes_to": [57, 57, 57, 57], "broadcastable": false}]}
 ```
 
 - `bytes_to[k]`: size in bytes of the message node `i` sends to `neighbors[i][k]`,
   serialized with the **framework's own wire format** (envelope and sender id included).
   Frameworks without a serializer use a documented compact binary encoding.
   Broadcast-only frameworks repeat the same size for every neighbor.
+- `broadcastable`: `true` when the serialized messages to all neighbors are
+  **byte-identical** (one broadcast suffices), `false` when they differ in content (the
+  node must unicast). Compare the bytes, not the sizes. Always `true` for broadcast-only
+  frameworks and for nodes without neighbors.
 - `entries`: number of value entries (alignment paths carrying a value) in the message
   sent to the first neighbor (or the message that would be broadcast, if none).
 - `max_depth`: longest alignment path, in tokens. `null` when paths are hashed and the
