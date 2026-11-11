@@ -18,3 +18,10 @@ trait Probes {
   /** Bytes allocated since the process started (monotonic). */
   def allocatedBytes(): Option[Long]
 }
+
+object Probes {
+
+  /** Change of an optional reading, available only when both readings are. */
+  def delta(end: Option[Long], start: Option[Long]): Option[Long] =
+    end.zip(start).map { case (after, before) => after - before }
+}

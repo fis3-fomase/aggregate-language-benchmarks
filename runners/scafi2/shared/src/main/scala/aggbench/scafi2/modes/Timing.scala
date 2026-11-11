@@ -35,7 +35,7 @@ object Timing {
     val cpuStart = probes.cpuNanos()
     val checksum = Rounds.run(network, rounds)
     val wallNanos = probes.wallNanos() - wallStart
-    val cpuNanos = probes.cpuNanos().zip(cpuStart).map { case (end, start) => end - start }
+    val cpuNanos = Probes.delta(probes.cpuNanos(), cpuStart)
     Window(TimingSample(wallNanos, cpuNanos), checksum)
   }
 }
