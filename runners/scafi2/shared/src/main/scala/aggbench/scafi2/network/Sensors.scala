@@ -8,6 +8,9 @@ final case class DeviceSensors(local: Map[String, Any], neighbouring: Map[String
 
 object Sensors {
   private val PayloadStep = 0.001
+
+  /** `foldhoodPlus` evaluates its expression on the device too, so `nbrRange` needs a self entry.
+    */
   private val DistanceToSelf = 0.0
 
   def of(topology: Topology, payloadLength: Int): IndexedSeq[DeviceSensors] =

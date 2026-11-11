@@ -31,7 +31,10 @@ object CommandLine {
       .constructEither(arguments, autoPrintHelpAndExit = None, customName = ProgramName)
       .flatMap(validateRounds)
 
-  private def named[A](tokens: Seq[String])(lookup: String => Option[A], kind: String) =
+  private def named[A](tokens: Seq[String])(
+      lookup: String => Option[A],
+      kind: String
+  ): Either[String, A] =
     lookup(tokens.last).toRight(s"unknown $kind '${tokens.last}'")
 
   private def validateRounds(config: RunConfig): Either[String, RunConfig] =
