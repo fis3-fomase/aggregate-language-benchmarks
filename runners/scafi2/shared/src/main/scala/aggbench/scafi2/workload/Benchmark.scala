@@ -5,8 +5,9 @@ sealed abstract class Benchmark(val name: String)
 object Benchmark {
   case object Noop extends Benchmark("noop")
   case object StateCounter extends Benchmark("state_counter")
+  case object NbrMin extends Benchmark("nbr_min")
 
-  val values: Seq[Benchmark] = Seq(Noop, StateCounter)
+  val values: Seq[Benchmark] = Seq(Noop, StateCounter, NbrMin)
 
   def fromName(name: String): Option[Benchmark] = values.find(_.name == name)
 }

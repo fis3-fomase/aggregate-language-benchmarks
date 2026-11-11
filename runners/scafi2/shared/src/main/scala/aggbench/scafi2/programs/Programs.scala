@@ -6,6 +6,7 @@ object Programs {
   def of(benchmark: Benchmark): BenchmarkProgram = benchmark match {
     case Benchmark.Noop         => new Noop
     case Benchmark.StateCounter => new StateCounter
+    case Benchmark.NbrMin       => new NbrMin
   }
 }
 
@@ -15,4 +16,8 @@ final class Noop extends BenchmarkProgram {
 
 final class StateCounter extends BenchmarkProgram {
   override def main(): Double = rep(0)(_ + 1).toDouble
+}
+
+final class NbrMin extends BenchmarkProgram {
+  override def main(): Double = nbrMin(mid().toDouble)
 }

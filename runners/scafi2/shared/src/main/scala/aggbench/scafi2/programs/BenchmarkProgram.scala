@@ -8,4 +8,9 @@ abstract class BenchmarkProgram
     with StandardSensors
     with BasicStandardSensorNames {
   override def main(): Double
+
+  protected val Unreachable: Double = Double.PositiveInfinity
+
+  /** Minimum of `value` over the device and its aligned neighbours. */
+  protected def nbrMin(value: => Double): Double = foldhood(Unreachable)(math.min)(nbr(value))
 }
