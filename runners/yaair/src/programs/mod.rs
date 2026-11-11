@@ -19,6 +19,7 @@ pub enum Benchmark {
     NbrMin,
     Gradient,
     Channel,
+    CallDepth,
 }
 
 /// A benchmark together with the parameters it uses.
@@ -29,16 +30,20 @@ pub enum Program {
     NbrMin,
     Gradient,
     Channel,
+    CallDepth { depth: u32 },
 }
 
 impl Program {
-    pub fn new(benchmark: Benchmark, _params: &Params) -> Self {
+    pub fn new(benchmark: Benchmark, params: &Params) -> Self {
         match benchmark {
             Benchmark::Noop => Self::Noop,
             Benchmark::StateCounter => Self::StateCounter,
             Benchmark::NbrMin => Self::NbrMin,
             Benchmark::Gradient => Self::Gradient,
             Benchmark::Channel => Self::Channel,
+            Benchmark::CallDepth => Self::CallDepth {
+                depth: params.depth,
+            },
         }
     }
 
@@ -54,6 +59,7 @@ impl Program {
             Self::NbrMin => neighborhood_min(vm, sensors.uid),
             Self::Gradient => metric(vm, sensors.is_source, &sensors.weights),
             Self::Channel => channel(vm, sensors),
+            Self::CallDepth { depth } => nested(vm, depth, sensors.uid),
         }
     }
 }
@@ -105,6 +111,20 @@ fn channel<A: Aggregate<DeviceId>>(vm: &mut A, sensors: &Sensors) -> Result<f64,
     })?;
     let on_channel = between.is_finite() && to_source + to_target <= between + CHANNEL_WIDTH;
     Ok(if on_channel { 1.0 } else { 0.0 })
+}
+
+/// `depth` nested alignment scopes around a neighborhood minimum, each adding one.
+fn nested<A: Aggregate<DeviceId>>(
+    vm: &mut A,
+    depth: u32,
+    value: DeviceId,
+) -> Result<f64, AggregateError> {
+    let inner = if depth <= 1 {
+        neighborhood_min(vm, value)
+    } else {
+        align(vm, |vm| nested(vm, depth - 1, value))
+    };
+    Ok(inner? + 1.0)
 }
 
 /// Opens an alignment scope around `body`. YAAIR has no explicit `align`: its idiom is a

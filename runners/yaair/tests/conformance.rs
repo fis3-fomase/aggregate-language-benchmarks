@@ -112,3 +112,8 @@ fn gradient() {
 fn channel() {
     check("channel");
 }
+
+#[test]
+fn call_depth() {
+    check("call_depth");
+}
