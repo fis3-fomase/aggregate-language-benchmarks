@@ -8,8 +8,8 @@ from aggbench.benchmarks import Benchmark
 from aggbench.conformance import (
     ConformanceCase,
     conformance_cases,
-    fixture_files,
     results_match,
+    stale_fixtures,
     write_fixtures,
 )
 from aggbench.topology import line
@@ -40,10 +40,15 @@ def test_cases_include_isolated_nodes() -> None:
 
 
 def test_committed_fixtures_match_the_oracle() -> None:
-    for relative_path, content in fixture_files(conformance_cases()).items():
-        committed = FIXTURES / relative_path
-        assert committed.is_file(), f"missing fixture {relative_path}: run `aggbench conformance`"
-        assert committed.read_text(encoding="utf-8") == content, f"stale fixture {relative_path}"
+    assert stale_fixtures(conformance_cases(), FIXTURES) == [], "run `aggbench conformance`"
+
+
+def test_stale_fixtures_lists_missing_and_changed_files(tmp_path: Path) -> None:
+    cases = conformance_cases()
+    write_fixtures(cases, tmp_path)
+    (tmp_path / "cases.json").write_text("{}", encoding="utf-8")
+    (tmp_path / cases[0].topology_path).unlink()
+    assert sorted(stale_fixtures(cases, tmp_path)) == sorted(["cases.json", cases[0].topology_path])
 
 
 def test_cases_document_references_existing_topologies(tmp_path: Path) -> None:

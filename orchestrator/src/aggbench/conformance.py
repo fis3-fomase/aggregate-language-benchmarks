@@ -129,6 +129,16 @@ def write_fixtures(cases: Sequence[ConformanceCase], directory: Path) -> list[Pa
     return written
 
 
+def stale_fixtures(cases: Sequence[ConformanceCase], directory: Path) -> list[str]:
+    """Relative paths of fixture files that are missing or differ from the oracle."""
+    return [
+        relative_path
+        for relative_path, content in fixture_files(cases).items()
+        if not (directory / relative_path).is_file()
+        or (directory / relative_path).read_text(encoding="utf-8") != content
+    ]
+
+
 def _values_match(expected: ExpectedValue, actual: ExpectedValue) -> bool:
     if expected is None or actual is None:
         return expected is None and actual is None
