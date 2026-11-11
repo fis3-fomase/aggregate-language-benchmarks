@@ -6,6 +6,7 @@ pub mod modes;
 pub mod network;
 pub mod output;
 pub mod params;
+pub mod probes;
 pub mod programs;
 pub mod scenario;
 pub mod sensors;
