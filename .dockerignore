@@ -1,0 +1,12 @@
+.git
+**/.venv
+**/__pycache__
+**/node_modules
+**/dist
+**/build
+**/target
+**/.gradle
+**/.kotlin
+**/.bsp
+**/.metals
+results

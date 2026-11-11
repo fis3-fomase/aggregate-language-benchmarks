@@ -1,0 +1,102 @@
+#!/usr/bin/env sh
+# Run aggbench inside the benchmark container image (Podman or Docker).
+#
+#   ./bench build                          build the image
+#   ./bench targets                        list targets
+#   ./bench verify [--strict]              semantic equivalence gate
+#   ./bench run [--cpuset 2] [--suite smoke] [aggbench run options]
+#   ./bench report results/<run>.jsonl -o results/<dir>
+#   ./bench dashboard [--port 8080]        bundle and serve the dashboard
+#   ./bench shell                          interactive shell in the image
+set -eu
+
+ROOT=$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)
+IMAGE=${AGGBENCH_IMAGE:-aggregate-language-benchmarks:latest}
+CONTAINER_PORT=8080
+
+die() {
+    echo "bench: $*" >&2
+    exit 2
+}
+
+detect_engine() {
+    if [ -n "${CONTAINER_ENGINE:-}" ]; then
+        echo "$CONTAINER_ENGINE"
+    elif command -v podman >/dev/null 2>&1; then
+        echo podman
+    elif command -v docker >/dev/null 2>&1; then
+        echo docker
+    else
+        die "neither podman nor docker found on PATH"
+    fi
+}
+
+run_container() {
+    engine=$(detect_engine)
+    # Rootless Podman keeps the host user; Docker runs as the host user explicitly.
+    if [ "$engine" = podman ]; then
+        identity="--userns=keep-id"
+        volume_label=":Z"
+    else
+        identity="--user=$(id -u):$(id -g)"
+        volume_label=""
+    fi
+    mkdir -p "$ROOT/results"
+    exec "$engine" run --rm "$identity" \
+        --volume "$ROOT/results:/workspace/results$volume_label" "$@"
+}
+
+usage() {
+    sed -n '2,11p' "$0" | sed 's/^# \{0,1\}//'
+}
+
+COMMAND=${1:-help}
+[ $# -gt 0 ] && shift
+
+case "$COMMAND" in
+    build)
+        exec "$(detect_engine)" build --file "$ROOT/Containerfile" --tag "$IMAGE" "$@" "$ROOT"
+        ;;
+    shell)
+        run_container --interactive --tty --entrypoint /bin/bash "$IMAGE"
+        ;;
+    dashboard)
+        port=$CONTAINER_PORT
+        remaining=$#
+        while [ "$remaining" -gt 0 ]; do
+            argument=$1; shift; remaining=$((remaining - 1))
+            if [ "$argument" = --port ]; then
+                [ "$remaining" -gt 0 ] || die "--port needs a value"
+                port=$1; shift; remaining=$((remaining - 1))
+            else
+                set -- "$@" "$argument"
+            fi
+        done
+        run_container --publish "127.0.0.1:$port:$CONTAINER_PORT" "$IMAGE" \
+            dashboard --serve --host 0.0.0.0 --port "$CONTAINER_PORT" "$@"
+        ;;
+    targets | verify | run | report | conformance)
+        cpuset=""
+        remaining=$#
+        while [ "$remaining" -gt 0 ]; do
+            argument=$1; shift; remaining=$((remaining - 1))
+            if [ "$argument" = --cpuset ]; then
+                [ "$remaining" -gt 0 ] || die "--cpuset needs a value"
+                cpuset=$1; shift; remaining=$((remaining - 1))
+            else
+                set -- "$@" "$argument"
+            fi
+        done
+        if [ -n "$cpuset" ]; then
+            run_container --cpuset-cpus "$cpuset" "$IMAGE" "$COMMAND" "$@"
+        fi
+        run_container "$IMAGE" "$COMMAND" "$@"
+        ;;
+    help | -h | --help)
+        usage
+        ;;
+    *)
+        usage >&2
+        exit 2
+        ;;
+esac

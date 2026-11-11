@@ -1,0 +1,23 @@
+# Convenience services around the benchmark image (Docker Compose or podman-compose).
+x-aggbench: &aggbench
+  build:
+    context: .
+    dockerfile: Containerfile
+  image: aggregate-language-benchmarks:latest
+  volumes:
+    - ./results:/workspace/results:Z
+
+services:
+  verify:
+    <<: *aggbench
+    command: ["verify", "--strict"]
+
+  smoke:
+    <<: *aggbench
+    command: ["run", "--suite", "smoke", "--strict"]
+
+  dashboard:
+    <<: *aggbench
+    ports:
+      - "127.0.0.1:8080:8080"
+    command: ["dashboard", "--serve", "--host", "0.0.0.0", "--port", "8080"]
