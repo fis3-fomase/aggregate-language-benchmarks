@@ -11,6 +11,7 @@ final class Programs(params: Params, wire: Wire):
   import Programs.*
 
   private given Codable[Double, wire.Scalar] = wire.scalar
+  private given Codable[IArray[Double], wire.Vector] = wire.vector
 
   def of(benchmark: Benchmark): Program = benchmark match
     case Benchmark.Noop         => 0.0
@@ -22,7 +23,7 @@ final class Programs(params: Params, wire: Wire):
     case Benchmark.CommWidth    => (0 until params.width).map(index => widthExchange(index)).sum
     case Benchmark.DomainBranch =>
       tree(params.branchLevels, localId % params.branches, localId)
-    case unsupported => throw UnsupportedOperationException(unsupported.id)
+    case Benchmark.VectorPayload => vectorPayload
 
   private def nbrMin(value: Double)(using DeviceContext): Double =
     neighborValues[wire.Scalar, Double](value).min
@@ -54,6 +55,12 @@ final class Programs(params: Params, wire: Wire):
       val upperHalf = (partition >> (level - 1) & 1) == 1
       branch(upperHalf)(tree(level - 1, partition, value))(tree(level - 1, partition, value))
 
+  private def vectorPayload(using DeviceContext): Double =
+    val payload = sensors.payload
+    val zero = IArray.fill(payload.length)(0.0)
+    val total = neighborValues[wire.Vector, IArray[Double]](payload).fold(zero)(componentWiseSum)
+    total.head + total.last
+
 object Programs:
   /** Alignment token of every nesting level of `call_depth`. */
   private val NestingToken = "d"
@@ -65,3 +72,6 @@ object Programs:
   private val ChannelWidth = 0.5
 
   private def sensors(using context: DeviceContext): Sensors = context.sensors
+
+  private def componentWiseSum(left: IArray[Double], right: IArray[Double]): IArray[Double] =
+    IArray.tabulate(left.length)(index => left(index) + right(index))

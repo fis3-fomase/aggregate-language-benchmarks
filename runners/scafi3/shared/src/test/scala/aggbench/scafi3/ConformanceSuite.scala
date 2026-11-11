@@ -9,18 +9,7 @@ class ConformanceSuite extends munit.FunSuite:
   private val conformance =
     read[Conformance](TextFiles.read(s"${ConformanceFiles.directory}/cases.json"))
 
-  private val covered = Set(
-    Benchmark.Noop,
-    Benchmark.StateCounter,
-    Benchmark.NbrMin,
-    Benchmark.Gradient,
-    Benchmark.Channel,
-    Benchmark.CallDepth,
-    Benchmark.CommWidth,
-    Benchmark.DomainBranch,
-  )
-
-  for testCase <- conformance.cases if covered.exists(_.id == testCase.benchmark) do
+  for testCase <- conformance.cases do
     test(testCase.id):
       val results = Verify.run(networkFor(testCase), testCase.rounds)
       assertEquals(results.size, testCase.expected.size)
