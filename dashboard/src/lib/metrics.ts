@@ -1,5 +1,6 @@
 /** The metric catalogue: what each metric reads from a record, its unit, and its direction. */
-import type { Distribution, MeasurementMode, MeasurementRecord, TargetMeta } from './record';
+import type { Distribution, MeasurementMode, MeasurementRecord } from './record';
+import { runtimeName } from './targets';
 import { formatValue, type Unit } from './units';
 
 export const METRIC_IDS = [
@@ -165,13 +166,6 @@ export function getMetric(id: MetricId): MetricDefinition {
 }
 
 export const isMetricId = (value: string): value is MetricId => BY_ID.has(value as MetricId);
-
-const RUNTIME_IN_DISPLAY_NAME = /\(([^)]+)\)\s*$/;
-
-/** The runtime a target runs on, e.g. `Kotlin/JS Node 22` for `Collektive (Kotlin/JS Node 22)`. */
-export function runtimeName(target: TargetMeta): string {
-  return RUNTIME_IN_DISPLAY_NAME.exec(target.display_name)?.[1] ?? target.backend;
-}
 
 function missingSection(record: MeasurementRecord, section: Section): Reading {
   const mode = MODE_OF_SECTION[section];

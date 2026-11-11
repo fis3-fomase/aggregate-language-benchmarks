@@ -114,6 +114,7 @@ const MeasurementRecordSchema = v.object({
 export type Distribution = v.InferOutput<typeof DistributionSchema>;
 export type TargetMeta = v.InferOutput<typeof TargetSchema>;
 export type Runtime = TargetMeta['runtime'];
+export type Calculus = TargetMeta['calculus'];
 export type Topology = v.InferOutput<typeof TopologySchema>;
 export type Experiment = v.InferOutput<typeof ExperimentSchema>;
 export type MeasurementMode = (typeof MEASUREMENT_MODES)[number];

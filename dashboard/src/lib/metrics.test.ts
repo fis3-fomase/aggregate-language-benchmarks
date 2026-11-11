@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { makeRecord } from '../test/builders';
 import { fixtureObjects } from '../test/fixtures';
-import { METRICS, METRIC_IDS, formatReading, getMetric, readMetric, runtimeName } from './metrics';
+import { METRICS, METRIC_IDS, formatReading, getMetric, readMetric } from './metrics';
 import type { MeasurementRecord } from './record';
 
 const fixture = fixtureObjects() as unknown as MeasurementRecord[];
@@ -77,17 +77,6 @@ describe('readMetric', () => {
       kind: 'missing',
       reason: 'memory not measured in this run',
     });
-  });
-});
-
-describe('runtimeName', () => {
-  it('uses the runtime part of the display name, else the backend', () => {
-    expect(
-      runtimeName(makeRecord({ target: { display_name: 'ScaFi 3 (Scala Native)' } }).target),
-    ).toBe('Scala Native');
-    expect(
-      runtimeName(makeRecord({ target: { display_name: 'Thing', backend: 'jvm' } }).target),
-    ).toBe('jvm');
   });
 });
 
