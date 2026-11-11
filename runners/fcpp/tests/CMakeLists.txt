@@ -2,6 +2,7 @@ include(Catch)
 
 add_executable(unit_tests
     topology_test.cpp
+    workload_test.cpp
 )
 target_link_libraries(unit_tests PRIVATE fcpp_runner Catch2::Catch2WithMain)
 target_compile_definitions(unit_tests PRIVATE
