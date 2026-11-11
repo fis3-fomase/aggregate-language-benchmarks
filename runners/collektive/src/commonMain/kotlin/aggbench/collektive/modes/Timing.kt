@@ -45,6 +45,6 @@ private fun Network<*>.measureWindow(
     var checksum = 0.0
     repeat(rounds) { checksum += step() }
     val wallNanos = probes.wallNanos() - wallStart
-    val cpuNanos = probes.cpuNanos()?.let { cpuEnd -> cpuStart?.let { cpuEnd - it } }
+    val cpuNanos = probes.cpuNanos().since(cpuStart)
     return Window(TimingSample(wallNanos, cpuNanos), checksum)
 }

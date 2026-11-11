@@ -29,3 +29,11 @@ data class TimingSample(
     @SerialName("wall_ns") val wallNanos: Long,
     @SerialName("cpu_ns") val cpuNanos: Long?,
 )
+
+/** Live heap bytes retained by the warmed-up network and bytes allocated by the measured rounds. */
+@Serializable
+@SerialName("memory")
+data class MemoryOutput(
+    @SerialName("retained_bytes") val retainedBytes: Long?,
+    @SerialName("allocated_bytes") val allocatedBytes: Long?,
+) : RunnerOutput
