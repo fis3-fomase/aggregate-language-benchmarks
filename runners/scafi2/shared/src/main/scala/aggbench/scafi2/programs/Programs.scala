@@ -10,6 +10,7 @@ object Programs {
     case Benchmark.Gradient     => new Gradient
     case Benchmark.Channel      => new Channel
     case Benchmark.CallDepth    => new CallDepth(params.depth)
+    case Benchmark.CommWidth    => new CommWidth(params.width)
   }
 }
 
@@ -51,4 +52,11 @@ final class CallDepth(depth: Int) extends BenchmarkProgram {
   private def nested(level: Int, value: Double): Double =
     if (level <= 1) nbrMin(value) + 1
     else align("d")(_ => nested(level - 1, value)) + 1
+}
+
+final class CommWidth(width: Int) extends BenchmarkProgram {
+  private val Stride = 100
+
+  override def main(): Double =
+    (0 until width).map(key => align(key)(k => nbrMin((mid() * Stride + k).toDouble))).sum
 }
