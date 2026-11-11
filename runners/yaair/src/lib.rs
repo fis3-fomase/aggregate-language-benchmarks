@@ -1,5 +1,6 @@
 //! YAAIR runner of the aggregate language microbenchmarks (see `docs/runner-contract.md`).
 
+pub mod cli;
 pub mod modes;
 pub mod network;
 pub mod params;
