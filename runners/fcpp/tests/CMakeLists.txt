@@ -1,6 +1,7 @@
 include(Catch)
 
 add_executable(unit_tests
+    cli_test.cpp
     conformance_test.cpp
     sensors_test.cpp
     topology_test.cpp
