@@ -22,6 +22,12 @@ class ConformanceTest {
     @Test
     fun nbrMin() = assertConformance(Benchmark.NBR_MIN)
 
+    @Test
+    fun gradient() = assertConformance(Benchmark.GRADIENT)
+
+    @Test
+    fun channel() = assertConformance(Benchmark.CHANNEL)
+
     private fun assertConformance(benchmark: Benchmark) {
         val cases = suite.cases.filter { it.benchmark == benchmark.id }
         assertTrue(cases.isNotEmpty(), "no conformance case for ${benchmark.id}")

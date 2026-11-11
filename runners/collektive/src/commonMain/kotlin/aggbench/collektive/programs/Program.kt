@@ -14,4 +14,6 @@ fun Workload.program(): Program =
         Benchmark.NOOP -> { _ -> 0.0 }
         Benchmark.STATE_COUNTER -> { _ -> stateCounter() }
         Benchmark.NBR_MIN -> { _ -> nbrMin() }
+        Benchmark.GRADIENT -> { sensors -> gradient(sensors) }
+        Benchmark.CHANNEL -> { sensors -> channel(sensors) }
     }

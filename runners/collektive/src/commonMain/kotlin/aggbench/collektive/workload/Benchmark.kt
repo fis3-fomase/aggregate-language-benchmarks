@@ -5,6 +5,8 @@ enum class Benchmark {
     NOOP,
     STATE_COUNTER,
     NBR_MIN,
+    GRADIENT,
+    CHANNEL,
     ;
 
     /** Identifier used on the command line and in the conformance cases. */
