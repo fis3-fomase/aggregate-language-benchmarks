@@ -8,6 +8,7 @@ object Programs {
     case Benchmark.StateCounter => new StateCounter
     case Benchmark.NbrMin       => new NbrMin
     case Benchmark.Gradient     => new Gradient
+    case Benchmark.Channel      => new Channel
   }
 }
 
@@ -25,4 +26,20 @@ final class NbrMin extends BenchmarkProgram {
 
 final class Gradient extends BenchmarkProgram {
   override def main(): Double = distanceTo(isSource)
+}
+
+final class Channel extends BenchmarkProgram {
+  private val Width = 0.5
+
+  override def main(): Double = {
+    val toSource = align("g_src")(_ => distanceTo(isSource))
+    val toTarget = align("g_dst")(_ => distanceTo(isTarget))
+    val sourceDistanceAtTarget = mux(isTarget)(toSource)(Unreachable)
+    val between = align("g_bet")(_ => gossipMin(sourceDistanceAtTarget))
+    val onPath = toSource + toTarget <= between + Width
+    if (between.isFinite && onPath) 1.0 else 0.0
+  }
+
+  private def gossipMin(local: Double): Double =
+    share(Unreachable)((_, nbrValue) => math.min(local, foldhood(Unreachable)(math.min)(nbrValue())))
 }

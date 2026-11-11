@@ -16,6 +16,8 @@ abstract class BenchmarkProgram
 
   protected def isSource: Boolean = sense[Boolean](SensorNames.IsSource)
 
+  protected def isTarget: Boolean = sense[Boolean](SensorNames.IsTarget)
+
   /** Weighted hop-by-hop distance from the closest device where `source` holds. */
   protected def distanceTo(source: Boolean): Double =
     share(Unreachable) { (_, nbrDistance) =>
