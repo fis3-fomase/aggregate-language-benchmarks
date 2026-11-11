@@ -1,0 +1,47 @@
+# --- Editors & OS --------------------------------------------------------
+.idea/
+.vscode/
+*.swp
+.DS_Store
+
+# --- Python (orchestrator, phyelds runner) ------------------------------
+__pycache__/
+*.py[cod]
+.venv/
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# --- JVM / Kotlin / Scala ------------------------------------------------
+.gradle/
+.kotlin/
+build/
+!gradle/wrapper/gradle-wrapper.jar
+kotlin-js-store/
+target/
+.bsp/
+.metals/
+.bloop/
+project/project/
+
+# --- Rust ------------------------------------------------------------------
+# (Cargo.lock is committed: runners are binaries)
+
+# --- C++ ------------------------------------------------------------------
+cmake-build-*/
+compile_commands.json
+
+# --- Node (dashboard) -----------------------------------------------------
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+
+# --- Benchmark outputs ------------------------------------------------------
+# Raw runs are artefacts; commit only curated baselines under results/baselines/.
+results/*
+!results/baselines/
+!results/README.md
