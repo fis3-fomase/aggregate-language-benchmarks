@@ -9,6 +9,7 @@ enum class Benchmark {
     CHANNEL,
     CALL_DEPTH,
     COMM_WIDTH,
+    DOMAIN_BRANCH,
     ;
 
     /** Identifier used on the command line and in the conformance cases. */
