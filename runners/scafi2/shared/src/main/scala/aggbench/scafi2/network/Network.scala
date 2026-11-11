@@ -11,11 +11,12 @@ import aggbench.scafi2.workload.{Benchmark, Params}
   * device receives its own previous export next to the ones of its neighbours.
   */
 final class Network private (
+    val topology: Topology,
     program: BenchmarkProgram,
-    neighbourhoods: IndexedSeq[Seq[Int]],
     sensors: IndexedSeq[DeviceSensors]
 ) {
-  private val devices = neighbourhoods.indices
+  private val devices = topology.devices
+  private val neighbourhoods = devices.map(device => device +: topology.neighbors(device))
   private var outbox: IndexedSeq[Option[EXPORT]] = Vector.empty
   private var results: IndexedSeq[Double] = Vector.empty
 
@@ -51,8 +52,8 @@ final class Network private (
 object Network {
   def build(topology: Topology, benchmark: Benchmark, params: Params): Network =
     new Network(
+      topology = topology,
       program = Programs.of(benchmark, params),
-      neighbourhoods = topology.devices.map(device => device +: topology.neighbors(device)),
       sensors = Sensors.of(topology, params.payloadLength)
     )
 }
