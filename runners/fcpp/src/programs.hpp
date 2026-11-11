@@ -45,6 +45,24 @@ FUN real_t gossip_min(ARGS, real_t local) {
 }
 FUN_EXPORT gossip_min_t = common::export_list<nbr_t<real_t>>;
 
+//! Minimum of `value` among the device and its aligned neighbors.
+FUN real_t min_of_neighbors(ARGS, real_t value) {
+    CODE
+    return min_hood(CALL, nbr(CALL, value));
+}
+FUN_EXPORT min_of_neighbors_t = common::export_list<nbr_t<real_t>>;
+
+//! `depth` nested aggregate calls (each one an alignment scope) around a neighbor minimum.
+// NOLINTNEXTLINE(misc-no-recursion): the call_depth workload is recursive by definition.
+FUN real_t nested(ARGS, int depth, real_t value) {
+    CODE
+    if (depth <= 1) {
+        return min_of_neighbors(CALL, value) + 1;
+    }
+    return nested(CALL, depth - 1, value) + 1;
+}
+FUN_EXPORT nested_t = min_of_neighbors_t;
+
 //! Workloads: each one names its export types and its aggregate entry point `run`.
 namespace workloads {
 
@@ -69,11 +87,11 @@ struct state_counter {
 
 //! Smallest identifier among the device and its neighbors.
 struct nbr_min {
-    using exports = common::export_list<nbr_t<real_t>>;
+    using exports = min_of_neighbors_t;
 
     FUN static real_t run(ARGS) {
         CODE
-        return min_hood(CALL, nbr(CALL, static_cast<real_t>(node.uid)));
+        return min_of_neighbors(CALL, static_cast<real_t>(node.uid));
     }
 };
 
@@ -102,6 +120,15 @@ struct channel {
         real_t const between = gossip_min(CALL, is_target ? to_source : infinity);
         bool const on_channel = std::isfinite(between) && to_source + to_target <= between + width;
         return on_channel ? 1 : 0;
+    }
+};
+
+struct call_depth {
+    using exports = nested_t;
+
+    FUN static real_t run(ARGS) {
+        CODE
+        return nested(CALL, node.net.storage(tags::depth{}), static_cast<real_t>(node.uid));
     }
 };
 

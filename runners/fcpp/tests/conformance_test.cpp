@@ -113,3 +113,7 @@ TEST_CASE("gradient matches the golden results") {
 TEST_CASE("channel matches the golden results") {
     check_matches_golden_results("channel");
 }
+
+TEST_CASE("call_depth matches the golden results") {
+    check_matches_golden_results("call_depth");
+}
