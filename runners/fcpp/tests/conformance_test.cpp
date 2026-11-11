@@ -125,3 +125,7 @@ TEST_CASE("comm_width matches the golden results") {
 TEST_CASE("domain_branch matches the golden results") {
     check_matches_golden_results("domain_branch");
 }
+
+TEST_CASE("vector_payload matches the golden results") {
+    check_matches_golden_results("vector_payload");
+}

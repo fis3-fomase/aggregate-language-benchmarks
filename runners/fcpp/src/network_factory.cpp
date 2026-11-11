@@ -36,9 +36,10 @@ std::unique_ptr<network> make_network(benchmark workload, topology const& graph,
         return make<workloads::comm_width>(graph, params);
     case benchmark::domain_branch:
         return make<workloads::domain_branch>(graph, params);
-    default:
-        throw std::logic_error("benchmark not implemented yet");
+    case benchmark::vector_payload:
+        return make<workloads::vector_payload>(graph, params);
     }
+    throw std::invalid_argument("unknown benchmark");
 }
 
 } // namespace fcpp_runner

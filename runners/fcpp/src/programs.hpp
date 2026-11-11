@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <bit>
 #include <cmath>
+#include <functional>
 #include <limits>
 #include <vector>
 
@@ -75,9 +76,25 @@ FUN real_t tree(ARGS, unsigned level, unsigned partition, real_t value) {
 }
 FUN_EXPORT tree_t = min_of_neighbors_t;
 
+using payload_t = std::vector<real_t>;
+
+//! Component-wise sum of `payload` over the device and its neighbors (whole vectors exchanged).
+FUN payload_t payload_sum(ARGS, payload_t const& payload) {
+    CODE
+    return fold_hood(
+        CALL,
+        [](payload_t const& addend, payload_t sum) {
+            std::ranges::transform(sum, addend, sum.begin(), std::plus<>{});
+            return sum;
+        },
+        nbr(CALL, payload));
+}
+FUN_EXPORT payload_sum_t = common::export_list<nbr_t<payload_t>>;
+
 //! Workloads: each one names its export types and its aggregate entry point `run`.
 namespace workloads {
 
+//! No aggregate operation at all: the cost of the round machinery.
 struct noop {
     using exports = common::export_list<>;
 
@@ -107,6 +124,7 @@ struct nbr_min {
     }
 };
 
+//! Weighted distance from the closest source.
 struct gradient {
     using exports = metric_t;
 
@@ -135,6 +153,7 @@ struct channel {
     }
 };
 
+//! Neighbor minimum of the identifiers under `depth` nested alignment scopes, plus `depth`.
 struct call_depth {
     using exports = nested_t;
 
@@ -162,6 +181,7 @@ struct comm_width {
     }
 };
 
+//! Neighbor minimum of the identifiers within the domain `uid mod branches`.
 struct domain_branch {
     using exports = tree_t;
 
@@ -170,6 +190,17 @@ struct domain_branch {
         auto const branches = static_cast<unsigned>(node.net.storage(tags::branches{}));
         auto const levels = static_cast<unsigned>(std::bit_width(branches - 1));
         return tree(CALL, levels, node.uid % branches, static_cast<real_t>(node.uid));
+    }
+};
+
+//! First plus last component of the neighborhood sum of the payload vectors.
+struct vector_payload {
+    using exports = payload_sum_t;
+
+    FUN static real_t run(ARGS) {
+        CODE
+        payload_t const sum = payload_sum(CALL, node.storage(tags::payload{}));
+        return sum.front() + sum.back();
     }
 };
 
@@ -196,8 +227,7 @@ using device = component::combine_spec<
     component::storage<
         component::tags::net_store<tags::depth, int, tags::width, int, tags::branches, int>,
         component::tags::node_store<tags::is_source, bool, tags::is_target, bool, tags::nbr_weight,
-                                    field<real_t>, tags::payload, std::vector<real_t>, tags::result,
-                                    real_t>>,
+                                    field<real_t>, tags::payload, payload_t, tags::result, real_t>>,
     component::base<component::tags::parallel<false>, component::tags::realtime<false>>>;
 
 } // namespace fcpp::coordination::bench
