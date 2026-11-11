@@ -4,10 +4,15 @@ import aggbench.scafi2.workload.Benchmark
 
 object Programs {
   def of(benchmark: Benchmark): BenchmarkProgram = benchmark match {
-    case Benchmark.Noop => new Noop
+    case Benchmark.Noop         => new Noop
+    case Benchmark.StateCounter => new StateCounter
   }
 }
 
 final class Noop extends BenchmarkProgram {
   override def main(): Double = 0.0
+}
+
+final class StateCounter extends BenchmarkProgram {
+  override def main(): Double = rep(0)(_ + 1).toDouble
 }
