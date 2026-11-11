@@ -62,6 +62,21 @@ fn verify_prints_the_result_of_every_device() {
 }
 
 #[test]
+fn timing_prints_one_sample_per_repetition() {
+    let json = json_line(&[("--mode", "timing"), ("--repetitions", "3")]);
+    assert_eq!(json["mode"], "timing");
+    assert!(json["cold_round_ns"].is_u64());
+    assert!(json["checksum"].is_f64());
+    let samples = json["samples"].as_array().unwrap();
+    assert_eq!(samples.len(), 3);
+    assert!(
+        samples
+            .iter()
+            .all(|sample| sample["wall_ns"].is_u64() && sample["cpu_ns"].is_u64())
+    );
+}
+
+#[test]
 fn usage_errors_exit_with_code_2() {
     assert_eq!(exit_code(&[("--target-id", "x")]), Some(USAGE_ERROR));
     assert_eq!(exit_code(&[("--benchmark", "fib")]), Some(USAGE_ERROR));

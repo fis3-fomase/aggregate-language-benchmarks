@@ -6,7 +6,7 @@ use std::path::PathBuf;
 use clap::error::ErrorKind;
 use clap::{CommandFactory, Parser};
 
-use crate::modes::Mode;
+use crate::modes::{Mode, Rounds};
 use crate::params::Params;
 use crate::programs::Benchmark;
 
@@ -53,6 +53,14 @@ impl Cli {
         }
         Ok(cli)
     }
+
+    pub fn rounds(&self) -> Rounds {
+        Rounds {
+            warmup: self.warmup_rounds,
+            measure: self.measure_rounds,
+            repetitions: self.repetitions,
+        }
+    }
 }
 
 #[cfg(test)]
@@ -94,9 +102,12 @@ mod tests {
         assert_eq!(cli.topology, PathBuf::from("topology.json"));
         assert_eq!(cli.benchmark, Benchmark::Gradient);
         assert_eq!(cli.params.depth, 3);
-        assert_eq!(cli.warmup_rounds, 3);
-        assert_eq!(cli.measure_rounds, 5);
-        assert_eq!(cli.repetitions, 2);
+        let rounds = Rounds {
+            warmup: 3,
+            measure: 5,
+            repetitions: 2,
+        };
+        assert_eq!(cli.rounds(), rounds);
         assert_eq!(cli.mode, Mode::Timing);
     }
 

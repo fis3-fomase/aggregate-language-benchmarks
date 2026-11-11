@@ -114,6 +114,11 @@ impl Network {
         Ok(self.results().filter(|result| result.is_finite()).sum())
     }
 
+    /// Runs `steps` steps; returns the sum of their checksums.
+    pub fn run(&mut self, steps: u32) -> Result<f64, RoundError> {
+        (0..steps).map(|_| self.step()).sum()
+    }
+
     /// Drops every state and message: the next step behaves like the first one.
     pub fn reset(&mut self) {
         self.devices.iter_mut().for_each(Device::reset);
@@ -163,6 +168,12 @@ mod tests {
         let mut network = network(Benchmark::Noop);
         assert_eq!(network.step().unwrap(), 0.0);
         assert_eq!(network.results().collect::<Vec<_>>(), [0.0; TRIANGLE_NODES]);
+    }
+
+    #[test]
+    fn running_several_steps_sums_their_checksums() {
+        let mut network = network(Benchmark::StateCounter);
+        assert_eq!(network.run(3).unwrap(), 3.0 * (1.0 + 2.0 + 3.0));
     }
 
     #[test]

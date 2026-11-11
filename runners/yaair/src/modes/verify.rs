@@ -13,9 +13,7 @@ pub struct VerifyReport {
 
 pub fn run(scenario: &Scenario, rounds: u32) -> Result<VerifyReport, RoundError> {
     let mut network = scenario.network();
-    for _ in 0..rounds {
-        network.step()?;
-    }
+    network.run(rounds)?;
     let results = network
         .results()
         .map(|result| Some(result).filter(|r| r.is_finite()));

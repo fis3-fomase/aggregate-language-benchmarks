@@ -18,7 +18,7 @@ pub mod wire;
 pub use error::Error;
 
 use cli::Cli;
-use modes::{Mode, verify};
+use modes::{Mode, timing, verify};
 use output::Output;
 use scenario::Scenario;
 use topology::Topology;
@@ -27,9 +27,11 @@ use topology::Topology;
 pub fn run(cli: &Cli) -> Result<Output, Error> {
     let topology = Topology::load(&cli.topology)?;
     let scenario = Scenario::new(topology, cli.benchmark, cli.params);
+    let rounds = cli.rounds();
     let output = match cli.mode {
-        Mode::Verify => Output::Verify(verify::run(&scenario, cli.measure_rounds)?),
-        Mode::Timing | Mode::Memory | Mode::Comm => todo!(),
+        Mode::Verify => Output::Verify(verify::run(&scenario, rounds.measure)?),
+        Mode::Timing => Output::Timing(timing::run(&scenario, rounds)?),
+        Mode::Memory | Mode::Comm => todo!(),
     };
     Ok(output)
 }

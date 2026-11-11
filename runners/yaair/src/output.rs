@@ -4,12 +4,14 @@ use std::fmt;
 
 use serde::Serialize;
 
+use crate::modes::timing::TimingReport;
 use crate::modes::verify::VerifyReport;
 
 #[derive(Debug, Serialize)]
 #[serde(tag = "mode", rename_all = "snake_case")]
 pub enum Output {
     Verify(VerifyReport),
+    Timing(TimingReport),
 }
 
 impl fmt::Display for Output {
@@ -22,6 +24,7 @@ impl fmt::Display for Output {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::modes::timing::Sample;
 
     #[test]
     fn verify_reports_non_finite_results_as_null() {
@@ -32,5 +35,19 @@ mod tests {
             output.to_string(),
             r#"{"mode":"verify","results":[0.0,2.5999999999999996,null]}"#
         );
+    }
+
+    #[test]
+    fn timing_reports_integer_nanoseconds() {
+        let output = Output::Timing(TimingReport {
+            cold_round_ns: 81234,
+            samples: vec![Sample {
+                wall_ns: 1203345,
+                cpu_ns: None,
+            }],
+            checksum: 4312.5,
+        });
+        let expected = r#"{"mode":"timing","cold_round_ns":81234,"samples":[{"wall_ns":1203345,"cpu_ns":null}],"checksum":4312.5}"#;
+        assert_eq!(output.to_string(), expected);
     }
 }
