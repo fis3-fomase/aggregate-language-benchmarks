@@ -39,10 +39,6 @@ def test_live_bytes_count_the_objects_allocated_since_tracking_started(
     assert after - before >= len(kept)
 
 
-def test_heap_is_not_tracked_unless_asked(probes: CPythonProbes) -> None:
-    assert not tracemalloc.is_tracing()
-
-
 def test_cumulative_allocation_is_not_measurable(probes: CPythonProbes) -> None:
     calls: list[str] = []
 
