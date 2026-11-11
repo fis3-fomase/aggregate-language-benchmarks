@@ -1,5 +1,7 @@
 //! The benchmark workloads, written with YAAIR's aggregate constructs.
 
+mod fields;
+
 use clap::ValueEnum;
 use yaair::yaair::aggregate::{Aggregate, AggregateError};
 use yaair::yaair::data::field::Field;
@@ -25,6 +27,7 @@ pub enum Benchmark {
     CallDepth,
     CommWidth,
     DomainBranch,
+    VectorPayload,
 }
 
 /// A benchmark together with the parameters it uses.
@@ -38,6 +41,7 @@ pub enum Program {
     CallDepth { depth: u32 },
     CommWidth { width: u32 },
     DomainBranch { branches: u32, levels: u32 },
+    VectorPayload,
 }
 
 impl Program {
@@ -58,6 +62,7 @@ impl Program {
                 branches: params.branches,
                 levels: branch_levels(params.branches),
             },
+            Benchmark::VectorPayload => Self::VectorPayload,
         }
     }
 
@@ -78,6 +83,7 @@ impl Program {
             Self::DomainBranch { branches, levels } => {
                 domain_tree(vm, levels, sensors.uid % branches, sensors.uid)
             }
+            Self::VectorPayload => payload_sum(vm, &sensors.payload),
         }
     }
 }
@@ -175,6 +181,15 @@ fn domain_tree<A: Aggregate<DeviceId>>(
     let bit_set = (partition >> (level - 1)) & 1 == 1;
     let subtree = |vm: &mut A| domain_tree(vm, level - 1, partition, value);
     vm.branch(bit_set, subtree, subtree)
+}
+
+/// First plus last component of the neighborhood sum of the whole payload vectors.
+fn payload_sum<A: Aggregate<DeviceId>>(
+    vm: &mut A,
+    payload: &Vec<f64>,
+) -> Result<f64, AggregateError> {
+    let total = fields::componentwise_sum(&vm.neighboring(payload)?);
+    Ok(total[0] + total[total.len() - 1])
 }
 
 /// Opens an alignment scope around `body`. YAAIR has no explicit `align`: its idiom is a

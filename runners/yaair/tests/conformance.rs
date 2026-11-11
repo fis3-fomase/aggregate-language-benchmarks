@@ -12,6 +12,7 @@ use yaair_runner::scenario::Scenario;
 use yaair_runner::topology::Topology;
 
 const CONFORMANCE_DIR: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../../spec/conformance");
+const CASE_COUNT: usize = 56;
 
 #[derive(Deserialize)]
 struct Suite {
@@ -88,42 +89,40 @@ fn check(benchmark: &str) {
     assert!(mismatches.is_empty(), "{}", mismatches.join("\n"));
 }
 
-#[test]
-fn noop() {
-    check("noop");
+/// One test per benchmark, so that a failure names the workload.
+macro_rules! conformance_tests {
+    ($($benchmark:ident),+ $(,)?) => {
+        const CHECKED: &[&str] = &[$(stringify!($benchmark)),+];
+        $(
+            #[test]
+            fn $benchmark() {
+                check(stringify!($benchmark));
+            }
+        )+
+    };
 }
 
-#[test]
-fn state_counter() {
-    check("state_counter");
-}
+conformance_tests!(
+    noop,
+    state_counter,
+    nbr_min,
+    gradient,
+    channel,
+    call_depth,
+    comm_width,
+    domain_branch,
+    vector_payload,
+);
 
 #[test]
-fn nbr_min() {
-    check("nbr_min");
-}
-
-#[test]
-fn gradient() {
-    check("gradient");
-}
-
-#[test]
-fn channel() {
-    check("channel");
-}
-
-#[test]
-fn call_depth() {
-    check("call_depth");
-}
-
-#[test]
-fn comm_width() {
-    check("comm_width");
-}
-
-#[test]
-fn domain_branch() {
-    check("domain_branch");
+fn every_case_is_checked() {
+    let suite = suite();
+    assert_eq!(suite.cases.len(), CASE_COUNT);
+    let unchecked: Vec<&str> = suite
+        .cases
+        .iter()
+        .filter(|case| !CHECKED.contains(&case.benchmark.as_str()))
+        .map(|case| case.id.as_str())
+        .collect();
+    assert!(unchecked.is_empty(), "unchecked cases: {unchecked:?}");
 }
