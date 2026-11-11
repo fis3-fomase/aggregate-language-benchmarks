@@ -15,6 +15,9 @@ final class Network(topology: Topology, sensors: IndexedSeq[Sensors], program: P
     deliverSentMessages()
     results
 
+  /** Runs `rounds` steps, returning the sum of their checksums. */
+  def run(rounds: Int): Double = Iterator.fill(rounds)(step()).map(Network.checksum).sum
+
   /** Drops every state and message: the next step behaves like the first one. */
   def reset(): Unit = devices = spawnDevices()
 
@@ -40,6 +43,9 @@ final class Network(topology: Topology, sensors: IndexedSeq[Sensors], program: P
     Device(mailbox, engine)
 
 object Network:
+  /** Sum of the finite results of a step: printing it keeps the work from being elided. */
+  def checksum(results: IndexedSeq[Double]): Double = results.iterator.filter(_.isFinite).sum
+
   final private case class Device(
       mailbox: Mailbox,
       engine: ScafiEngine[Int, DeviceContext, Mailbox, Double],
