@@ -11,6 +11,7 @@ object Programs {
     case Benchmark.Channel      => new Channel
     case Benchmark.CallDepth    => new CallDepth(params.depth)
     case Benchmark.CommWidth    => new CommWidth(params.width)
+    case Benchmark.DomainBranch => new DomainBranch(params.branches)
   }
 }
 
@@ -59,4 +60,20 @@ final class CommWidth(width: Int) extends BenchmarkProgram {
 
   override def main(): Double =
     (0 until width).map(key => align(key)(k => nbrMin((mid() * Stride + k).toDouble))).sum
+}
+
+final class DomainBranch(branches: Int) extends BenchmarkProgram {
+  private val levels = Integer.SIZE - Integer.numberOfLeadingZeros(branches - 1)
+
+  override def main(): Double = tree(levels, mid() % branches, mid().toDouble)
+
+  /** Both arms are identical on purpose: only the branch alignment separates the domains. */
+  private def tree(level: Int, partition: Int, value: Double): Double =
+    if (level == 0) nbrMin(value)
+    else
+      branch(bit(partition, level - 1))(tree(level - 1, partition, value))(
+        tree(level - 1, partition, value)
+      )
+
+  private def bit(number: Int, position: Int): Boolean = ((number >> position) & 1) == 1
 }
