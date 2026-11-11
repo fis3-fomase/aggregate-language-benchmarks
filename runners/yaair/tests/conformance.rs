@@ -102,3 +102,8 @@ fn state_counter() {
 fn nbr_min() {
     check("nbr_min");
 }
+
+#[test]
+fn gradient() {
+    check("gradient");
+}

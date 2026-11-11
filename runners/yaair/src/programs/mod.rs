@@ -2,6 +2,7 @@
 
 use clap::ValueEnum;
 use yaair::yaair::aggregate::{Aggregate, AggregateError};
+use yaair::yaair::data::field::Field;
 
 use crate::params::Params;
 use crate::sensors::Sensors;
@@ -13,6 +14,7 @@ pub enum Benchmark {
     Noop,
     StateCounter,
     NbrMin,
+    Gradient,
 }
 
 /// A benchmark together with the parameters it uses.
@@ -21,6 +23,7 @@ pub enum Program {
     Noop,
     StateCounter,
     NbrMin,
+    Gradient,
 }
 
 impl Program {
@@ -29,6 +32,7 @@ impl Program {
             Benchmark::Noop => Self::Noop,
             Benchmark::StateCounter => Self::StateCounter,
             Benchmark::NbrMin => Self::NbrMin,
+            Benchmark::Gradient => Self::Gradient,
         }
     }
 
@@ -42,6 +46,7 @@ impl Program {
             Self::Noop => Ok(0.0),
             Self::StateCounter => Ok(rounds_so_far(vm)),
             Self::NbrMin => neighborhood_min(vm, sensors.uid),
+            Self::Gradient => metric(vm, sensors.is_source, &sensors.weights),
         }
     }
 }
@@ -56,4 +61,23 @@ fn neighborhood_min<A: Aggregate<DeviceId>>(
     value: DeviceId,
 ) -> Result<f64, AggregateError> {
     Ok(f64::from(*vm.neighboring(&value)?.min()))
+}
+
+/// Distance from the closest device where `is_source` holds, through weighted edges.
+fn metric<A: Aggregate<DeviceId>>(
+    vm: &mut A,
+    is_source: bool,
+    weights: &Field<DeviceId, f64>,
+) -> Result<f64, AggregateError> {
+    vm.share(&f64::INFINITY, |_, distances| {
+        if is_source {
+            0.0
+        } else {
+            distances
+                .aligned_map(weights, |distance, weight| distance + weight)
+                .min_by_without_self(f64::total_cmp)
+                .copied()
+                .unwrap_or(f64::INFINITY)
+        }
+    })
 }
