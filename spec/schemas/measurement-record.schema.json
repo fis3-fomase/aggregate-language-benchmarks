@@ -1,0 +1,159 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "MeasurementRecord",
+  "description": "One line of a results JSONL file: every measurement mode for one (target, experiment point).",
+  "type": "object",
+  "required": ["schema_version", "run_id", "timestamp_utc", "suite", "target", "experiment", "protocol", "timing", "memory", "communication", "errors", "environment"],
+  "properties": {
+    "schema_version": { "const": 2 },
+    "run_id": { "type": "string" },
+    "timestamp_utc": { "type": "string", "format": "date-time" },
+    "suite": { "type": "string" },
+    "target": {
+      "type": "object",
+      "required": ["id", "language", "backend", "calculus", "runtime", "display_name", "framework_version", "timing_includes_serialization"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z0-9]+/[a-z0-9-]+$" },
+        "language": { "type": "string" },
+        "backend": { "type": "string" },
+        "calculus": { "enum": ["FC", "HOFC", "XC"] },
+        "runtime": { "enum": ["native-aot", "managed-jit", "wasm", "interpreted"] },
+        "display_name": { "type": "string" },
+        "framework_version": { "type": "string" },
+        "timing_includes_serialization": { "type": "boolean" }
+      }
+    },
+    "experiment": {
+      "type": "object",
+      "required": ["axis", "benchmark", "params", "topology"],
+      "properties": {
+        "axis": { "type": "string" },
+        "benchmark": { "type": "string" },
+        "params": { "type": "object", "additionalProperties": { "type": "integer" } },
+        "topology": {
+          "type": "object",
+          "required": ["id", "kind", "nodes", "nominal_degree", "mean_degree", "directed_edges"],
+          "properties": {
+            "id": { "type": "string" },
+            "kind": { "type": "string" },
+            "nodes": { "type": "integer" },
+            "nominal_degree": { "type": "integer" },
+            "mean_degree": { "type": "number" },
+            "directed_edges": { "type": "integer" }
+          }
+        }
+      }
+    },
+    "protocol": {
+      "type": "object",
+      "required": ["timing", "memory", "comm"],
+      "properties": {
+        "timing": {
+          "type": "object",
+          "required": ["warmup_rounds", "measure_rounds", "repetitions"],
+          "properties": {
+            "warmup_rounds": { "type": "integer" },
+            "measure_rounds": { "type": "integer" },
+            "repetitions": { "type": "integer" }
+          }
+        },
+        "memory": {
+          "type": "object",
+          "required": ["warmup_rounds", "measure_rounds"],
+          "properties": { "warmup_rounds": { "type": "integer" }, "measure_rounds": { "type": "integer" } }
+        },
+        "comm": {
+          "type": "object",
+          "required": ["warmup_rounds"],
+          "properties": { "warmup_rounds": { "type": "integer" } }
+        }
+      }
+    },
+    "timing": {
+      "oneOf": [
+        { "type": "null" },
+        {
+          "type": "object",
+          "required": ["wall_ns_per_node_round", "cpu_ns_per_node_round", "cold_round_ns_per_node", "node_rounds_per_second", "checksum"],
+          "properties": {
+            "wall_ns_per_node_round": { "$ref": "#/$defs/distribution" },
+            "cpu_ns_per_node_round": { "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/distribution" }] },
+            "cold_round_ns_per_node": { "type": "number" },
+            "node_rounds_per_second": { "type": "number" },
+            "checksum": { "type": "number" }
+          }
+        }
+      ]
+    },
+    "memory": {
+      "oneOf": [
+        { "type": "null" },
+        {
+          "type": "object",
+          "required": ["peak_rss_mib", "retained_bytes_per_node", "alloc_bytes_per_node_round"],
+          "properties": {
+            "peak_rss_mib": { "type": ["number", "null"] },
+            "retained_bytes_per_node": { "type": ["number", "null"] },
+            "alloc_bytes_per_node_round": { "type": ["number", "null"] }
+          }
+        }
+      ]
+    },
+    "communication": {
+      "oneOf": [
+        { "type": "null" },
+        {
+          "type": "object",
+          "required": ["wire_format", "export_entries_mean", "export_max_depth", "packet_bytes_per_node_mean", "delivered_bytes_per_link_mean", "total_bytes_per_round", "anisotropic_ratio"],
+          "properties": {
+            "wire_format": { "type": "string" },
+            "export_entries_mean": { "type": "number" },
+            "export_max_depth": { "type": ["integer", "null"] },
+            "packet_bytes_per_node_mean": { "type": "number" },
+            "delivered_bytes_per_link_mean": { "type": ["number", "null"] },
+            "total_bytes_per_round": { "type": "number" },
+            "anisotropic_ratio": { "type": "number", "minimum": 0, "maximum": 1 }
+          }
+        }
+      ]
+    },
+    "errors": {
+      "description": "Failure message per measurement mode; empty when every requested mode succeeded.",
+      "type": "object",
+      "propertyNames": { "enum": ["timing", "memory", "comm"] },
+      "additionalProperties": { "type": "string" }
+    },
+    "environment": {
+      "type": "object",
+      "required": ["cpu", "cpus_logical", "cpu_affinity", "memory_gib", "os", "arch", "commit", "in_container"],
+      "properties": {
+        "cpu": { "type": "string" },
+        "cpus_logical": { "type": ["integer", "null"] },
+        "cpu_affinity": { "type": "array", "items": { "type": "integer" } },
+        "memory_gib": { "type": ["number", "null"] },
+        "os": { "type": "string" },
+        "arch": { "type": "string" },
+        "commit": { "type": "string" },
+        "in_container": { "type": "boolean" }
+      }
+    }
+  },
+  "$defs": {
+    "distribution": {
+      "type": "object",
+      "description": "Statistics over the repetitions (each sample = one repetition, normalised per node-round).",
+      "required": ["median", "mean", "min", "max", "q1", "q3", "iqr", "p95", "samples"],
+      "properties": {
+        "median": { "type": "number" },
+        "mean": { "type": "number" },
+        "min": { "type": "number" },
+        "max": { "type": "number" },
+        "q1": { "type": "number" },
+        "q3": { "type": "number" },
+        "iqr": { "type": "number" },
+        "p95": { "type": "number" },
+        "samples": { "type": "array", "items": { "type": "number" } }
+      }
+    }
+  }
+}
