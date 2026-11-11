@@ -10,6 +10,8 @@ pub mod probes;
 pub mod programs;
 pub mod scenario;
 pub mod sensors;
+#[cfg(test)]
+mod test_support;
 pub mod topology;
 pub mod wire;
 

@@ -133,29 +133,23 @@ impl Network {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::params::Params;
     use crate::programs::Benchmark;
-    use crate::scenario::Scenario;
+    use crate::test_support::{TRIANGLE_NODES, triangle};
 
-    fn triangle(benchmark: Benchmark) -> Network {
-        let topology = Topology::parse(
-            r#"{"nodes":3,"sources":[0],"targets":[2],
-                "neighbors":[[1,2],[0,2],[0,1]],"weights":[[1.0,1.0],[1.0,1.0],[1.0,1.0]]}"#,
-        )
-        .unwrap();
-        Scenario::new(topology, benchmark, Params::default()).network()
+    fn network(benchmark: Benchmark) -> Network {
+        triangle(benchmark).network()
     }
 
     #[test]
     fn nothing_is_sent_before_the_first_step() {
-        assert!(triangle(Benchmark::Noop).sent().is_empty());
+        assert!(network(Benchmark::Noop).sent().is_empty());
     }
 
     #[test]
     fn every_device_sends_one_message_per_step() {
-        let mut network = triangle(Benchmark::Noop);
+        let mut network = network(Benchmark::Noop);
         network.step().unwrap();
-        assert_eq!(network.sent().len(), 3);
+        assert_eq!(network.sent().len(), TRIANGLE_NODES);
         assert!(
             network
                 .sent()
@@ -166,24 +160,24 @@ mod tests {
 
     #[test]
     fn a_step_returns_the_sum_of_the_results() {
-        let mut network = triangle(Benchmark::Noop);
+        let mut network = network(Benchmark::Noop);
         assert_eq!(network.step().unwrap(), 0.0);
-        assert_eq!(network.results().collect::<Vec<_>>(), [0.0; 3]);
+        assert_eq!(network.results().collect::<Vec<_>>(), [0.0; TRIANGLE_NODES]);
     }
 
     #[test]
     fn reset_restarts_every_device_from_its_first_round() {
-        let mut network = triangle(Benchmark::StateCounter);
+        let mut network = network(Benchmark::StateCounter);
         network.step().unwrap();
         network.step().unwrap();
         network.reset();
         network.step().unwrap();
-        assert_eq!(network.results().collect::<Vec<_>>(), [1.0; 3]);
+        assert_eq!(network.results().collect::<Vec<_>>(), [1.0; TRIANGLE_NODES]);
     }
 
     #[test]
     fn reset_drops_the_sent_messages() {
-        let mut network = triangle(Benchmark::Noop);
+        let mut network = network(Benchmark::Noop);
         network.step().unwrap();
         network.reset();
         assert!(network.sent().is_empty());
