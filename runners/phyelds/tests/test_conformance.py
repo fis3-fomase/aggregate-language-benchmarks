@@ -8,7 +8,7 @@ import pytest
 
 from aggbench_phyelds.network import Network
 from aggbench_phyelds.params import params_from_json
-from aggbench_phyelds.programs import WORKLOADS, program_for
+from aggbench_phyelds.programs import program_for
 from aggbench_phyelds.sensors import node_sensors
 from aggbench_phyelds.topology import load_topology
 from tests.spec import CONFORMANCE_DIR
@@ -37,8 +37,6 @@ def matches(actual: float, expected: float | None) -> bool:
 
 @pytest.mark.parametrize("case", SPEC["cases"], ids=lambda case: case["id"])
 def test_results_match_the_golden_ones(case: dict[str, Any]) -> None:
-    if case["benchmark"] not in WORKLOADS:
-        pytest.skip("not implemented yet")
     results = run_case(case)
 
     assert len(results) == len(case["expected"])

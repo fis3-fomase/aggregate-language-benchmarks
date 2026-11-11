@@ -7,10 +7,13 @@ from phyelds.calculus import aggregate, align, exchange, neighbors, remember_and
 from phyelds.libraries.device import local_id, sense
 
 from aggbench_phyelds.params import Params
-from aggbench_phyelds.sensors import IS_SOURCE, IS_TARGET, WEIGHTS
+from aggbench_phyelds.sensors import IS_SOURCE, IS_TARGET, PAYLOAD, WEIGHTS
 
 CHANNEL_WIDTH = 0.5
 """Slack added to the source-target distance when deciding channel membership."""
+
+WIDTH_STRIDE = 100
+"""Exchange ``k`` of device ``i`` in ``comm_width`` shares ``i * WIDTH_STRIDE + k``."""
 
 
 @aggregate
@@ -20,12 +23,12 @@ def noop(_params: Params) -> float:
 
 @aggregate
 def state_counter(_params: Params) -> float:
-    return float(remember_and_evolve(0, lambda count: count + 1))
+    return remember_and_evolve(0.0, lambda count: count + 1)
 
 
 @aggregate
 def nbr_min(_params: Params) -> float:
-    return float(neighbors(float(local_id())).min())
+    return neighbors(float(local_id())).min()
 
 
 @aggregate
@@ -42,7 +45,7 @@ def metric(is_source: bool) -> float:
         (distance + weights[neighbor] for neighbor, distance in distances.exclude_self().items()),
         default=math.inf,
     )
-    return float(send(0.0 if is_source else through_neighbors))
+    return send(0.0 if is_source else through_neighbors)
 
 
 @aggregate
@@ -62,7 +65,68 @@ def channel(_params: Params) -> float:
 def gossip_min(local: float) -> float:
     """The least ``local`` value seen so far in the network."""
     _, gossiped, send = exchange(math.inf)
-    return float(send(min(local, gossiped.min())))
+    return send(min(local, gossiped.min()))
+
+
+@aggregate
+def call_depth(params: Params) -> float:
+    return nested(params.depth, float(local_id()))
+
+
+@aggregate
+def nested(depth: int, value: float) -> float:
+    """``depth`` nested alignment scopes around a neighbor minimum of ``value``, plus one each."""
+    if depth <= 1:
+        return neighbors(value).min() + 1
+    with align("d"):
+        return nested(depth - 1, value) + 1
+
+
+@aggregate
+def comm_width(params: Params) -> float:
+    uid = local_id()
+    return sum(aligned_min(key, float(uid * WIDTH_STRIDE + key)) for key in range(params.width))
+
+
+def aligned_min(key: int, value: float) -> float:
+    """Neighbor minimum of ``value`` under the alignment scope ``key``."""
+    with align(key):
+        return neighbors(value).min()
+
+
+@aggregate
+def domain_branch(params: Params) -> float:
+    uid = local_id()
+    return tree(branch_levels(params.branches), uid % params.branches, float(uid))
+
+
+def branch_levels(branches: int) -> int:
+    """Depth of the binary branch tree that separates ``branches`` domains: ceil(log2)."""
+    levels = 0
+    while 1 << levels < branches:
+        levels += 1
+    return levels
+
+
+@aggregate
+def tree(level: int, partition: int, value: float) -> float:
+    """
+    Neighbor minimum of ``value`` after ``level`` branches on the bits of ``partition``: both
+    arms do the same on purpose, only the branch alignment separates the domains.
+    """
+    if level == 0:
+        return neighbors(value).min()
+    if (partition >> (level - 1)) & 1:
+        return tree(level - 1, partition, value)
+    else:
+        return tree(level - 1, partition, value)
+
+
+@aggregate
+def vector_payload(_params: Params) -> float:
+    payloads = neighbors(sense(PAYLOAD))
+    total = [sum(component) for component in zip(*payloads)]
+    return total[0] + total[-1]
 
 
 WORKLOADS: dict[str, Callable[[Params], float]] = {
@@ -71,6 +135,10 @@ WORKLOADS: dict[str, Callable[[Params], float]] = {
     "nbr_min": nbr_min,
     "gradient": gradient,
     "channel": channel,
+    "call_depth": call_depth,
+    "comm_width": comm_width,
+    "domain_branch": domain_branch,
+    "vector_payload": vector_payload,
 }
 
 
