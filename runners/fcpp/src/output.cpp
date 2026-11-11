@@ -1,6 +1,7 @@
 #include "output.hpp"
 
 #include <cmath>
+#include <optional>
 
 namespace fcpp_runner {
 
@@ -8,6 +9,11 @@ namespace {
 
 nlohmann::ordered_json finite_or_null(double value) {
     return std::isfinite(value) ? nlohmann::ordered_json(value) : nlohmann::ordered_json(nullptr);
+}
+
+template <typename T>
+nlohmann::ordered_json value_or_null(std::optional<T> const& value) {
+    return value ? nlohmann::ordered_json(*value) : nlohmann::ordered_json(nullptr);
 }
 
 } // namespace
@@ -18,6 +24,19 @@ nlohmann::ordered_json to_json(verify_report const& report) {
         results.push_back(finite_or_null(value));
     }
     return {{"mode", "verify"}, {"results", std::move(results)}};
+}
+
+nlohmann::ordered_json to_json(timing_report const& report) {
+    auto samples = nlohmann::ordered_json::array();
+    for (auto const& sample : report.samples) {
+        samples.push_back({{"wall_ns", sample.wall_ns}, {"cpu_ns", value_or_null(sample.cpu_ns)}});
+    }
+    return {
+        {"mode", "timing"},
+        {"cold_round_ns", report.cold_round_ns},
+        {"samples", std::move(samples)},
+        {"checksum", report.checksum},
+    };
 }
 
 } // namespace fcpp_runner

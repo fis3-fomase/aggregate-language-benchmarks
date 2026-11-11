@@ -5,7 +5,9 @@ add_executable(unit_tests
     conformance_test.cpp
     network_test.cpp
     output_test.cpp
+    probes_test.cpp
     sensors_test.cpp
+    timing_test.cpp
     topology_test.cpp
     workload_test.cpp
 )

@@ -1,6 +1,8 @@
 ---
 InheritParentConfig: true
+# Catch2 REQUIRE guards are invisible to the optional-access analysis.
 Checks: >
+  -bugprone-unchecked-optional-access,
   -cppcoreguidelines-avoid-do-while,
   -misc-use-anonymous-namespace,
   -cppcoreguidelines-avoid-magic-numbers,

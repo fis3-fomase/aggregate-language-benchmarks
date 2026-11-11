@@ -17,3 +17,15 @@ TEST_CASE("verify reports list the results with null for non-finite values") {
 
     CHECK(json.dump() == R"({"mode":"verify","results":[0.0,1.5,null]})");
 }
+
+TEST_CASE("timing reports give raw nanoseconds, with null cpu time when unavailable") {
+    fcpp_runner::timing_report const report{
+        .cold_round_ns = 81234,
+        .samples = {{.wall_ns = 1203345, .cpu_ns = 1201110}, {.wall_ns = 7, .cpu_ns = {}}},
+        .checksum = 4312.5,
+    };
+
+    CHECK(to_json(report).dump() ==
+          R"({"mode":"timing","cold_round_ns":81234,"samples":[{"wall_ns":1203345,)"
+          R"("cpu_ns":1201110},{"wall_ns":7,"cpu_ns":null}],"checksum":4312.5})");
+}

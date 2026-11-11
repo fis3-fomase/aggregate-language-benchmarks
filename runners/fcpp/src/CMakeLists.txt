@@ -1,8 +1,10 @@
 add_library(fcpp_runner STATIC
     cli.cpp
+    modes/timing.cpp
     modes/verify.cpp
     network_factory.cpp
     output.cpp
+    probes.cpp
     sensors.cpp
     topology.cpp
     workload.cpp
