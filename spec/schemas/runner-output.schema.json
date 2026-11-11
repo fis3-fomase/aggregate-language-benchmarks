@@ -1,0 +1,73 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "RunnerOutput",
+  "description": "Single JSON line printed on stdout by a runner (see docs/runner-contract.md).",
+  "oneOf": [
+    { "$ref": "#/$defs/verify" },
+    { "$ref": "#/$defs/timing" },
+    { "$ref": "#/$defs/memory" },
+    { "$ref": "#/$defs/comm" }
+  ],
+  "$defs": {
+    "nullableNumber": { "type": ["number", "null"] },
+    "nullableCount": { "type": ["integer", "null"], "minimum": 0 },
+    "verify": {
+      "type": "object",
+      "required": ["mode", "results"],
+      "properties": {
+        "mode": { "const": "verify" },
+        "results": { "type": "array", "items": { "$ref": "#/$defs/nullableNumber" } }
+      }
+    },
+    "timing": {
+      "type": "object",
+      "required": ["mode", "cold_round_ns", "samples", "checksum"],
+      "properties": {
+        "mode": { "const": "timing" },
+        "cold_round_ns": { "type": "integer", "minimum": 0 },
+        "samples": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["wall_ns", "cpu_ns"],
+            "properties": {
+              "wall_ns": { "type": "integer", "minimum": 0 },
+              "cpu_ns": { "$ref": "#/$defs/nullableCount" }
+            }
+          }
+        },
+        "checksum": { "type": "number" }
+      }
+    },
+    "memory": {
+      "type": "object",
+      "required": ["mode", "retained_bytes", "allocated_bytes"],
+      "properties": {
+        "mode": { "const": "memory" },
+        "retained_bytes": { "type": ["integer", "null"] },
+        "allocated_bytes": { "$ref": "#/$defs/nullableCount" }
+      }
+    },
+    "comm": {
+      "type": "object",
+      "required": ["mode", "wire_format", "nodes"],
+      "properties": {
+        "mode": { "const": "comm" },
+        "wire_format": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)+$" },
+        "nodes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["entries", "max_depth", "bytes_to"],
+            "properties": {
+              "entries": { "type": "integer", "minimum": 0 },
+              "max_depth": { "$ref": "#/$defs/nullableCount" },
+              "bytes_to": { "type": "array", "items": { "type": "integer", "minimum": 0 } }
+            }
+          }
+        }
+      }
+    }
+  }
+}

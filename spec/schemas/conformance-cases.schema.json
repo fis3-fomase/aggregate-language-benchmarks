@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ConformanceCases",
+  "description": "Golden per-node results; null stands for an unreachable (+infinity) value.",
+  "type": "object",
+  "required": ["schema_version", "tolerance", "cases"],
+  "properties": {
+    "schema_version": { "const": 1 },
+    "tolerance": {
+      "type": "object",
+      "required": ["relative", "absolute"],
+      "properties": { "relative": { "type": "number" }, "absolute": { "type": "number" } }
+    },
+    "cases": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "topology", "benchmark", "params", "rounds", "expected"],
+        "properties": {
+          "id": { "type": "string" },
+          "topology": { "type": "string", "description": "Path relative to cases.json." },
+          "benchmark": { "type": "string" },
+          "params": { "type": "object", "additionalProperties": { "type": "integer" } },
+          "rounds": { "type": "integer", "minimum": 1 },
+          "expected": { "type": "array", "items": { "type": ["number", "null"] } }
+        }
+      }
+    }
+  }
+}

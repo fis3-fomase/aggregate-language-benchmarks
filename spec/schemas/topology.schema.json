@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Topology",
+  "description": "Static undirected weighted graph shared by every runner.",
+  "type": "object",
+  "required": ["schema_version", "topology_id", "kind", "nodes", "degree", "seed", "sources", "targets", "neighbors", "weights"],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": { "const": 1 },
+    "topology_id": { "type": "string" },
+    "kind": { "enum": ["k_regular", "torus_grid", "line"] },
+    "nodes": { "type": "integer", "minimum": 1 },
+    "degree": { "type": "integer", "minimum": 0, "description": "Nominal degree requested from the generator." },
+    "seed": { "type": "integer" },
+    "sources": { "type": "array", "items": { "type": "integer", "minimum": 0 } },
+    "targets": { "type": "array", "items": { "type": "integer", "minimum": 0 } },
+    "neighbors": {
+      "description": "neighbors[i]: ascending neighbor ids of node i (symmetric, no self loops).",
+      "type": "array",
+      "items": { "type": "array", "items": { "type": "integer", "minimum": 0 } }
+    },
+    "weights": {
+      "description": "weights[i][k]: weight of edge i -- neighbors[i][k].",
+      "type": "array",
+      "items": { "type": "array", "items": { "type": "number", "minimum": 1.0, "maximum": 1.8 } }
+    }
+  }
+}
