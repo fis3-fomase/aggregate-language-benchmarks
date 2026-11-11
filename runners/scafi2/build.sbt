@@ -21,7 +21,7 @@ lazy val lintOptions = Def.setting {
   val common = Seq("-deprecation", "-feature", "-unchecked", "-Werror")
   CrossVersion.partialVersion(scalaVersion.value) match {
     case Some((2, _)) => common ++ Seq("-Xlint:_", "-Wunused:_", "-Xsource:3")
-    case _            => common ++ Seq("-Wunused:all")
+    case _ => common ++ Seq("-Wunused:all")
   }
 }
 
