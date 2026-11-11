@@ -37,3 +37,20 @@ data class MemoryOutput(
     @SerialName("retained_bytes") val retainedBytes: Long?,
     @SerialName("allocated_bytes") val allocatedBytes: Long?,
 ) : RunnerOutput
+
+/** Messages of the last round, one entry per device, serialized in the [wireFormat]. */
+@Serializable
+@SerialName("comm")
+data class CommOutput(
+    @SerialName("wire_format") val wireFormat: String,
+    val nodes: List<NodeTraffic>,
+) : RunnerOutput
+
+/** Messages one device sent: structure of the first one, and size of the one sent to each neighbor. */
+@Serializable
+data class NodeTraffic(
+    val entries: Int,
+    @SerialName("max_depth") val maxDepth: Int?,
+    @SerialName("bytes_to") val bytesTo: List<Int>,
+    val broadcastable: Boolean,
+)

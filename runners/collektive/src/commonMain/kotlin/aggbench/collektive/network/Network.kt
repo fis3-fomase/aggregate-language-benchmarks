@@ -12,7 +12,7 @@ import it.unibo.collektive.networking.OutboundEnvelope
  * seeing only the messages its neighbors produced in the previous step.
  */
 class Network<Payload>(
-    private val topology: Topology,
+    val topology: Topology,
     private val program: Program,
     private val sensors: List<Sensors>,
     private val messaging: Messaging<Payload>,

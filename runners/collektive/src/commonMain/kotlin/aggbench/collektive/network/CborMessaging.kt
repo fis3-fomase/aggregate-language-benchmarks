@@ -10,7 +10,6 @@ import it.unibo.collektive.networking.SerializedMessage
 import it.unibo.collektive.networking.SerializedMessageFactory
 import it.unibo.collektive.path.DigestHashingFactory
 import it.unibo.collektive.path.Path
-import it.unibo.collektive.path.PathFactory
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.builtins.serializer
 import kotlinx.serialization.cbor.Cbor
@@ -22,7 +21,7 @@ class CborMessaging : Messaging<ByteArray> {
 
     override val inMemory = false
 
-    override val pathFactory: PathFactory = DigestHashingFactory()
+    override val pathFactory = TokenCountingPathFactory(DigestHashingFactory())
 
     /** The serialized message [envelope] holds for [receiver]. */
     fun message(

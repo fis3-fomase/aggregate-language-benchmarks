@@ -21,4 +21,12 @@ class JsonTest {
             """{"mode":"memory","retained_bytes":-12,"allocated_bytes":null}""",
             MemoryOutput(retainedBytes = -12, allocatedBytes = null).toJson(),
         )
+
+    @Test
+    fun encodesCommOutput() =
+        assertEquals(
+            """{"mode":"comm","wire_format":"collektive-cbor-digest","nodes":""" +
+                """[{"entries":3,"max_depth":2,"bytes_to":[57,58],"broadcastable":false}]}""",
+            CommOutput("collektive-cbor-digest", listOf(NodeTraffic(3, 2, listOf(57, 58), broadcastable = false))).toJson(),
+        )
 }
