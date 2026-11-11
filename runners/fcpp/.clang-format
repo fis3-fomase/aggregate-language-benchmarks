@@ -5,9 +5,12 @@ ColumnLimit: 100
 AccessModifierOffset: -2
 AllowShortFunctionsOnASingleLine: Inline
 AllowShortLambdasOnASingleLine: All
+BreakTemplateDeclarations: Yes
 PointerAlignment: Left
 QualifierAlignment: Right
 IncludeBlocks: Regroup
+# FCPP macro opening every aggregate function body.
+StatementMacros: [CODE]
 IncludeCategories:
   - Regex: '^"lib/'
     Priority: 3

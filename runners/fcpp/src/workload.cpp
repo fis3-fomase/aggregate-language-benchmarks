@@ -53,6 +53,21 @@ int clamped_value(std::string const& key, nlohmann::json const& value) {
 
 } // namespace
 
+std::map<std::string, benchmark> const& benchmarks_by_name() {
+    static std::map<std::string, benchmark> const names{
+        {"noop", benchmark::noop},
+        {"state_counter", benchmark::state_counter},
+        {"nbr_min", benchmark::nbr_min},
+        {"gradient", benchmark::gradient},
+        {"channel", benchmark::channel},
+        {"call_depth", benchmark::call_depth},
+        {"comm_width", benchmark::comm_width},
+        {"domain_branch", benchmark::domain_branch},
+        {"vector_payload", benchmark::vector_payload},
+    };
+    return names;
+}
+
 workload_params parse_params(std::string_view json) {
     auto const document = nlohmann::json::parse(json, nullptr, false);
     if (!document.is_object()) {

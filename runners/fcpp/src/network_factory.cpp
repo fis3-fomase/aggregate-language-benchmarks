@@ -1,0 +1,32 @@
+#include "network_factory.hpp"
+
+#include <stdexcept>
+
+#include "fcpp_network.hpp"
+#include "programs.hpp"
+
+namespace fcpp_runner {
+
+namespace {
+
+template <typename Workload>
+std::unique_ptr<network> make(topology const& graph, workload_params const& params) {
+    return std::make_unique<fcpp_network<Workload>>(graph, params);
+}
+
+} // namespace
+
+std::unique_ptr<network> make_network(benchmark workload, topology const& graph,
+                                      workload_params const& params) {
+    namespace workloads = fcpp::coordination::bench::workloads;
+    switch (workload) {
+    case benchmark::noop:
+        return make<workloads::noop>(graph, params);
+    case benchmark::state_counter:
+        return make<workloads::state_counter>(graph, params);
+    default:
+        throw std::logic_error("benchmark not implemented yet");
+    }
+}
+
+} // namespace fcpp_runner

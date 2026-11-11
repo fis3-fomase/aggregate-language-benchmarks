@@ -1,4 +1,6 @@
 add_library(fcpp_runner STATIC
+    modes/verify.cpp
+    network_factory.cpp
     sensors.cpp
     topology.cpp
     workload.cpp

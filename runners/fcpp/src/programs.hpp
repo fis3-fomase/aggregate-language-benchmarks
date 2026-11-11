@@ -1,0 +1,76 @@
+#pragma once
+
+#include <limits>
+#include <vector>
+
+#include "lib/beautify.hpp"
+#include "lib/component/base.hpp"
+#include "lib/component/calculus.hpp"
+#include "lib/component/storage.hpp"
+#include "lib/coordination/basics.hpp"
+#include "lib/coordination/utils.hpp"
+
+//! Aggregate programs of the benchmark workloads and the FCPP component combination running them.
+namespace fcpp::coordination::bench {
+
+namespace tags {
+struct is_source {};
+struct is_target {};
+struct nbr_weight {};
+struct payload {};
+struct result {};
+struct depth {};
+struct width {};
+struct branches {};
+} // namespace tags
+
+//! Workloads: each one names its export types and its aggregate entry point `run`.
+namespace workloads {
+
+struct noop {
+    using exports = common::export_list<>;
+
+    template <typename node_t>
+    static real_t run(node_t& /*node*/, trace_t /*call_point*/) {
+        return 0;
+    }
+};
+
+//! Rounds executed so far: `evolve(0, c -> c + 1)`.
+struct state_counter {
+    using exports = common::export_list<old_t<int>>;
+
+    FUN static real_t run(ARGS) {
+        CODE
+        return old(CALL, 0, [](int count) { return count + 1; });
+    }
+};
+
+} // namespace workloads
+
+//! Round program storing the result of `Workload` in the node storage.
+template <typename Workload>
+struct program {
+    static constexpr trace_t root_call_point = 0;
+
+    template <typename node_t>
+    void operator()(node_t& node, times_t /*round_time*/) {
+        node.storage(tags::result{}) = Workload::run(node, root_call_point);
+    }
+};
+
+//! The FCPP device type executing `Workload`.
+template <typename Workload>
+using device = component::combine_spec<
+    component::calculus<component::tags::program<program<Workload>>,
+                        component::tags::exports<typename Workload::exports>,
+                        component::tags::export_pointer<true>, component::tags::export_split<true>,
+                        component::tags::online_drop<false>>,
+    component::storage<
+        component::tags::net_store<tags::depth, int, tags::width, int, tags::branches, int>,
+        component::tags::node_store<tags::is_source, bool, tags::is_target, bool, tags::nbr_weight,
+                                    field<real_t>, tags::payload, std::vector<real_t>, tags::result,
+                                    real_t>>,
+    component::base<component::tags::parallel<false>, component::tags::realtime<false>>>;
+
+} // namespace fcpp::coordination::bench

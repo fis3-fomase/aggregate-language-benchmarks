@@ -1,6 +1,8 @@
 #pragma once
 
 #include <cstdint>
+#include <map>
+#include <string>
 #include <string_view>
 
 namespace fcpp_runner {
@@ -16,6 +18,9 @@ enum class benchmark : std::uint8_t {
     domain_branch,
     vector_payload,
 };
+
+//! Benchmarks by their command-line name.
+std::map<std::string, benchmark> const& benchmarks_by_name();
 
 //! Structural parameters of the parametric workloads (ignored by the others).
 struct workload_params {
