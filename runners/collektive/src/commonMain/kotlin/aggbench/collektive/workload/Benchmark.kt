@@ -8,6 +8,7 @@ enum class Benchmark {
     GRADIENT,
     CHANNEL,
     CALL_DEPTH,
+    COMM_WIDTH,
     ;
 
     /** Identifier used on the command line and in the conformance cases. */

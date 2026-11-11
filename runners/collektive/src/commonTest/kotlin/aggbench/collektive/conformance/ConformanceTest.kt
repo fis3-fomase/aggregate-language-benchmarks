@@ -31,6 +31,9 @@ class ConformanceTest {
     @Test
     fun callDepth() = assertConformance(Benchmark.CALL_DEPTH)
 
+    @Test
+    fun commWidth() = assertConformance(Benchmark.COMM_WIDTH)
+
     private fun assertConformance(benchmark: Benchmark) {
         val cases = suite.cases.filter { it.benchmark == benchmark.id }
         assertTrue(cases.isNotEmpty(), "no conformance case for ${benchmark.id}")
