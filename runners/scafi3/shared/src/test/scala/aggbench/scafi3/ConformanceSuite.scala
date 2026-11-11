@@ -9,7 +9,13 @@ class ConformanceSuite extends munit.FunSuite:
   private val conformance =
     read[Conformance](TextFiles.read(s"${ConformanceFiles.directory}/cases.json"))
 
-  private val covered = Set(Benchmark.Noop, Benchmark.StateCounter, Benchmark.NbrMin)
+  private val covered = Set(
+    Benchmark.Noop,
+    Benchmark.StateCounter,
+    Benchmark.NbrMin,
+    Benchmark.Gradient,
+    Benchmark.Channel
+  )
 
   for testCase <- conformance.cases if covered.exists(_.id == testCase.benchmark) do
     test(testCase.id):
