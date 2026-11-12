@@ -5,7 +5,7 @@ trait Probes:
   /** Monotonic clock, in nanoseconds. */
   def wallNs(): Long
 
-  /** CPU time (user + system) consumed by the whole process, in nanoseconds. */
+  /** CPU time (user + system) of the thread running the rounds, in nanoseconds. */
   def cpuNs(): Option[Long]
 
   /** Runs a full collection, or nothing on runtimes without a collector. */

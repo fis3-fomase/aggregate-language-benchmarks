@@ -12,9 +12,13 @@ object PlatformProbes extends Probes:
 
   override def wallNs(): Long = NodeProcess.hrtime.bigint().toString().toLong
 
-  override def cpuNs(): Option[Long] =
-    val usage = NodeProcess.cpuUsage()
-    Some((usage.user + usage.system).toLong * NanosPerMicro)
+  /** `process.threadCpuUsage` exists since Node.js 23.9. */
+  private val measuresThreadCpu =
+    js.typeOf(js.Dynamic.global.process.threadCpuUsage) == "function"
+
+  override def cpuNs(): Option[Long] = Option.when(measuresThreadCpu):
+    val usage = NodeProcess.threadCpuUsage()
+    (usage.user + usage.system).toLong * NanosPerMicro
 
   override def collectGarbage(): Unit = gc.foreach(collect => collect())
 
@@ -28,7 +32,7 @@ object PlatformProbes extends Probes:
   @JSGlobal("process")
   private object NodeProcess extends js.Object:
     val hrtime: HighResolutionTime = js.native
-    def cpuUsage(): CpuUsage = js.native
+    def threadCpuUsage(): CpuUsage = js.native
     def memoryUsage(): MemoryUsage = js.native
 
   @js.native

@@ -1,6 +1,6 @@
 package aggbench.scafi3
 
-import scala.scalanative.posix.time.{clock_gettime, timespec, CLOCK_PROCESS_CPUTIME_ID}
+import scala.scalanative.posix.time.{clock_gettime, timespec, CLOCK_THREAD_CPUTIME_ID}
 import scala.scalanative.posix.timeOps.timespecOps
 import scala.scalanative.unsafe.stackalloc
 
@@ -12,7 +12,7 @@ object PlatformProbes extends Probes:
 
   override def cpuNs(): Option[Long] =
     val time = stackalloc[timespec]()
-    Option.when(clock_gettime(CLOCK_PROCESS_CPUTIME_ID, time) == 0)(
+    Option.when(clock_gettime(CLOCK_THREAD_CPUTIME_ID, time) == 0)(
       time.tv_sec.toLong * NanosPerSecond + time.tv_nsec.toLong
     )
 

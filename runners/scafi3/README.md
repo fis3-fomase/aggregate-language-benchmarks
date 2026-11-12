@@ -50,12 +50,13 @@ Platform folders hold `PlatformProbes`, `TextFiles` (`jvm-native`, `js`) and `Pl
 | Probe | JVM | Node.js | Native |
 |---|---|---|---|
 | `wall()` | `System.nanoTime` | `process.hrtime.bigint()` | `System.nanoTime` (monotonic clock) |
-| `cpu()` | `OperatingSystemMXBean.getProcessCpuTime` | `process.cpuUsage()` (µs) | `clock_gettime(CLOCK_PROCESS_CPUTIME_ID)` |
+| `cpu()` | `ThreadMXBean.getCurrentThreadCpuTime` | `process.threadCpuUsage()` (µs) | `clock_gettime(CLOCK_THREAD_CPUTIME_ID)` |
 | `collect_garbage()` | `System.gc()` | `globalThis.gc()` | `System.gc()` (Immix) |
 | `live_bytes()` | used heap (`MemoryMXBean`) | `heapUsed` | `null` |
 | `allocated_bytes()` | `ThreadMXBean.getCurrentThreadAllocatedBytes` | `null` | `null` |
 
-- Process CPU time on the JVM includes the JIT and GC threads, so it may exceed wall time.
+- `cpu()` is the CPU time of the thread running the rounds (JIT and GC threads excluded).
+  `process.threadCpuUsage` needs Node.js 23.9 or later; on older versions `cpu_ns` is `null`.
 - Node.js must run with `--expose-gc`: without it collections are skipped and `live_bytes` is
   `null` (the used heap would include garbage). V8 has no allocation counter.
 - Immix only reports its heap size (`GC.getUsedHeapSize` is the mapped heap, not live data) and

@@ -2,15 +2,13 @@ package aggbench.scafi3
 
 import java.lang.management.ManagementFactory
 
-import com.sun.management.{OperatingSystemMXBean, ThreadMXBean}
+import com.sun.management.ThreadMXBean
 
 /** HotSpot probes, read from the platform management beans. */
 object PlatformProbes extends Probes:
-  private val operatingSystem = ManagementFactory.getOperatingSystemMXBean match
-    case bean: OperatingSystemMXBean => Some(bean)
-    case _                           => None
+  private val threads = ManagementFactory.getThreadMXBean
 
-  private val threads = ManagementFactory.getThreadMXBean match
+  private val allocations = threads match
     case bean: ThreadMXBean if bean.isThreadAllocatedMemoryEnabled => Some(bean)
     case _                                                         => None
 
@@ -18,11 +16,13 @@ object PlatformProbes extends Probes:
 
   override def wallNs(): Long = System.nanoTime()
 
-  override def cpuNs(): Option[Long] = operatingSystem.map(_.getProcessCpuTime).filter(_ >= 0)
+  /** The rounds run on the current thread; process time would also count JIT and GC threads. */
+  override def cpuNs(): Option[Long] =
+    Option.when(threads.isThreadCpuTimeEnabled)(threads.getCurrentThreadCpuTime).filter(_ >= 0)
 
   override def collectGarbage(): Unit = System.gc()
 
   override def liveBytes(): Option[Long] = Some(memory.getHeapMemoryUsage.getUsed)
 
   /** The runner is single-threaded: the current thread allocates everything. */
-  override def allocatedBytes(): Option[Long] = threads.map(_.getCurrentThreadAllocatedBytes)
+  override def allocatedBytes(): Option[Long] = allocations.map(_.getCurrentThreadAllocatedBytes)
