@@ -79,8 +79,8 @@ artifacts = ["{BUILD_DIR}/collektive/collektive-jvm.jar"]
 language = "collektive"
 runtime = "managed-jit"
 display_name = "Collektive (Kotlin/JS, Node.js)"
-command = ["{NODE}", "--expose-gc", "{BUILD_DIR}/collektive/js/collektive-bench.mjs"]
-artifacts = ["{BUILD_DIR}/collektive/js/collektive-bench.mjs"]
+command = ["{NODE}", "--expose-gc", "{BUILD_DIR}/collektive/js/collektive-bench.js"]
+artifacts = ["{BUILD_DIR}/collektive/js/collektive-bench.js"]
 
 [targets."collektive/native"]
 language = "collektive"
