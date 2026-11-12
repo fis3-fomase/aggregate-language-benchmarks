@@ -1,0 +1,12 @@
+{
+  "published_at": "2026-11-12T15:07:12.334296+00:00",
+  "dashboard_commit": "3318b5db4ba8384b3076232d46417f22648e63a2",
+  "inputs": [
+    "full-20261112T110231Z.jsonl"
+  ],
+  "records": 1037,
+  "runs": [
+    "full-20261112T110231Z"
+  ],
+  "measurements_sha256": "4458555de72297f703f67615807306df7a2d632ab9da45af197ae6f8ddb9f298"
+}
