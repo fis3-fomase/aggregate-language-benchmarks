@@ -42,11 +42,12 @@
     },
     "memory": {
       "type": "object",
-      "required": ["mode", "retained_bytes", "allocated_bytes"],
+      "required": ["mode", "retained_bytes", "allocated_bytes", "peak_rss_kib"],
       "properties": {
         "mode": { "const": "memory" },
         "retained_bytes": { "type": ["integer", "null"] },
-        "allocated_bytes": { "$ref": "#/$defs/nullableCount" }
+        "allocated_bytes": { "$ref": "#/$defs/nullableCount" },
+        "peak_rss_kib": { "$ref": "#/$defs/nullableCount", "description": "VmHWM of /proc/self/status." }
       }
     },
     "comm": {

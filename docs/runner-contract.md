@@ -193,10 +193,11 @@ collect_garbage(); base = live_bytes()
 build network; repeat W times: step()
 collect_garbage(); retained = live_bytes() - base
 a0 = allocated_bytes(); repeat R times: step(); allocated = allocated_bytes() - a0
+peak = peak_rss_kib()
 ```
 
 ```json
-{"mode": "memory", "retained_bytes": 812345, "allocated_bytes": 12800000}
+{"mode": "memory", "retained_bytes": 812345, "allocated_bytes": 12800000, "peak_rss_kib": 41236}
 ```
 
 - `live_bytes()`: bytes currently allocated by the program's heap.
@@ -204,7 +205,10 @@ a0 = allocated_bytes(); repeat R times: step(); allocated = allocated_bytes() - 
 - Either is `null` when the runtime cannot measure it **exactly**; estimates are not
   allowed. Instrumented allocators MAY live in a separate build used only for this mode
   (`memory_command` in `targets.toml`).
-- Peak RSS is measured by the orchestrator, not by the runner.
+- `peak_rss_kib()`: the `VmHWM` line of `/proc/self/status` (peak resident set of the
+  runner's own process, in KiB), or `null` where `/proc` is not readable. It is read by the
+  runner because the kernel's `ru_maxrss` of a child includes the resident set of the
+  parent at `fork` time, which would hide every runner smaller than the orchestrator.
 
 ### `comm`
 
@@ -240,6 +244,7 @@ produced in the last round, node by node:
 | `collect_garbage()` | full collection, or no-op without GC | `System.gc`, `globalThis.gc` (`--expose-gc`), `gc.collect`, `GC.collect` |
 | `live_bytes()` | exact live heap bytes, or unavailable | used heap after GC, `heapUsed`, `tracemalloc`, `gc.mem_alloc`, counting allocator |
 | `allocated_bytes()` | exact cumulative allocation, or unavailable | `ThreadMXBean.getCurrentThreadAllocatedBytes`, counting allocator |
+| `peak_rss_kib()` | `VmHWM` of `/proc/self/status`, or unavailable | read the file with the runtime's file API (on WASI through the preopened `/`) |
 
 ## 7. Engineering requirements
 

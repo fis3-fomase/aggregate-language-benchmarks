@@ -137,7 +137,7 @@ repeat M times:
 collect; base = live heap
 build network; W steps; collect; retained = live heap - base
 a0 = allocated; R steps; allocated = allocated - a0
-peak RSS: measured by the orchestrator (wait4/ru_maxrss of the child)
+peak = VmHWM of /proc/self/status
 ```
 
 Instrumented allocators (C++, Rust) live in separate builds used only for this mode.
@@ -177,7 +177,7 @@ language.
 | `cpu_ns_per_node_round` | CPU time of the thread running the rounds, same normalisation | `wall − cpu` is the time the benchmark thread did not run: preemption by JIT/GC threads or stop-the-world pauses (on a pinned core), or other processes. Thread time is used because process-wide counters are too coarse on some platforms (10 ms ticks on the JVM). `null` when not measurable (never replaced by wall time). |
 | `cold_round_ns_per_node` | first round of the process / N | Start-up cost: matters for short-lived processes, serverless and embedded devices; separates AOT from JIT targets. |
 | `node_rounds_per_second` | 10⁹ / median | The same information as throughput, easier to read. |
-| `peak_rss_mib` | kernel peak resident set of the child | Total footprint including the runtime itself — the deployability question for constrained devices. Measured externally, hence uniform for all runtimes. |
+| `peak_rss_mib` | peak resident set (`VmHWM`) of the runner process, read by the runner itself | Total footprint including the runtime itself — the deployability question for constrained devices. Not taken from `ru_maxrss` of the child: Linux carries the parent's resident set at `fork` into it, so every runner smaller than the orchestrator would report the orchestrator's size. |
 | `retained_bytes_per_node` | live heap growth after warm-up and full GC / N | Steady-state memory per device (state + exports): what scales with N. |
 | `alloc_bytes_per_node_round` | bytes allocated in R rounds / (N·R) | Allocation churn, i.e. GC pressure: often explains timing differences among managed runtimes. Only where exactly measurable. |
 | `export_entries_mean`, `export_max_depth` | value entries per message, longest alignment path | Structural size of the messages, independent of the encoding; depth exposes the path representation (`null` where paths are hashed). |
