@@ -179,11 +179,20 @@
     align-items: center;
   }
 
+  .table-scroll thead th {
+    white-space: normal;
+    vertical-align: bottom;
+  }
+
   .backend {
-    display: inline-flex;
-    gap: 6px;
-    align-items: center;
-    white-space: nowrap;
+    display: inline-grid;
+    justify-items: end;
+    gap: 2px;
+    font-size: 0.8rem;
+  }
+
+  td.na {
+    text-align: right;
   }
 
   tbody th {
