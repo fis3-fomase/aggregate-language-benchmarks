@@ -38,7 +38,7 @@
 <figure class="card" bind:this={figure}>
   <header>
     <div class="titles">
-      <h2>{title}</h2>
+      <h3>{title}</h3>
       {#if subtitle}<p class="secondary">{subtitle}</p>{/if}
     </div>
     <div class="actions" role="group" aria-label="Chart actions">
@@ -61,26 +61,36 @@
   figure {
     margin: 0;
     display: grid;
-    gap: 12px;
+    gap: 18px;
   }
 
   header {
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
-    gap: 8px 16px;
+    gap: 12px 20px;
     align-items: flex-start;
   }
 
   .titles {
     display: grid;
-    gap: 2px;
+    gap: 6px;
     min-width: 0;
     flex: 1 1 260px;
   }
 
+  h3 {
+    font-family: var(--serif);
+    font-size: 1.65rem;
+    font-weight: 400;
+    letter-spacing: -0.025em;
+    overflow-wrap: anywhere;
+  }
+
   .titles p {
-    font-size: 0.875rem;
+    font-size: 0.9rem;
+    line-height: 1.55;
+    max-width: 90ch;
   }
 
   .actions {
@@ -91,9 +101,12 @@
   .actions button {
     font-size: 0.8rem;
     min-height: 30px;
+    padding: 4px 10px;
   }
 
   .twin {
     max-height: 420px;
+    border-top: 1px solid var(--border);
+    padding-top: 12px;
   }
 </style>

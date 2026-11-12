@@ -208,6 +208,13 @@
     font-size: 0.85rem;
   }
 
+  h2 {
+    font-family: var(--serif);
+    font-size: 1.65rem;
+    font-weight: 400;
+    letter-spacing: -0.025em;
+  }
+
   .records {
     max-height: 560px;
   }

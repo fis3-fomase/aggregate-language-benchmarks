@@ -38,7 +38,7 @@
   .legend {
     display: flex;
     flex-wrap: wrap;
-    gap: 4px 14px;
+    gap: 6px 14px;
     list-style: none;
     margin: 0;
     padding: 0;
@@ -59,6 +59,11 @@
     color: inherit;
     padding: 2px 4px;
     min-height: 28px;
+    border-radius: 4px;
+  }
+
+  button:hover {
+    background: var(--neutral);
   }
 
   .off {
