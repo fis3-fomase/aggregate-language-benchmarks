@@ -54,6 +54,7 @@ Platform folders hold `PlatformProbes`, `TextFiles` (`jvm-native`, `js`) and `Pl
 | `collect_garbage()` | `System.gc()` | `globalThis.gc()` | `System.gc()` (Immix) |
 | `live_bytes()` | used heap (`MemoryMXBean`) | `heapUsed` | `null` |
 | `allocated_bytes()` | `ThreadMXBean.getCurrentThreadAllocatedBytes` | `null` | `null` |
+| `peak_rss_kib()` | `VmHWM` of `/proc/self/status` | `VmHWM` of `/proc/self/status` | `VmHWM` of `/proc/self/status` |
 
 - `cpu()` is the CPU time of the thread running the rounds (JIT and GC threads excluded).
   `process.threadCpuUsage` needs Node.js 23.9 or later; on older versions `cpu_ns` is `null`.

@@ -34,8 +34,13 @@ class ReportSuite extends munit.FunSuite:
 
   test("memory reports retained and allocated bytes, null when unmeasurable"):
     assertEquals(
-      rendered(Report.Memory(retainedBytes = Some(-12L), allocatedBytes = None)),
-      ujson.Obj("mode" -> "memory", "retained_bytes" -> -12, "allocated_bytes" -> ujson.Null),
+      rendered(Report.Memory(Some(-12L), allocatedBytes = None, peakRssKib = Some(4096L))),
+      ujson.Obj(
+        "mode" -> "memory",
+        "retained_bytes" -> -12,
+        "allocated_bytes" -> ujson.Null,
+        "peak_rss_kib" -> 4096,
+      ),
     )
 
   test("comm reports the wire format and the messages of every node"):

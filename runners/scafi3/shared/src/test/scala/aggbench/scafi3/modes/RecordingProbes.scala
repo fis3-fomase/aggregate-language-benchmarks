@@ -9,6 +9,7 @@ final class RecordingProbes(
     live: Iterator[Long] = Iterator.empty,
     allocated: Iterator[Long] = Iterator.empty,
     measuresCpu: Boolean = true,
+    peakRss: Option[Long] = None,
 ) extends Probes:
   private val Tick = 10L
   private var clock = 0L
@@ -32,3 +33,7 @@ final class RecordingProbes(
   override def allocatedBytes(): Option[Long] =
     events += "allocated"
     allocated.nextOption()
+
+  override def peakRssKib(): Option[Long] =
+    events += "peak"
+    peakRss

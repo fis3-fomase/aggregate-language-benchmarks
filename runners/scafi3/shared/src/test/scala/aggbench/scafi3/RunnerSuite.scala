@@ -26,7 +26,7 @@ class RunnerSuite extends munit.FunSuite:
   for (mode, keys) <- Seq(
       "verify" -> Set("mode", "results"),
       "timing" -> Set("mode", "cold_round_ns", "samples", "checksum"),
-      "memory" -> Set("mode", "retained_bytes", "allocated_bytes"),
+      "memory" -> Set("mode", "retained_bytes", "allocated_bytes", "peak_rss_kib"),
       "comm" -> Set("mode", "wire_format", "nodes"),
     )
   do

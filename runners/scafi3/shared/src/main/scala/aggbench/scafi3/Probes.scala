@@ -16,3 +16,6 @@ trait Probes:
 
   /** Bytes allocated since the process started (monotonic). */
   def allocatedBytes(): Option[Long]
+
+  /** Peak resident set of the process in KiB: read the same way on every platform. */
+  def peakRssKib(): Option[Long] = PeakRss.read()

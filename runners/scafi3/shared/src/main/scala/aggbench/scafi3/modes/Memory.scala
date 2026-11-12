@@ -2,7 +2,7 @@ package aggbench.scafi3.modes
 
 import aggbench.scafi3.{Network, Probes, Report}
 
-/** `memory` mode: heap retained by a warmed-up network, then bytes allocated by its rounds. */
+/** `memory` mode: heap retained by a warmed-up network, bytes allocated by its rounds, peak RSS. */
 object Memory:
   def run(
       buildNetwork: () => Network,
@@ -19,4 +19,4 @@ object Memory:
     val allocationStart = probes.allocatedBytes()
     val _ = network.run(measureRounds)
     val allocatedBytes = probes.allocatedBytes().zip(allocationStart).map(_ - _)
-    Report.Memory(retainedBytes, allocatedBytes)
+    Report.Memory(retainedBytes, allocatedBytes, probes.peakRssKib())

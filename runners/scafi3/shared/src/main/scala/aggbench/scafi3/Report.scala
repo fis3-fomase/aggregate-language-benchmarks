@@ -23,6 +23,7 @@ object Report:
   final case class Memory(
       @key("retained_bytes") retainedBytes: Option[Long],
       @key("allocated_bytes") allocatedBytes: Option[Long],
+      @key("peak_rss_kib") peakRssKib: Option[Long],
   ) extends Report
 
   @key("comm")
