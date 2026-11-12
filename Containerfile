@@ -29,6 +29,15 @@ RUN rustup target add wasm32-wasip1
 COPY runners/yaair /src/runners/yaair
 RUN /src/runners/yaair/build.sh /out/yaair
 
+# --- FCPP: GCC and Clang builds, plain and allocation-counting -------------------------
+FROM docker.io/library/ubuntu:${UBUNTU_VERSION} AS fcpp
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends \
+        ca-certificates clang cmake g++ git ninja-build \
+    && rm -rf /var/lib/apt/lists/*
+COPY runners/fcpp /src/runners/fcpp
+RUN CMAKE_GENERATOR=Ninja /src/runners/fcpp/build.sh /out/fcpp
+
 # --- Phyelds: CPython and free-threaded environments, MicroPython bundle ---------------
 FROM docker.io/library/ubuntu:${UBUNTU_VERSION} AS phyelds
 ARG MICROPYTHON_VERSION
@@ -85,6 +94,7 @@ COPY --from=phyelds /opt/phyelds-cpython-ft /opt/phyelds-cpython-ft
 COPY --from=phyelds /out/bin/micropython /usr/local/bin/micropython
 COPY --from=phyelds /out/phyelds /opt/aggbench/build/phyelds
 COPY --from=yaair /out/yaair /opt/aggbench/build/yaair
+COPY --from=fcpp /out/fcpp /opt/aggbench/build/fcpp
 COPY --from=jvm /out/scafi2 /opt/aggbench/build/scafi2
 COPY --from=jvm /out/scafi3 /opt/aggbench/build/scafi3
 
