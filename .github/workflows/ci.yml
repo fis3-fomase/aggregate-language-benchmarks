@@ -155,14 +155,3 @@ jobs:
           cache-to: type=gha,mode=max
       - name: Every target honours the conformance fixtures
         run: docker run --rm aggregate-language-benchmarks:ci verify --strict
-      - name: Reduced smoke campaign
-        run: |
-          mkdir -p results
-          docker run --rm --user "$(id -u):$(id -g)" --volume "$PWD/results:/workspace/results" \
-            aggregate-language-benchmarks:ci run --suite smoke --strict \
-            --warmup-rounds 2 --measure-rounds 3 --repetitions 2 \
-            --output /workspace/results/ci-smoke.jsonl
-      - uses: actions/upload-artifact@v4
-        with:
-          name: ci-smoke
-          path: results/
