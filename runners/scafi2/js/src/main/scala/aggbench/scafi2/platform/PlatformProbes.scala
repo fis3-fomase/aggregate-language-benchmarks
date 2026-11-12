@@ -6,11 +6,15 @@ import scala.scalajs.js
 object PlatformProbes extends Probes {
   private val NanosPerMicro = 1000L
 
+  /** `process.threadCpuUsage` exists from Node.js 23.9 on. */
+  private val threadCpuUsageAvailable =
+    js.typeOf(NodeProcess.asInstanceOf[js.Dynamic].threadCpuUsage) == "function"
+
   override def wallNanos(): Long = java.lang.Long.parseLong(NodeProcess.hrtime.bigint().toString())
 
-  override def cpuNanos(): Option[Long] = {
-    val usage = NodeProcess.cpuUsage()
-    Some((usage.user + usage.system).toLong * NanosPerMicro)
+  override def cpuNanos(): Option[Long] = Option.when(threadCpuUsageAvailable) {
+    val usage = NodeProcess.threadCpuUsage()
+    (usage.user + usage.system).toLong * NanosPerMicro
   }
 
   override def collectGarbage(): Unit = {

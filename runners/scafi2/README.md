@@ -95,16 +95,15 @@ value   := 0x01 float64                          any number
 | Probe | JVM | Node.js |
 |---|---|---|
 | `wall()` | `System.nanoTime` | `process.hrtime.bigint()` |
-| `cpu()` | `OperatingSystemMXBean.getProcessCpuTime` | `process.cpuUsage()` (user + system) |
+| `cpu()` | `ThreadMXBean.getCurrentThreadCpuTime` | `process.threadCpuUsage()` (user + system; `null` before Node.js 23.9) |
 | `collect_garbage()` | `System.gc()` | `globalThis.gc()` (`--expose-gc`) |
 | `live_bytes()` | heap used (`MemoryMXBean`) | `process.memoryUsage().heapUsed` |
 | `allocated_bytes()` | `ThreadMXBean.getCurrentThreadAllocatedBytes` | `null` (V8 has no exact counter) |
 
 ## Deviations and caveats
 
-- **JVM CPU time is coarse**: on Linux the JDK computes the process CPU time with
-  `times()`, so `cpu_ns` moves in clock ticks (10 ms). It is still the process CPU time,
-  but only windows much longer than 10 ms give meaningful values.
+- CPU time is the one of the thread running the rounds: the JDK's process CPU time is
+  computed with `times()` and only moves in 10 ms clock ticks.
 - `allocated_bytes` on the JVM counts the main thread, which runs every round.
 - `comm` with `--warmup-rounds 0`: no round has run, so every node reports
   `entries = 0`, `max_depth = 0` and zero bytes per neighbour.

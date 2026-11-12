@@ -9,7 +9,7 @@ private[platform] object NodeProcess extends js.Object {
   val argv: js.Array[String] = js.native
   var exitCode: js.UndefOr[Int] = js.native
   val hrtime: HighResolutionTime = js.native
-  def cpuUsage(): CpuUsage = js.native
+  def threadCpuUsage(): CpuUsage = js.native
   def memoryUsage(): MemoryUsage = js.native
 }
 
