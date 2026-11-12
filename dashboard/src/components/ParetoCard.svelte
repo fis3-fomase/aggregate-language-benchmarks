@@ -28,6 +28,12 @@
       tooltip: `${targetTitle(p.target)}\n${xMetric.label}: ${formatValue(p.x, xMetric.unit)}\n${yMetric.label}: ${formatValue(p.y, yMetric.unit)}${p.onFrontier ? '\nOn the Pareto frontier' : ''}`,
     })),
   );
+  const frontier = $derived(
+    pareto.points
+      .filter((p) => p.onFrontier)
+      .sort((a, b) => a.x - b.x)
+      .map((p) => p.target.id),
+  );
   const render = (width: number) =>
     scatterChart({
       points,
@@ -50,8 +56,8 @@
 </script>
 
 <ChartCard
-  title="Speed vs {yMetric.label.toLowerCase()} · {point.experiment.benchmark}"
-  subtitle="Lower-left is better. The stepped line joins the Pareto frontier: targets no other target beats on both axes (labelled)."
+  title="Speed vs {yMetric.label} · {point.experiment.benchmark}"
+  subtitle="Lower-left is better. The stepped line joins the Pareto frontier: targets that no other target beats on both axes."
   legend={legendEntries(
     pareto.points.map((p) => p.target),
     theme.mode,
@@ -59,6 +65,18 @@
 >
   <PlotHost {render} label="Scatter of wall time against {yMetric.label}" />
   {#snippet notes()}
+    <p class="frontier">
+      <strong>Pareto frontier, fastest first:</strong>
+      {frontier.join(' → ') || 'none'}
+    </p>
     <MissingNotes notes={pareto.missing.map((m) => ({ id: m.target.id, reason: m.reason }))} />
   {/snippet}
 </ChartCard>
+
+<style>
+  .frontier {
+    font-size: 0.85rem;
+    color: var(--ink-secondary);
+    margin-bottom: 6px;
+  }
+</style>

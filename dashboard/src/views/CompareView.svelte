@@ -33,7 +33,6 @@
       .map((t) => ({ value: t.id, label: t.id })),
   ]);
   const ratioLabel = $derived(app.url.baseline ?? 'best');
-  const repetitions = $derived(point ? `${metric.description}.` : '');
 </script>
 
 <div class="stack">
@@ -75,7 +74,7 @@
     {/if}
     <RankedCard
       title="{metric.label} · {point.label}"
-      subtitle="{repetitions} Dots are medians over repetitions; whiskers span the interquartile range. Right: value · slowdown vs {ratioLabel}."
+      subtitle="{metric.description}, {metric.better} is better. Dots are medians over repetitions, whiskers span the interquartile range; each row reads value · slowdown vs {ratioLabel}."
       rows={comparison.rows}
       {metric}
       scale={app.url.valueScale}

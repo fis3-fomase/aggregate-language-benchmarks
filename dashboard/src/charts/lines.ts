@@ -9,6 +9,7 @@ import {
   LINE_WIDTH,
   MARGIN,
   RING_WIDTH,
+  axisTicks,
   chartStyle,
   scaleOptions,
   tickCount,
@@ -101,6 +102,16 @@ export function lineChart(spec: LineSpec): SVGSVGElement | HTMLElement {
   const yFormat = tickFormat(spec.yUnit);
   const marginLeft = widest(allPoints.map((p) => yFormat(p.y))) + 2 * MARGIN;
   const plotWidth = Math.max(spec.width - marginLeft - MARGIN, 0);
+  const xTicks =
+    spec.xs.length <= tickCount(plotWidth)
+      ? [...spec.xs]
+      : axisTicks(spec.xScale, spec.xs, 'count', plotWidth);
+  const yTicks = axisTicks(
+    spec.yScale,
+    spec.yDomain ?? allPoints.map((p) => p.y),
+    spec.yUnit,
+    spec.height,
+  );
   return Plot.plot({
     width: spec.width,
     height: spec.height,
@@ -114,7 +125,7 @@ export function lineChart(spec: LineSpec): SVGSVGElement | HTMLElement {
       label: spec.xLabel,
       labelAnchor: 'center',
       labelArrow: 'none',
-      ticks: spec.xs.length <= tickCount(plotWidth) ? [...spec.xs] : tickCount(plotWidth),
+      ticks: xTicks,
       tickFormat: (x: number) => x.toLocaleString('en-US'),
     },
     y: {
@@ -123,11 +134,11 @@ export function lineChart(spec: LineSpec): SVGSVGElement | HTMLElement {
       labelArrow: 'none',
       tickFormat: yFormat,
       domain: spec.yDomain ? [...spec.yDomain] : undefined,
-      nice: spec.yScale !== 'log',
-      ticks: tickCount(spec.height),
+      nice: spec.yScale === 'linear',
+      ticks: yTicks,
     },
     marks: [
-      Plot.gridY({ stroke: theme.tokens.grid, strokeOpacity: 1, ticks: tickCount(spec.height) }),
+      Plot.gridY({ stroke: theme.tokens.grid, strokeOpacity: 1, ticks: yTicks }),
       Plot.frame({ anchor: 'bottom', stroke: theme.tokens.axis }),
       ...spec.series.filter((s) => s.context).flatMap((s) => seriesMarks(s, theme)),
       ...emphasised.flatMap((s) => seriesMarks(s, theme)),

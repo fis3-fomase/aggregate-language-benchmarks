@@ -13,8 +13,8 @@
 
   const TABLE_METRICS: readonly MetricId[] = [
     'wall',
-    'cpu',
     'cold',
+    'cpu',
     'rss',
     'alloc',
     'retained',
@@ -49,17 +49,23 @@
   const cold = getMetric('cold');
 
   function dumbbellRow(row: PlatformRow): DumbbellRow {
-    const warmText = formatReading(row.readings.wall, wall);
-    const coldText = formatReading(row.readings.cold, cold);
-    const ratio = row.coldWarmRatio === null ? '' : ` · cold ${formatRatio(row.coldWarmRatio)}`;
+    const ratio =
+      row.coldWarmRatio === null ? '' : `\ncold / warm: ${formatRatio(row.coldWarmRatio)}`;
     return {
       id: row.target.id,
       warm: valueOf(row.readings.wall),
       cold: valueOf(row.readings.cold),
       style: seriesStyle(row.target, theme.mode),
-      annotation: row.readings.wall.kind === 'value' ? `${warmText}${ratio}` : warmText,
-      tooltip: `${targetTitle(row.target)}\nwarm (steady state): ${warmText}\ncold (first round): ${coldText}${ratio ? `\ncold / warm: ${formatRatio(row.coldWarmRatio ?? 0)}` : ''}`,
+      tooltip: `${targetTitle(row.target)}\nwarm round: ${formatReading(row.readings.wall, wall)}\ncold round: ${formatReading(row.readings.cold, cold)}${ratio}`,
     };
+  }
+
+  function missingReasons(row: PlatformRow): string[] {
+    const reasons = TABLE_METRICS.flatMap((id) => {
+      const reading = row.readings[id];
+      return reading.kind === 'missing' ? [`${getMetric(id).label}: ${reading.reason}`] : [];
+    });
+    return [...new Set(reasons)];
   }
 </script>
 
@@ -68,17 +74,19 @@
     <PointPicker {point} onchange={(key) => app.update({ platformPoint: key })} />
   </div>
   <p class="secondary key">
-    <span
-      ><svg width="14" height="14" aria-hidden="true"
+    <span>
+      <svg width="14" height="14" aria-hidden="true"
         ><circle cx="7" cy="7" r="5" fill="currentColor" /></svg
-      > warm round (median, steady state)</span
-    >
-    <span
-      ><svg width="14" height="14" aria-hidden="true"
-        ><circle cx="7" cy="7" r="5" fill="none" stroke="currentColor" stroke-width="2" /></svg
-      > cold first round</span
-    >
-    <span>Shared log time axis across languages; right: warm time · cold / warm.</span>
+      >
+      warm round (median, steady state)
+    </span>
+    <span>
+      <svg width="14" height="14" aria-hidden="true">
+        <circle cx="7" cy="7" r="5" fill="none" stroke="currentColor" stroke-width="2" />
+      </svg>
+      cold first round
+    </span>
+    <span>All languages share one log time axis.</span>
   </p>
   <div class="grid-2">
     {#each groups as group (group.language.id)}
@@ -93,28 +101,32 @@
             dumbbellChart({
               rows: group.rows.map(dumbbellRow),
               domain,
-              label: 'Time, ns per node-round (warm) or per node (cold)',
+              label: 'Time per node and round',
               width,
               theme: { mode: theme.mode, tokens: theme.tokens },
             })}
-          label="Cold and warm time of the {group.language.name} backends"
+          label="Cold and warm round time of the {group.language.name} backends"
         />
         <div class="table-scroll">
           <table class="data">
             <thead>
               <tr>
-                <th>Backend</th>
-                {#each TABLE_METRICS as id (id)}<th class="num">{getMetric(id).label}</th>{/each}
+                <th>Metric</th>
+                {#each group.rows as row (row.target.id)}
+                  <th class="num">
+                    <span class="backend"
+                      ><SeriesKey style={seriesStyle(row.target, theme.mode)} />{row.target
+                        .runtimeName}</span
+                    >
+                  </th>
+                {/each}
               </tr>
             </thead>
             <tbody>
-              {#each group.rows as row (row.target.id)}
+              {#each TABLE_METRICS as id (id)}
                 <tr>
-                  <td class="backend"
-                    ><SeriesKey style={seriesStyle(row.target, theme.mode)} />{row.target
-                      .runtimeName}</td
-                  >
-                  {#each TABLE_METRICS as id (id)}
+                  <th scope="row">{getMetric(id).label}</th>
+                  {#each group.rows as row (row.target.id)}
                     {@const reading = row.readings[id]}
                     <td
                       class={reading.kind === 'value' ? 'num' : 'na'}
@@ -124,6 +136,16 @@
                     </td>
                   {/each}
                 </tr>
+                {#if id === 'cold'}
+                  <tr>
+                    <th scope="row">Cold / warm</th>
+                    {#each group.rows as row (row.target.id)}
+                      <td class={row.coldWarmRatio === null ? 'na' : 'num'}>
+                        {row.coldWarmRatio === null ? 'n/a' : formatRatio(row.coldWarmRatio)}
+                      </td>
+                    {/each}
+                  </tr>
+                {/if}
               {/each}
             </tbody>
           </table>
@@ -131,14 +153,7 @@
         {#snippet notes()}
           <ul class="reasons">
             {#each group.rows as row (row.target.id)}
-              {@const reasons = [
-                ...new Set(
-                  TABLE_METRICS.flatMap((id) => {
-                    const r = row.readings[id];
-                    return r.kind === 'missing' ? [`${getMetric(id).label}: ${r.reason}`] : [];
-                  }),
-                ),
-              ]}
+              {@const reasons = missingReasons(row)}
               {#if reasons.length > 0}<li>
                   <code>{row.target.id}</code> n/a — {reasons.join('; ')}
                 </li>{/if}
@@ -156,7 +171,6 @@
     flex-wrap: wrap;
     gap: 6px 18px;
     font-size: 0.85rem;
-    margin: 0;
   }
 
   .key span {
@@ -166,10 +180,15 @@
   }
 
   .backend {
-    display: flex;
+    display: inline-flex;
     gap: 6px;
     align-items: center;
     white-space: nowrap;
+  }
+
+  tbody th {
+    position: static;
+    font-weight: 500;
   }
 
   .reasons {

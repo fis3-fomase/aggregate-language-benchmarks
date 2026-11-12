@@ -1,7 +1,7 @@
 /** Shared chart conventions: typography, sizing, theme hook-up and text measurement. */
 import type { ThemeMode, ThemeTokens } from '../lib/palette';
 import type { ScaleType } from '../lib/scale';
-import { formatRatio, formatValue, type Unit } from '../lib/units';
+import { formatRatio, formatValue, logTicks, type Unit } from '../lib/units';
 
 export const FONT_FAMILY = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
 export const FONT_SIZE = 13;
@@ -28,6 +28,7 @@ export function chartStyle(theme: ChartTheme): Record<string, string> {
     color: theme.tokens.ink,
     background: 'transparent',
     overflow: 'visible',
+    maxWidth: 'none',
     '--plot-background': theme.tokens.surface,
   };
 }
@@ -57,3 +58,22 @@ export function scaleOptions(type: ScaleType): { type: ScaleType; constant?: num
 
 /** Ticks to aim for along a value axis of the given length. */
 export const tickCount = (length: number): number => Math.max(2, Math.floor(length / 90));
+
+/** Plot `ticks` option: round values on log scales, a count on linear ones. */
+export function axisTicks(
+  type: ScaleType,
+  values: readonly number[],
+  unit: Unit | 'ratio',
+  length: number,
+): number | number[] {
+  if (type === 'linear' || values.length === 0) return tickCount(length);
+  return logTicks(
+    Math.min(...values),
+    Math.max(...values),
+    unit === 'ratio' ? 'count' : unit,
+    tickCount(length),
+  );
+}
+
+/** Below this width charts move side annotations under their labels. */
+export const NARROW_WIDTH = 560;

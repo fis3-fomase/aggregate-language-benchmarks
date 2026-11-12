@@ -1,6 +1,5 @@
 {
   "compilerOptions": {
-    "composite": true,
     "target": "ES2023",
     "lib": ["ES2024"],
     "module": "NodeNext",
@@ -14,8 +13,7 @@
     "verbatimModuleSyntax": true,
     "allowImportingTsExtensions": true,
     "rewriteRelativeImportExtensions": true,
-    "emitDeclarationOnly": true,
-    "outDir": "node_modules/.tmp/tsconfig-node"
+    "noEmit": true
   },
-  "include": ["vite.config.ts", "scripts/**/*.ts"]
+  "include": ["vite.config.ts", "scripts/**/*.ts", "src/lib/embed.ts"]
 }

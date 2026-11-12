@@ -1,4 +1,4 @@
-/** Speed vs. consumption scatter with the Pareto frontier and direct labels on frontier points. */
+/** Speed vs. consumption scatter with the Pareto frontier drawn as a step line. */
 import * as Plot from '@observablehq/plot';
 import type { ScaleType } from '../lib/scale';
 import type { SeriesStyle } from '../lib/series';
@@ -8,10 +8,9 @@ import {
   DOT_RADIUS,
   MARGIN,
   RING_WIDTH,
-  SMALL_FONT_SIZE,
   chartStyle,
   scaleOptions,
-  tickCount,
+  axisTicks,
   tickFormat,
   widest,
   type ChartTheme,
@@ -39,18 +38,28 @@ export interface ScatterSpec {
   readonly theme: ChartTheme;
 }
 
+/** Keeps points off the axes. */
+const INSET = 10;
+
 export function scatterChart(spec: ScatterSpec): SVGSVGElement | HTMLElement {
   const { theme } = spec;
   const yFormat = tickFormat(spec.yUnit);
   const frontier = spec.points.filter((p) => p.onFrontier).sort((a, b) => a.x - b.x);
   const marginLeft = widest(spec.points.map((p) => yFormat(p.y))) + 2 * MARGIN;
-  const marginRight =
-    widest(
-      frontier.map((p) => p.id),
-      SMALL_FONT_SIZE,
-    ) +
-    2 * MARGIN;
+  const marginRight = 2 * MARGIN;
   const plotWidth = Math.max(spec.width - marginLeft - marginRight, 0);
+  const xTicks = axisTicks(
+    spec.xScale,
+    spec.points.map((p) => p.x),
+    spec.xUnit,
+    plotWidth,
+  );
+  const yTicks = axisTicks(
+    spec.yScale,
+    spec.points.map((p) => p.y),
+    spec.yUnit,
+    spec.height,
+  );
   return Plot.plot({
     width: spec.width,
     height: spec.height,
@@ -64,19 +73,21 @@ export function scatterChart(spec: ScatterSpec): SVGSVGElement | HTMLElement {
       label: spec.xLabel,
       labelAnchor: 'center',
       labelArrow: 'none',
+      inset: INSET,
       tickFormat: tickFormat(spec.xUnit),
-      ticks: tickCount(plotWidth),
+      ticks: xTicks,
     },
     y: {
       ...scaleOptions(spec.yScale),
       label: spec.yLabel,
       labelArrow: 'none',
+      inset: INSET,
       tickFormat: yFormat,
-      ticks: tickCount(spec.height),
+      ticks: yTicks,
     },
     marks: [
-      Plot.gridX({ stroke: theme.tokens.grid, strokeOpacity: 1, ticks: tickCount(plotWidth) }),
-      Plot.gridY({ stroke: theme.tokens.grid, strokeOpacity: 1, ticks: tickCount(spec.height) }),
+      Plot.gridX({ stroke: theme.tokens.grid, strokeOpacity: 1, ticks: xTicks }),
+      Plot.gridY({ stroke: theme.tokens.grid, strokeOpacity: 1, ticks: yTicks }),
       Plot.line(frontier, {
         x: 'x',
         y: 'y',
@@ -95,15 +106,6 @@ export function scatterChart(spec: ScatterSpec): SVGSVGElement | HTMLElement {
           strokeWidth: RING_WIDTH,
         }),
       ),
-      Plot.text(frontier, {
-        x: 'x',
-        y: 'y',
-        text: 'id',
-        textAnchor: 'start',
-        dx: 10,
-        fontSize: SMALL_FONT_SIZE,
-        fill: theme.tokens.inkSecondary,
-      }),
       Plot.tip(spec.points, Plot.pointer({ x: 'x', y: 'y', title: 'tooltip' })),
     ],
   });

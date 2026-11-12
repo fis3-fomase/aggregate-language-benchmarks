@@ -152,11 +152,6 @@
       position: static;
       max-height: none;
       overflow: visible;
-      order: 1;
-    }
-
-    main {
-      order: 0;
     }
   }
 </style>

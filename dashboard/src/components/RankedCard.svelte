@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { legendEntries, rankedRows } from '../charts/adapters';
+  import { rankedRows } from '../charts/adapters';
   import { rankedChart } from '../charts/ranked';
   import type { CompareRow } from '../lib/compare';
   import { formatReading, valueOf, type MetricDefinition } from '../lib/metrics';
@@ -38,15 +38,7 @@
     chartRows.flatMap((r) => [r.value, r.low, r.high]).filter((v): v is number => v != null),
   );
   const axisLabel = $derived(
-    relative
-      ? `Slowdown vs ${ratioLabel} (×, lower is better)`
-      : `${metric.label}, ${metric.unitLabel} (${metric.better} is better)`,
-  );
-  const legend = $derived(
-    legendEntries(
-      rows.map((r) => r.target),
-      theme.mode,
-    ),
+    relative ? `Slowdown vs ${ratioLabel} (×)` : `${metric.label} (${metric.unitLabel})`,
   );
   const render = (width: number) =>
     rankedChart({
@@ -62,7 +54,8 @@
     row.reading.kind === 'value' && row.reading.spread ? row.reading.spread : null;
 </script>
 
-<ChartCard {title} {subtitle} {legend}>
+<!-- Every row is labelled with its target, so the chart needs no colour legend. -->
+<ChartCard {title} {subtitle}>
   {#if rows.length === 0}
     <p class="muted">No targets selected.</p>
   {:else}

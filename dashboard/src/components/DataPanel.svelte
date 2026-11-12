@@ -1,5 +1,6 @@
 <script lang="ts">
   import { useApp } from '../state/context';
+  import { isWideLayout } from '../state/layout';
 
   const app = useApp();
   let picker: HTMLInputElement | undefined = $state();
@@ -12,9 +13,12 @@
   }
 </script>
 
-<section class="card panel" aria-labelledby="runs-heading">
+<details class="card panel" open={isWideLayout()}>
+  <summary>
+    <h2>Runs</h2>
+    <span class="muted">{app.runs.length} loaded</span>
+  </summary>
   <div class="head">
-    <h2 id="runs-heading">Runs</h2>
     <div class="buttons">
       <button type="button" onclick={() => picker?.click()}>Load .jsonl…</button>
       {#if app.runs.length > 0}
@@ -75,12 +79,26 @@
       </ul>
     </details>
   {/if}
-</section>
+</details>
 
 <style>
-  .panel {
+  .panel[open] {
     display: grid;
     gap: 10px;
+  }
+
+  summary {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+    cursor: pointer;
+    font-size: 0.85rem;
+  }
+
+  summary h2 {
+    font-size: 1.05rem;
+    margin-right: auto;
   }
 
   .head {

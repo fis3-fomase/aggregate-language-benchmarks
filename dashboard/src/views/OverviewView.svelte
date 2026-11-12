@@ -55,7 +55,7 @@
     <HeatmapCard {matrix} {metric} />
     <RankedCard
       title="Geometric-mean ranking · {metric.label}"
-      subtitle="Geometric mean of the medians over the canonical workloads; targets missing a workload have no mean. Right: mean · slowdown vs best."
+      subtitle="Geometric mean of the medians over the canonical workloads; targets missing a workload have no mean. Each row reads mean · slowdown vs best."
       rows={ranking}
       {metric}
     />

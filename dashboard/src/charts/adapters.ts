@@ -9,8 +9,11 @@ import { formatRatio, formatValue } from '../lib/units';
 import type { LegendEntry } from './exportImage';
 import type { RankedRow } from './ranked';
 
+/** Legend entries grouped by language in catalogue order, whatever order the chart uses. */
 export const legendEntries = (targets: readonly TargetInfo[], mode: ThemeMode): LegendEntry[] =>
-  targets.map((t) => ({ id: t.id, label: t.id, style: seriesStyle(t, mode) }));
+  [...targets]
+    .sort((a, b) => a.languageIndex - b.languageIndex || a.backendIndex - b.backendIndex)
+    .map((t) => ({ id: t.id, label: t.id, style: seriesStyle(t, mode) }));
 
 /** Tooltip header shared by every chart: target and runtime class. */
 export const targetTitle = (target: TargetInfo): string =>

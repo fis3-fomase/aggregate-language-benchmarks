@@ -8,9 +8,8 @@ import {
   MARGIN,
   RING_WIDTH,
   ROW_HEIGHT,
-  SMALL_FONT_SIZE,
   chartStyle,
-  tickCount,
+  axisTicks,
   tickFormat,
   widest,
   type ChartTheme,
@@ -21,7 +20,6 @@ export interface DumbbellRow {
   readonly warm: number | null;
   readonly cold: number | null;
   readonly style: SeriesStyle;
-  readonly annotation: string;
   readonly tooltip: string;
 }
 
@@ -37,13 +35,9 @@ export function dumbbellChart(spec: DumbbellSpec): SVGSVGElement | HTMLElement {
   const { theme } = spec;
   const both = spec.rows.filter((r) => r.warm !== null && r.cold !== null);
   const marginLeft = widest(spec.rows.map((r) => r.id)) + MARGIN;
-  const marginRight =
-    widest(
-      spec.rows.map((r) => r.annotation),
-      SMALL_FONT_SIZE,
-    ) +
-    2 * MARGIN;
+  const marginRight = 2 * MARGIN;
   const plotWidth = Math.max(spec.width - marginLeft - marginRight, 0);
+  const ticks = axisTicks('log', [...spec.domain], 'ns', plotWidth);
   const ring = (row: DumbbellRow, value: 'warm' | 'cold') =>
     Plot.dot([row], {
       x: value,
@@ -69,11 +63,11 @@ export function dumbbellChart(spec: DumbbellSpec): SVGSVGElement | HTMLElement {
       labelAnchor: 'center',
       labelArrow: 'none',
       tickFormat: tickFormat('ns'),
-      ticks: tickCount(plotWidth),
+      ticks,
     },
     y: { domain: spec.rows.map((r) => r.id), label: null, tickSize: 0, padding: 0.5 },
     marks: [
-      Plot.gridX({ stroke: theme.tokens.grid, strokeOpacity: 1, ticks: tickCount(plotWidth) }),
+      Plot.gridX({ stroke: theme.tokens.grid, strokeOpacity: 1, ticks }),
       Plot.ruleY(both, {
         y: 'id',
         x1: 'warm',
@@ -84,15 +78,6 @@ export function dumbbellChart(spec: DumbbellSpec): SVGSVGElement | HTMLElement {
       }),
       ...spec.rows.filter((r) => r.cold !== null).map((r) => ring(r, 'cold')),
       ...spec.rows.filter((r) => r.warm !== null).map((r) => ring(r, 'warm')),
-      Plot.text(spec.rows, {
-        y: 'id',
-        text: 'annotation',
-        frameAnchor: 'right',
-        textAnchor: 'start',
-        dx: MARGIN,
-        fontSize: SMALL_FONT_SIZE,
-        fill: theme.tokens.inkSecondary,
-      }),
       Plot.tip(
         spec.rows,
         Plot.pointerY({ y: 'id', x: (r: DumbbellRow) => r.warm ?? r.cold, title: 'tooltip' }),

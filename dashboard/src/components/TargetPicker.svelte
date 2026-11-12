@@ -8,6 +8,7 @@
     toggleTarget,
   } from '../lib/selection';
   import { useApp, useTheme } from '../state/context';
+  import { isWideLayout } from '../state/layout';
   import SeriesKey from './SeriesKey.svelte';
 
   const app = useApp();
@@ -19,11 +20,11 @@
   }
 </script>
 
-<section class="card panel" aria-labelledby="targets-heading">
-  <div class="head">
-    <h2 id="targets-heading">Targets</h2>
+<details class="card panel" open={isWideLayout()}>
+  <summary>
+    <h2>Targets</h2>
     <span class="muted">{app.selection.size} of {app.catalogue.targets.length} selected</span>
-  </div>
+  </summary>
   <div class="presets" role="group" aria-label="Quick selections">
     {#each presets as preset (preset.id)}
       <button type="button" onclick={() => applyPreset(preset.id)}>{preset.label}</button>
@@ -65,23 +66,26 @@
       {/each}
     </fieldset>
   {/each}
-</section>
+</details>
 
 <style>
-  .panel {
+  .panel[open] {
     display: grid;
     gap: 10px;
   }
 
-  .head {
+  summary {
     display: flex;
     justify-content: space-between;
     align-items: baseline;
     gap: 8px;
+    cursor: pointer;
+    font-size: 0.85rem;
   }
 
-  .head span {
-    font-size: 0.85rem;
+  summary h2 {
+    font-size: 1.05rem;
+    margin-right: auto;
   }
 
   .presets {

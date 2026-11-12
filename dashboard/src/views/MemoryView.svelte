@@ -51,7 +51,7 @@
         {@const metric = getMetric(id)}
         <RankedCard
           title="{metric.label} · {point.experiment.benchmark}"
-          subtitle="{metric.description} ({metric.unitLabel}). Right: value · ratio to best."
+          subtitle="{metric.description} ({metric.unitLabel}), {metric.better} is better. Each row reads value · ratio to best."
           rows={compareTargets({
             index: app.index,
             catalogue: app.catalogue,
