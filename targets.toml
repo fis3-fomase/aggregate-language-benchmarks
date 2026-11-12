@@ -33,7 +33,7 @@ version = { file = "runners/scafi2/build.sbt", kind = "sbt-val", key = "scafiVer
 [languages.scafi3]
 display_name = "ScaFi 3"
 calculus = "XC"
-version = { file = "runners/scafi3/build.sbt", kind = "sbt-val", key = "scafiVersion" }
+version = { file = "runners/scafi3/build.sbt", kind = "sbt-val", key = "ScafiVersion" }
 
 [languages.fcpp]
 display_name = "FCPP"
