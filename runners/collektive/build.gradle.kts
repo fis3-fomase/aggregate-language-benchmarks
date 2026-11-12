@@ -135,7 +135,8 @@ tasks.register<Sync>("assembleRunners") {
   from(
     kotlin.targets
       .named<KotlinNativeTarget>(nativeTargetName)
-      .flatMap { target -> target.binaries.getExecutable(NativeBuildType.RELEASE).linkTaskProvider }
-      .flatMap { link -> link.outputFile },
-  )
+      .flatMap { target -> target.binaries.getExecutable(NativeBuildType.RELEASE).linkTaskProvider },
+  ) {
+    include("*.kexe")
+  }
 }
