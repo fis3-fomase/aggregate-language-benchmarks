@@ -8,6 +8,10 @@
 # mode for instrumented builds; `artifacts` lists files that must exist besides the
 # executable; `timing_includes_serialization` flags runners whose framework API forces
 # message serialization inside the timed round.
+#
+# Every JVM target uses the same heap bounds and an explicit G1 collector: the JVM would
+# otherwise pick SerialGC when the container is pinned to a single CPU. Node.js targets
+# need --expose-gc so that runners can collect garbage between repetitions.
 
 # --- Languages ----------------------------------------------------------------------
 
@@ -68,7 +72,7 @@ artifacts = ["{BUILD_DIR}/phyelds/micropython/main.py"]
 language = "collektive"
 runtime = "managed-jit"
 display_name = "Collektive (JVM 21)"
-command = ["{JAVA}", "-Xms512m", "-Xmx4g", "-jar", "{BUILD_DIR}/collektive/collektive-jvm.jar"]
+command = ["{JAVA}", "-Xms512m", "-Xmx4g", "-XX:+UseG1GC", "-jar", "{BUILD_DIR}/collektive/collektive-jvm.jar"]
 artifacts = ["{BUILD_DIR}/collektive/collektive-jvm.jar"]
 
 [targets."collektive/js-node"]
@@ -90,14 +94,14 @@ command = ["{BUILD_DIR}/collektive/collektive-native.kexe"]
 language = "scafi2"
 runtime = "managed-jit"
 display_name = "ScaFi 2 (JVM 21, Scala 2.13)"
-command = ["{JAVA}", "-Xms512m", "-Xmx4g", "-jar", "{BUILD_DIR}/scafi2/scafi2-jvm-scala2.jar"]
+command = ["{JAVA}", "-Xms512m", "-Xmx4g", "-XX:+UseG1GC", "-jar", "{BUILD_DIR}/scafi2/scafi2-jvm-scala2.jar"]
 artifacts = ["{BUILD_DIR}/scafi2/scafi2-jvm-scala2.jar"]
 
 [targets."scafi2/jvm-scala3"]
 language = "scafi2"
 runtime = "managed-jit"
 display_name = "ScaFi 2 (JVM 21, Scala 3)"
-command = ["{JAVA}", "-Xms512m", "-Xmx4g", "-jar", "{BUILD_DIR}/scafi2/scafi2-jvm-scala3.jar"]
+command = ["{JAVA}", "-Xms512m", "-Xmx4g", "-XX:+UseG1GC", "-jar", "{BUILD_DIR}/scafi2/scafi2-jvm-scala3.jar"]
 artifacts = ["{BUILD_DIR}/scafi2/scafi2-jvm-scala3.jar"]
 
 [targets."scafi2/js-scala2"]
@@ -120,7 +124,7 @@ artifacts = ["{BUILD_DIR}/scafi2/scafi2-js-scala3.js"]
 language = "scafi3"
 runtime = "managed-jit"
 display_name = "ScaFi 3 (JVM 21)"
-command = ["{JAVA}", "-Xms512m", "-Xmx4g", "-jar", "{BUILD_DIR}/scafi3/scafi3-jvm.jar"]
+command = ["{JAVA}", "-Xms512m", "-Xmx4g", "-XX:+UseG1GC", "-jar", "{BUILD_DIR}/scafi3/scafi3-jvm.jar"]
 artifacts = ["{BUILD_DIR}/scafi3/scafi3-jvm.jar"]
 
 [targets."scafi3/js-node"]
