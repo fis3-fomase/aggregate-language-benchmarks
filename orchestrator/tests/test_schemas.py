@@ -40,7 +40,7 @@ def test_conformance_fixtures_match_schema() -> None:
             "samples": [{"wall_ns": 1203345, "cpu_ns": None}],
             "checksum": 4312.5,
         },
-        {"mode": "memory", "retained_bytes": 812345, "allocated_bytes": None},
+        {"mode": "memory", "retained_bytes": 812345, "allocated_bytes": None, "peak_rss_kib": 1},
         {
             "mode": "comm",
             "wire_format": "scafi3-borer-cbor",

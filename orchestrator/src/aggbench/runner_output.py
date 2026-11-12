@@ -45,6 +45,7 @@ class TimingOutput:
 class MemoryOutput:
     retained_bytes: int | None
     allocated_bytes: int | None
+    peak_rss_kib: int | None
 
 
 @dataclass(frozen=True)
@@ -130,6 +131,7 @@ def _memory(document: Document) -> MemoryOutput:
     return MemoryOutput(
         retained_bytes=_optional_integer(document, "retained_bytes"),
         allocated_bytes=_optional_integer(document, "allocated_bytes"),
+        peak_rss_kib=_optional_integer(document, "peak_rss_kib"),
     )
 
 

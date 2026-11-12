@@ -36,22 +36,19 @@ def test_request_is_rendered_as_contract_flags() -> None:
     ]  # fmt: skip
 
 
-def test_parses_the_last_stdout_line_and_measures_peak_rss() -> None:
-    result = run_runner(python('print("log line"); print(\'{"mode": "verify"}\')'), REQUEST)
-    assert result.document == {"mode": "verify"}
-    assert result.peak_rss_kib is not None
-    assert result.peak_rss_kib > 0
+def test_parses_the_last_stdout_line() -> None:
+    document = run_runner(python('print("log line"); print(\'{"mode": "verify"}\')'), REQUEST)
+    assert document == {"mode": "verify"}
 
 
 def test_flags_are_appended_to_the_command() -> None:
     code = "import json, sys; print(json.dumps({'argv': sys.argv[1:]}))"
-    result = run_runner(python(code), REQUEST)
-    assert result.document["argv"] == REQUEST.argv()
+    assert run_runner(python(code), REQUEST)["argv"] == REQUEST.argv()
 
 
 def test_handles_output_larger_than_a_pipe_buffer() -> None:
     code = "import json; print(json.dumps({'nodes': ['x' * 100] * 10_000}))"
-    assert len(run_runner(python(code), REQUEST).document["nodes"]) == 10_000
+    assert len(run_runner(python(code), REQUEST)["nodes"]) == 10_000
 
 
 def test_failure_reports_exit_code_and_stderr_tail() -> None:

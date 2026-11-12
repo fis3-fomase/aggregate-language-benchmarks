@@ -45,8 +45,7 @@ class TestTiming:
 class TestMemory:
     def test_normalises_per_node_and_per_node_round(self) -> None:
         summary = summarise_memory(
-            MemoryOutput(retained_bytes=3_000, allocated_bytes=6_000),
-            peak_rss_kib=2_048,
+            MemoryOutput(retained_bytes=3_000, allocated_bytes=6_000, peak_rss_kib=2_048),
             nodes=3,
             measure_rounds=10,
         )
@@ -55,7 +54,7 @@ class TestMemory:
         assert summary.alloc_bytes_per_node_round == 200.0
 
     def test_keeps_unmeasurable_values_missing(self) -> None:
-        summary = summarise_memory(MemoryOutput(None, None), None, nodes=3, measure_rounds=10)
+        summary = summarise_memory(MemoryOutput(None, None, None), nodes=3, measure_rounds=10)
         assert summary.to_json() == {
             "peak_rss_mib": None,
             "retained_bytes_per_node": None,

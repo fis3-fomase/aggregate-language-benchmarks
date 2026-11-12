@@ -38,8 +38,8 @@ def _request(case: CaseFixture) -> RunRequest:
 def verify_case(target: Target, case: CaseFixture) -> VerificationOutcome:
     """Run one case on one target and compare its results with the golden values."""
     try:
-        result = run_runner(target.command_for(Mode.VERIFY), _request(case), VERIFY_TIMEOUT_S)
-        output = parse_output(Mode.VERIFY, result.document)
+        document = run_runner(target.command_for(Mode.VERIFY), _request(case), VERIFY_TIMEOUT_S)
+        output = parse_output(Mode.VERIFY, document)
         passed, detail = results_match(case.expected, output.results)
     except (RunnerError, RunnerOutputError) as error:
         passed, detail = False, str(error)

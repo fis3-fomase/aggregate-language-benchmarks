@@ -60,8 +60,7 @@ def _measure_timing(target: Target, point: PointSpec) -> TimingSummary:
         timing.measure_rounds,
         timing.repetitions,
     )
-    result = run_runner(target.command_for(Mode.TIMING), request)
-    output = parse_output(Mode.TIMING, result.document)
+    output = parse_output(Mode.TIMING, run_runner(target.command_for(Mode.TIMING), request))
     return summarise_timing(output, point.topology.nodes, timing.measure_rounds)
 
 
@@ -70,19 +69,16 @@ def _measure_memory(target: Target, point: PointSpec) -> MemorySummary:
     request = point.request(
         Mode.MEMORY, memory.warmup_rounds, memory.measure_rounds, UNUSED_REPETITIONS
     )
-    result = run_runner(target.command_for(Mode.MEMORY), request)
-    output = parse_output(Mode.MEMORY, result.document)
-    return summarise_memory(
-        output, result.peak_rss_kib, point.topology.nodes, memory.measure_rounds
-    )
+    output = parse_output(Mode.MEMORY, run_runner(target.command_for(Mode.MEMORY), request))
+    return summarise_memory(output, point.topology.nodes, memory.measure_rounds)
 
 
 def _measure_comm(target: Target, point: PointSpec) -> CommSummary:
     request = point.request(
         Mode.COMM, point.protocol.comm.warmup_rounds, measure=1, repetitions=UNUSED_REPETITIONS
     )
-    result = run_runner(target.command_for(Mode.COMM), request)
-    return summarise_comm(parse_output(Mode.COMM, result.document), point.topology)
+    output = parse_output(Mode.COMM, run_runner(target.command_for(Mode.COMM), request))
+    return summarise_comm(output, point.topology)
 
 
 @dataclass

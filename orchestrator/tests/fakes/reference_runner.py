@@ -30,6 +30,13 @@ def parse_args() -> argparse.Namespace:
     return parser.parse_args()
 
 
+def peak_rss_kib() -> int | None:
+    for line in Path("/proc/self/status").read_text(encoding="utf-8").splitlines():
+        if line.startswith("VmHWM:"):
+            return int(line.split()[1])
+    return None
+
+
 def finite_or_none(value: float) -> float | None:
     return value if math.isfinite(value) else None
 
@@ -55,6 +62,7 @@ def main() -> None:
             "mode": "memory",
             "retained_bytes": 1024 * topology.nodes,
             "allocated_bytes": None,
+            "peak_rss_kib": peak_rss_kib(),
         }
     else:
         nodes = [

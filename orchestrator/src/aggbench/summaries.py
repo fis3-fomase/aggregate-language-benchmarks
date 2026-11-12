@@ -84,11 +84,10 @@ def _per(value: int | None, denominator: int) -> float | None:
     return None if value is None else value / denominator
 
 
-def summarise_memory(
-    output: MemoryOutput, peak_rss_kib: int | None, nodes: int, measure_rounds: int
-) -> MemorySummary:
+def summarise_memory(output: MemoryOutput, nodes: int, measure_rounds: int) -> MemorySummary:
+    peak = output.peak_rss_kib
     return MemorySummary(
-        peak_rss_mib=None if peak_rss_kib is None else peak_rss_kib / KIB_PER_MIB,
+        peak_rss_mib=None if peak is None else peak / KIB_PER_MIB,
         retained_bytes_per_node=_per(output.retained_bytes, nodes),
         alloc_bytes_per_node_round=_per(output.allocated_bytes, nodes * measure_rounds),
     )
