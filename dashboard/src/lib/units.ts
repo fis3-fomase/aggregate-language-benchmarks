@@ -91,3 +91,36 @@ export const formatInScale = (value: number, scale: UnitScale): string =>
 export function formatRatio(ratio: number): string {
   return `${readable(ratio)}×`;
 }
+
+const COARSE_MANTISSAS = [1, 10, 100] as const;
+const FINE_MANTISSAS = [1, 2, 5, 10, 20, 50, 100, 200, 500] as const;
+const MIN_TICKS = 2;
+
+/**
+ * Tick values for a log (or symlog, when `min` ≤ 0) axis that read as round numbers in the unit:
+ * powers of ten for decimal units, 1/10/100 × 1024ⁿ for bytes. Falls back to 1-2-5 steps for
+ * narrow ranges and thins the ticks to at most `maxTicks`.
+ */
+export function logTicks(min: number, max: number, unit: Unit, maxTicks: number): number[] {
+  const spec = UNITS[unit];
+  const prefix = spec.steps === BYTE_STEPS ? 1024 : 1000;
+  const low = min > 0 ? min * spec.toBase : 1;
+  const high = max * spec.toBase;
+  const first = Math.floor(Math.log(low) / Math.log(prefix)) - 1;
+  const last = Math.ceil(Math.log(high) / Math.log(prefix));
+  const within = (mantissas: readonly number[]): number[] => {
+    const ticks: number[] = [];
+    for (let power = first; power <= last; power++) {
+      for (const m of mantissas) {
+        const value = m * prefix ** power;
+        if (value >= low && value <= high) ticks.push(value / spec.toBase);
+      }
+    }
+    return ticks;
+  };
+  const coarse = within(COARSE_MANTISSAS);
+  const ticks = coarse.length >= MIN_TICKS ? coarse : within(FINE_MANTISSAS);
+  const stride = Math.ceil(ticks.length / Math.max(1, maxTicks));
+  const thinned = ticks.filter((_, i) => i % stride === 0);
+  return min <= 0 ? [0, ...thinned] : thinned;
+}

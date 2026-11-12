@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { commonScale, formatInScale, formatRatio, formatValue } from './units';
+import { commonScale, formatInScale, formatRatio, formatValue, logTicks } from './units';
 
 describe('formatValue', () => {
   it.each([
@@ -55,5 +55,28 @@ describe('commonScale', () => {
     expect(commonScale([0.5, 0.75], 'MiB').symbol).toBe('KiB');
     expect(commonScale([219_424], 'rate').symbol).toBe('k/s');
     expect(commonScale([], 'bytes').symbol).toBe('B');
+  });
+});
+
+describe('logTicks', () => {
+  it('places ticks on powers of ten for decimal units', () => {
+    expect(logTicks(831, 189_000, 'ns', 10)).toEqual([1_000, 10_000, 100_000]);
+  });
+
+  it('places byte ticks on round binary sizes', () => {
+    expect(logTicks(546, 46_800, 'bytes', 10)).toEqual([1_024, 10_240]);
+    expect(logTicks(3.28, 285, 'MiB', 10)).toEqual([10, 100]);
+  });
+
+  it('adds 2× and 5× steps when the range spans few ticks', () => {
+    expect(logTicks(10.4, 179, 'bytes', 10)).toEqual([20, 50, 100]);
+  });
+
+  it('thins ticks to the room available', () => {
+    expect(logTicks(1, 1e9, 'ns', 4)).toEqual([1, 1e3, 1e6, 1e9]);
+  });
+
+  it('includes zero for ranges that start at zero (symlog)', () => {
+    expect(logTicks(0, 14_800, 'bytes', 10)).toEqual([0, 1, 10, 100, 1_024, 10_240]);
   });
 });
