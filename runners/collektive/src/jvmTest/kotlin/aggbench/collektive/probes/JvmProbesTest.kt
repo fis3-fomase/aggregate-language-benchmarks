@@ -11,4 +11,10 @@ class JvmProbesTest {
         busyWork()
         assertTrue(assertNotNull(platformProbes.allocatedBytes()) > start)
     }
+
+    @Test
+    fun readsLiveBytesAfterACollection() {
+        platformProbes.collectGarbage()
+        assertTrue(assertNotNull(platformProbes.liveBytes()) > 0)
+    }
 }

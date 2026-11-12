@@ -1,4 +1,4 @@
-@file:OptIn(ExperimentalForeignApi::class, ExperimentalStdlibApi::class, NativeRuntimeApi::class)
+@file:OptIn(ExperimentalForeignApi::class, NativeRuntimeApi::class)
 
 package aggbench.collektive.probes
 
@@ -14,11 +14,13 @@ import kotlin.native.runtime.GC
 import kotlin.native.runtime.NativeRuntimeApi
 
 private const val NANOS_PER_SECOND = 1_000_000_000L
-private const val HEAP_POOL = "heap"
 
 actual val platformProbes: Probes = NativeProbes
 
-/** POSIX clocks and the Kotlin/Native collector; allocations cannot be counted. */
+/**
+ * POSIX clocks and the Kotlin/Native collector. Neither live nor allocated bytes are exact:
+ * the collector reports heap usage rounded to allocator pages.
+ */
 private object NativeProbes : Probes {
     override fun wallNanos(): Long = clockNanos(CLOCK_MONOTONIC)
 
@@ -26,11 +28,7 @@ private object NativeProbes : Probes {
 
     override fun collectGarbage() = GC.collect()
 
-    /** Size of the objects that survived the last collection. */
-    override fun liveBytes(): Long? {
-        val usageAfterCollection = GC.lastGCInfo?.memoryUsageAfter ?: return null
-        return usageAfterCollection[HEAP_POOL]?.totalObjectsSizeBytes
-    }
+    override fun liveBytes(): Long? = null
 
     override fun allocatedBytes(): Long? = null
 }
