@@ -5,11 +5,21 @@ import org.jetbrains.kotlin.gradle.plugin.mpp.KotlinNativeTarget
 import org.jetbrains.kotlin.gradle.plugin.mpp.NativeBuildType
 import org.jetbrains.kotlin.gradle.targets.js.dsl.ExperimentalMainFunctionArgumentsDsl
 
+buildscript {
+  dependencyLocking {
+    lockAllConfigurations()
+  }
+}
+
 plugins {
   alias(libs.plugins.kotlin.multiplatform)
   alias(libs.plugins.kotlin.serialization)
   alias(libs.plugins.collektive)
   alias(libs.plugins.ktlint)
+}
+
+dependencyLocking {
+  lockAllConfigurations()
 }
 
 val nativeTargetName = "linuxNative"
