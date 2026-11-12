@@ -15,13 +15,13 @@ class Measured:
     value: float
     wall_ns: int
     cpu_ns: int | None
-    """Process CPU time, or ``None`` where the runtime cannot tell it."""
+    """CPU time of the calling thread, or ``None`` where the runtime cannot tell it."""
 
 
 class Probes(ABC):
     @abstractmethod
     def measure(self, work: Callable[[], float]) -> Measured:
-        """Run ``work``, reading the monotonic and the process CPU clock around it."""
+        """Run ``work``, reading the monotonic and the thread CPU clock around it."""
 
     @abstractmethod
     def collect_garbage(self) -> None:

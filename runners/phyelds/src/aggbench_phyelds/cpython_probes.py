@@ -16,9 +16,9 @@ class CPythonProbes(Probes):
 
     def measure(self, work: Callable[[], float]) -> Measured:
         wall_start = time.perf_counter_ns()
-        cpu_start = time.process_time_ns()
+        cpu_start = time.thread_time_ns()
         value = work()
-        cpu_ns = time.process_time_ns() - cpu_start
+        cpu_ns = time.thread_time_ns() - cpu_start
         wall_ns = time.perf_counter_ns() - wall_start
         return Measured(value, wall_ns, cpu_ns)
 

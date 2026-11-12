@@ -49,7 +49,7 @@ outboxes over in memory: no serialization happens while timing.
 | Probe | CPython | MicroPython |
 |---|---|---|
 | `wall()` | `time.perf_counter_ns` | `time.ticks_us`, in microsecond steps |
-| `cpu()` | `time.process_time_ns` | `null`: no process CPU clock |
+| `cpu()` | `time.thread_time_ns` | `null`: no thread CPU clock |
 | `collect_garbage()` | `gc.collect` | `gc.collect` |
 | `live_bytes()` | `tracemalloc`, started in memory mode only | `gc.mem_alloc` |
 | `allocated_bytes()` | `null`: CPython counts no cumulative allocation | growth of `gc.mem_alloc` over each measured round, collector disabled during that round only |
