@@ -2,3 +2,5 @@ dist/
 coverage/
 node_modules/
 package-lock.json
+# The data placeholder must stay byte-exact for the orchestrator.
+index.html

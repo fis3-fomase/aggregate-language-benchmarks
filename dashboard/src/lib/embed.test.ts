@@ -24,8 +24,11 @@ describe('injectRecords', () => {
     expect(injectRecords(once, [{ b: 2 }])).toBe(page('[{"b":2}]'));
   });
 
-  it('finds the placeholder in the page template', () => {
-    expect(injectRecords(indexHtml, [])).toContain(`id="${EMBEDDED_DATA_ID}">[]</script>`);
+  it('ships the placeholder byte-exact in the page template', () => {
+    expect(indexHtml).toContain(
+      `<script type="application/json" id="${EMBEDDED_DATA_ID}">[]</script>`,
+    );
+    expect(() => injectRecords(indexHtml, [])).not.toThrow();
   });
 
   it('refuses pages without exactly one data element', () => {
