@@ -17,6 +17,7 @@ Rules for coding agents (and humans) working on this repository. They complement
 | `runners/scafi3/` | Scala 3, JVM, Scala.js, Scala Native | sbt cross-project, munit, scalafmt |
 | `runners/fcpp/` | C++20, GCC and Clang | CMake presets, Catch2, clang-format, clang-tidy |
 | `runners/yaair/` | Rust native and WASI | cargo, clippy, rustfmt |
+| `runners/protelis/` | Protelis DSL on the JVM | Gradle wrapper + version catalog, kotlin.test, ktlint |
 | `dashboard/` | single-file results dashboard | Vite, Svelte 5, TypeScript (strict), Observable Plot, Vitest, ESLint, Prettier |
 | `targets.toml`, `suites/` | target registry and campaigns | — |
 | `Containerfile`, `bench`, `compose.yaml` | reproducible image and wrapper | Podman or Docker |
@@ -91,6 +92,7 @@ The same commands run in CI (`.github/workflows/ci.yml`):
 | orchestrator | `uv sync --locked`; `uv run ruff check . && uv run ruff format --check .`; `uv run mypy`; `uv run pytest`; `uv run aggbench conformance --check` |
 | phyelds | `uv run ruff check . && uv run ruff format --check .`; `uv run mypy`; `uv run pytest`; `uv run --isolated --python 3.14t pytest`; with a MicroPython build: `uv run pytest --micropython=<exe>` |
 | collektive | `./gradlew allTests ktlintCheck` |
+| protelis | `./gradlew test ktlintCheck` |
 | scafi2 | `sbt scalafmtCheckAll scalafmtSbtCheck +test` |
 | scafi3 | `sbt scalafmtCheckAll scalafmtSbtCheck test` (Scala Native needs `clang`, `clang++`, `lld`) |
 | fcpp | `cmake --preset debug && cmake --build --preset debug && ctest --preset debug` (and `release`); `uvx clang-format@23.1.5 --dry-run -Werror $(git ls-files '*.cpp' '*.hpp')` |

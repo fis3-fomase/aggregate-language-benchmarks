@@ -1,7 +1,7 @@
 # Aggregate Language Benchmarks
 
 Reproducible, simulator-free microbenchmarks of **Aggregate Computing** languages —
-Phyelds, Collektive, ScaFi 2, ScaFi 3, FCPP, YAAIR — across their compilation and runtime
+Phyelds, Collektive, ScaFi 2, ScaFi 3, FCPP, YAAIR, Protelis — across their compilation and runtime
 targets (JVM, Node.js, Kotlin/Native, Scala Native, GCC, Clang, Rust, WASI, CPython,
 free-threaded CPython, MicroPython).
 
@@ -54,6 +54,7 @@ without automatic merging; rerun them on the reference machine before merging an
 | ScaFi 3 | XC | `jvm`, `js-node`, `native` |
 | FCPP | XC | `cpp-gcc`, `cpp-clang` |
 | YAAIR | FC | `rust-native`, `wasm-wasi` |
+| Protelis | HOFC | `jvm` |
 
 The registry with command lines and runtime categories is [`targets.toml`](targets.toml).
 Framework versions are pinned in each runner's native manifest and reported in every

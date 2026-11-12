@@ -35,7 +35,7 @@ together with their calculus (FC, HOFC, XC) and runtime category (native-aot, ma
 wasm, interpreted).
 
 Comparing backends of the *same* runner isolates the cost of the platform; comparing
-languages on the *same* platform (e.g. the four JVM targets) isolates the cost of the
+languages on the *same* platform (e.g. the five JVM targets) isolates the cost of the
 language design and implementation.
 
 ## 4. Execution model

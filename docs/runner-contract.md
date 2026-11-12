@@ -136,13 +136,13 @@ Implementation rules:
   differently by different runtimes of the same language (Phyelds on CPython vs.
   MicroPython): the conformance cases catch this.
 
-| Construct | Phyelds | Collektive | ScaFi 2 | ScaFi 3 | FCPP | YAAIR |
-|---|---|---|---|---|---|---|
-| `evolve` | `remember_and_evolve` | `evolve` | `rep` | `evolve` | `old` | `repeat` |
-| `share` | `exchange` | `share` | `share` | `share` | `nbr(CALL, init, f)` | `share` |
-| `nbr` + fold | `neighbors(v).min(...)` | `neighboring(v)` | `foldhood` + `nbr` | `neighborValues` | `nbr` + `min_hood` | `neighboring` |
-| `align(k)` | `with align(k)` | `alignedOn(k)` | `align(k)` | `align(k)` | function call / `LOOP` / `split` | `branch(true, …)` |
-| `branch` | `if` (AST projection) | `if` (compiler plugin) | `branch` | `branch` | `split` | `branch` |
+| Construct | Phyelds | Collektive | ScaFi 2 | ScaFi 3 | FCPP | YAAIR | Protelis |
+|---|---|---|---|---|---|---|---|
+| `evolve` | `remember_and_evolve` | `evolve` | `rep` | `evolve` | `old` | `repeat` | `rep` |
+| `share` | `exchange` | `share` | `share` | `share` | `nbr(CALL, init, f)` | `share` | `share` |
+| `nbr` + fold | `neighbors(v).min(...)` | `neighboring(v)` | `foldhood` + `nbr` | `neighborValues` | `nbr` + `min_hood` | `neighboring` | `foldMin` / `foldHoodPlusSelf` + `nbr` |
+| `align(k)` | `with align(k)` | `alignedOn(k)` | `align(k)` | `align(k)` | function call / `LOOP` / `split` | `branch(true, …)` | function call / `Tuple.map` |
+| `branch` | `if` (AST projection) | `if` (compiler plugin) | `branch` | `branch` | `split` | `branch` | `if` |
 
 ## 5. Modes
 
