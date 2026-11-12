@@ -39,4 +39,12 @@ nlohmann::ordered_json to_json(timing_report const& report) {
     };
 }
 
+nlohmann::ordered_json to_json(memory_report const& report) {
+    return {
+        {"mode", "memory"},
+        {"retained_bytes", value_or_null(report.retained_bytes)},
+        {"allocated_bytes", value_or_null(report.allocated_bytes)},
+    };
+}
+
 } // namespace fcpp_runner
