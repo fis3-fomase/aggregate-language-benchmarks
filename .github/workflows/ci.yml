@@ -106,4 +106,4 @@ jobs:
       - uses: astral-sh/setup-uv@v6
       - run: cmake --preset debug && cmake --build --preset debug && ctest --preset debug
       - run: cmake --preset release && cmake --build --preset release && ctest --preset release
-      - run: uvx clang-format --dry-run -Werror $(git ls-files '*.cpp' '*.hpp')
+      - run: uvx clang-format@23.1.5 --dry-run -Werror $(git ls-files '*.cpp' '*.hpp')
