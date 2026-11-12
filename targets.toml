@@ -48,6 +48,11 @@ display_name = "YAAIR"
 calculus = "FC"
 version = { file = "runners/yaair/Cargo.toml", kind = "cargo", key = "yaair" }
 
+[languages.protelis]
+display_name = "Protelis"
+calculus = "HOFC"
+version = { file = "runners/protelis/gradle/libs.versions.toml", kind = "gradle-catalog", key = "protelis" }
+
 # --- Phyelds --------------------------------------------------------------------------
 
 [targets."phyelds/cpython"]
@@ -177,3 +182,12 @@ command = ["{WASMTIME}", "run", "-C", "cache=n", "-C", "parallel-compilation=n",
 memory_command = ["{WASMTIME}", "run", "-C", "cache=n", "-C", "parallel-compilation=n", "--dir=/", "{BUILD_DIR}/yaair/yaair-memory.wasm"]
 artifacts = ["{BUILD_DIR}/yaair/yaair.wasm", "{BUILD_DIR}/yaair/yaair-memory.wasm"]
 timing_includes_serialization = true
+
+# --- Protelis -------------------------------------------------------------------------
+
+[targets."protelis/jvm"]
+language = "protelis"
+runtime = "managed-jit"
+display_name = "Protelis (JVM 21)"
+command = ["{JAVA}", "-Xms512m", "-Xmx4g", "-XX:+UseG1GC", "-jar", "{BUILD_DIR}/protelis/protelis-jvm.jar"]
+artifacts = ["{BUILD_DIR}/protelis/protelis-jvm.jar"]
