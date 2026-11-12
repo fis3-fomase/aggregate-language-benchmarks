@@ -122,9 +122,25 @@ jobs:
       - uses: gradle/actions/setup-gradle@v5
       - run: ./gradlew allTests ktlintCheck
 
+  dashboard:
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: dashboard
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: dashboard/package-lock.json
+      - run: npm ci
+      - run: npm run verify
+      - run: npm run build
+
   container:
     runs-on: ubuntu-24.04
-    needs: [orchestrator, phyelds, yaair, fcpp, collektive, scafi2, scafi3]
+    needs: [orchestrator, dashboard, phyelds, yaair, fcpp, collektive, scafi2, scafi3]
     steps:
       - uses: actions/checkout@v5
       - uses: docker/setup-buildx-action@v3
