@@ -16,6 +16,7 @@
     {
       "description": "The Collektive compiler plugin is built for one Kotlin version",
       "groupName": "Kotlin and Collektive",
+      "matchFileNames": ["runners/collektive/**"],
       "matchPackageNames": ["org.jetbrains.kotlin{/,}**", "it.unibo.collektive{/,}**"]
     },
     {

@@ -72,7 +72,7 @@ RUN git clone --depth 1 --branch "${MICROPYTHON_VERSION}" \
     && make -C /tmp/micropython/ports/unix -j"$(nproc)" \
     && install -D /tmp/micropython/ports/unix/build-standard/micropython /out/bin/micropython
 
-# --- JVM languages: Kotlin (Collektive), Scala (ScaFi 2, ScaFi 3) ----------------------
+# --- JVM languages: Kotlin (Collektive), Scala (ScaFi 2, ScaFi 3), Protelis ------------
 FROM docker.io/library/eclipse-temurin:${TEMURIN_VERSION}-jdk-noble AS jvm
 ARG SBT_VERSION
 RUN apt-get update \
@@ -88,6 +88,8 @@ COPY runners/scafi2 /src/runners/scafi2
 RUN /src/runners/scafi2/build.sh /out/scafi2
 COPY runners/scafi3 /src/runners/scafi3
 RUN /src/runners/scafi3/build.sh /out/scafi3
+COPY runners/protelis /src/runners/protelis
+RUN /src/runners/protelis/build.sh /out/protelis
 
 # --- Runtime image ----------------------------------------------------------------------
 FROM docker.io/library/eclipse-temurin:${TEMURIN_VERSION}-jre-noble AS runtime
@@ -112,6 +114,7 @@ COPY --from=fcpp /out/fcpp /opt/aggbench/build/fcpp
 COPY --from=jvm /out/collektive /opt/aggbench/build/collektive
 COPY --from=jvm /out/scafi2 /opt/aggbench/build/scafi2
 COPY --from=jvm /out/scafi3 /opt/aggbench/build/scafi3
+COPY --from=jvm /out/protelis /opt/aggbench/build/protelis
 
 WORKDIR /workspace
 COPY orchestrator /workspace/orchestrator
