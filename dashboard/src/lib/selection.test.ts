@@ -4,8 +4,10 @@ import { fixtureContext } from '../test/context';
 import { indexRecords } from './points';
 import {
   availablePresets,
+  encodeSelection,
   languageState,
   presetSelection,
+  resolveSelection,
   setLanguage,
   toggleTarget,
 } from './selection';
@@ -76,6 +78,23 @@ describe('presets', () => {
       'native',
       'interpreted',
       'js',
+    ]);
+  });
+});
+
+describe('selection codec', () => {
+  it('reads null as every target and writes every target as null', () => {
+    const all = resolveSelection(null, catalogue);
+    expect(all.size).toBe(catalogue.targets.length);
+    expect(encodeSelection(all, catalogue)).toBeNull();
+  });
+
+  it('keeps a partial selection in catalogue order', () => {
+    const some = resolveSelection(['scafi3/native', 'fcpp/cpp-gcc'], catalogue);
+    expect(encodeSelection(some, catalogue)).toEqual(['scafi3/native', 'fcpp/cpp-gcc']);
+    expect(encodeSelection(new Set(['fcpp/cpp-gcc', 'phyelds/cpython']), catalogue)).toEqual([
+      'phyelds/cpython',
+      'fcpp/cpp-gcc',
     ]);
   });
 });

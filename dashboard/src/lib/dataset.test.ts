@@ -1,7 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { makeRecord } from '../test/builders';
 import { fixtureJsonl } from '../test/fixtures';
-import { EMPTY_DATASET, activeRecords, addParsed, removeRun, summarizeRuns } from './dataset';
+import {
+  EMPTY_DATASET,
+  activeRecords,
+  addParsed,
+  removeRun,
+  summarizeRuns,
+  toggleRun,
+} from './dataset';
 import { parseJsonl } from './load';
 
 const smoke = parseJsonl(fixtureJsonl, 'smoke.jsonl');
@@ -90,8 +97,20 @@ describe('activeRecords', () => {
   });
 
   it('only considers the chosen runs', () => {
-    const { records, shadowed } = activeRecords(dataset, new Set([RUN]));
+    const { records, shadowed } = activeRecords(dataset, [RUN]);
     expect(records).toHaveLength(smoke.records.length);
     expect(shadowed).toBe(0);
+  });
+});
+
+describe('toggleRun', () => {
+  const runs = ['a', 'b', 'c'];
+
+  it('deactivates one run out of all', () => {
+    expect(toggleRun(null, runs, 'b', false)).toEqual(['a', 'c']);
+  });
+
+  it('returns null once every run is active again', () => {
+    expect(toggleRun(['a', 'c'], runs, 'b', true)).toBeNull();
   });
 });

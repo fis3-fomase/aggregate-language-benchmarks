@@ -88,10 +88,10 @@ export function summarizeRuns(dataset: Dataset): RunSummary[] {
 /** Records of the active runs (`null` = all), keeping the newest per target and point. */
 export function activeRecords(
   dataset: Dataset,
-  activeRunIds: ReadonlySet<string> | null,
+  activeRunIds: readonly string[] | null,
 ): ActiveData {
   const candidates = dataset.records.filter(
-    (r) => activeRunIds === null || activeRunIds.has(r.run_id),
+    (r) => activeRunIds === null || activeRunIds.includes(r.run_id),
   );
   const newest = new Map<string, MeasurementRecord>();
   for (const record of [...candidates].sort(byTimestamp))
@@ -101,4 +101,16 @@ export function activeRecords(
     records: candidates.filter((r) => kept.has(r)),
     shadowed: candidates.length - kept.size,
   };
+}
+
+/** The active-run list after switching one run on or off; `null` when all runs are active. */
+export function toggleRun(
+  active: readonly string[] | null,
+  runIds: readonly string[],
+  runId: string,
+  on: boolean,
+): string[] | null {
+  const current = new Set(active ?? runIds);
+  const next = runIds.filter((id) => (id === runId ? on : current.has(id)));
+  return next.length === runIds.length ? null : next;
 }

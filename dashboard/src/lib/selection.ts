@@ -79,3 +79,17 @@ export function languageState(selection: Selection, language: LanguageInfo): Lan
   if (selected === 0) return 'none';
   return selected === language.targetIds.length ? 'all' : 'some';
 }
+
+/** The selection a URL describes: `null` means every target. */
+export function resolveSelection(
+  targets: readonly string[] | null,
+  catalogue: Catalogue,
+): Set<string> {
+  return new Set(targets ?? ids(catalogue.targets));
+}
+
+/** The URL form of a selection, in catalogue order; `null` when every target is selected. */
+export function encodeSelection(selection: Selection, catalogue: Catalogue): string[] | null {
+  const all = ids(catalogue.targets);
+  return all.every((id) => selection.has(id)) ? null : all.filter((id) => selection.has(id));
+}
