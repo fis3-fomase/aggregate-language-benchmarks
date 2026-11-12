@@ -61,8 +61,10 @@ mod tests {
         let output = Output::Memory(MemoryReport {
             retained_bytes: Some(-12),
             allocated_bytes: None,
+            peak_rss_kib: Some(4096),
         });
-        let expected = r#"{"mode":"memory","retained_bytes":-12,"allocated_bytes":null}"#;
+        let expected =
+            r#"{"mode":"memory","retained_bytes":-12,"allocated_bytes":null,"peak_rss_kib":4096}"#;
         assert_eq!(output.to_string(), expected);
     }
 

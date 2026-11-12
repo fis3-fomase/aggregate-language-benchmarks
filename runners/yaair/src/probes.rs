@@ -37,6 +37,23 @@ impl Stopwatch {
 /// Rust has no garbage collector: there is nothing to collect.
 pub fn collect_garbage() {}
 
+const STATUS_FILE: &str = "/proc/self/status";
+const PEAK_RSS_FIELD: &str = "VmHWM:";
+
+/// Peak resident set of this process in KiB, `None` without `/proc` (on WASI it is read
+/// through the preopened `/`, so it is the peak of the hosting wasmtime process).
+pub fn peak_rss_kib() -> Option<u64> {
+    let status = std::fs::read_to_string(STATUS_FILE).ok()?;
+    parse_peak_rss_kib(&status)
+}
+
+fn parse_peak_rss_kib(status: &str) -> Option<u64> {
+    let line = status
+        .lines()
+        .find_map(|line| line.strip_prefix(PEAK_RSS_FIELD))?;
+    line.split_whitespace().next()?.parse().ok()
+}
+
 pub use heap::{allocated_bytes, live_bytes};
 
 /// Heap counters: exact only in builds that install the counting allocator.
@@ -115,6 +132,23 @@ mod tests {
     use super::*;
 
     const BUSY_TIME: Duration = Duration::from_millis(5);
+    const STATUS: &str = "Name:\tyaair\nVmPeak:\t  30000 kB\nVmHWM:\t   12345 kB\n";
+
+    #[test]
+    fn the_peak_resident_set_is_the_vmhwm_line() {
+        assert_eq!(parse_peak_rss_kib(STATUS), Some(12_345));
+    }
+
+    #[test]
+    fn the_peak_resident_set_is_unknown_without_a_vmhwm_line() {
+        assert_eq!(parse_peak_rss_kib("Name:\tyaair\n"), None);
+    }
+
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn the_peak_resident_set_of_this_process_is_read_from_proc() {
+        assert!(peak_rss_kib().is_some_and(|peak| peak > 0));
+    }
 
     #[test]
     fn the_stopwatch_measures_wall_time() {
