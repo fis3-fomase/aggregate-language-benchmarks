@@ -5,7 +5,7 @@ interface Probes {
     /** Monotonic clock, in nanoseconds. */
     fun wallNanos(): Long
 
-    /** CPU time (user + system) consumed by the process, in nanoseconds. */
+    /** CPU time (user + system) consumed by the calling thread, in nanoseconds. */
     fun cpuNanos(): Long?
 
     /** Runs a full garbage collection, if the platform has a collector. */

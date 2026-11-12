@@ -46,6 +46,7 @@ kotlin {
       @OptIn(ExperimentalMainFunctionArgumentsDsl::class)
       passProcessArgvToMainFunction()
       testTask {
+        nodeJsArgs += "--expose-gc"
         useMocha {
           timeout = "60s"
         }
