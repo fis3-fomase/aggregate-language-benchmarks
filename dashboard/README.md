@@ -5,21 +5,33 @@ Observable Plot, built by Vite into one self-contained `dist/index.html` that wo
 
 ## Scripts
 
-| Command                                    | What it does                                                         |
-| ------------------------------------------ | -------------------------------------------------------------------- |
-| `npm ci`                                   | Install the locked dependencies.                                     |
-| `npm run dev`                              | Dev server with hot reload (load `.jsonl` files from the page).      |
-| `npm run build`                            | Build `dist/index.html` (everything inlined, no external requests).  |
-| `npm test`                                 | Unit tests of the data layer (Vitest).                               |
-| `npm run check`                            | `svelte-check` (app) and `tsc` (scripts, config).                    |
-| `npm run lint` / `npm run format`          | ESLint + Prettier check / rewrite.                                   |
-| `npm run verify`                           | lint, check and test: what must pass before every commit.            |
-| `npm run embed -- <page> <out> <jsonl>...` | Inject results into a built page exactly as the orchestrator does.   |
-| `npm run screenshots -- <jsonl> <dir>`     | Screenshot every view (desktop/mobile × light/dark) of a built page. |
+| Command                                    | What it does                                                                |
+| ------------------------------------------ | --------------------------------------------------------------------------- |
+| `npm ci`                                   | Install the locked dependencies.                                            |
+| `npm run dev`                              | Dev server with hot reload (load `.jsonl` files from the page).             |
+| `npm run build`                            | Build `dist/index.html` (everything inlined, no external requests).         |
+| `npm test`                                 | Unit tests of the data layer (Vitest).                                      |
+| `npm run check`                            | `svelte-check` (app) and `tsc` (scripts, config).                           |
+| `npm run lint` / `npm run format`          | ESLint + Prettier check / rewrite.                                          |
+| `npm run verify`                           | lint, check and test: what must pass before every commit.                   |
+| `npm run embed -- <page> <out> <jsonl>...` | Inject results into a built page exactly as the orchestrator does.          |
+| `npm run screenshots -- <jsonl> <dir>`     | Screenshot every view and empty state (desktop/tablet/mobile × light/dark). |
 
 `screenshots` needs no network but needs a Chromium for Playwright, downloaded once with
 `PLAYWRIGHT_BROWSERS_PATH=<dir> npx playwright install chromium-headless-shell`; run the script with
-the same `PLAYWRIGHT_BROWSERS_PATH`. It fails on any console or page error.
+the same `PLAYWRIGHT_BROWSERS_PATH`. Alternatively, set `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` to an
+existing Chromium executable. It fails on console or page errors, external requests, and page-level
+horizontal overflow; wide charts and tables scroll inside their cards.
+
+To regenerate a report with the current dashboard design, run from the repository root:
+
+```bash
+npm --prefix dashboard run build
+uv run --project orchestrator aggbench report results/full-<timestamp>.jsonl -o results/full-<timestamp>
+```
+
+Open `results/full-<timestamp>/dashboard.html` directly in a browser. This uses the existing
+measurements and does not rerun the benchmarks.
 
 ## Data-loading contract
 
