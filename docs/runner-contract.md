@@ -28,8 +28,9 @@ is in [`protocol.md`](protocol.md).
 
 - Exactly **one JSON object** is printed on **stdout**, on a single line, after all the
   work is done. Diagnostics go to **stderr**.
-- Exit code `0` on success, `2` on usage errors (unknown flag, benchmark or mode,
-  malformed JSON), `1` on any other failure.
+- Exit code `0` on success, `2` on usage errors (unknown or repeated flag, unknown
+  benchmark or mode, malformed or non-integer `--params`), `1` on any other failure,
+  including a missing or malformed topology file.
 - The runner MUST NOT need any other input (no environment variables, no network).
 
 ## 2. Inputs
@@ -128,6 +129,12 @@ Implementation rules:
 - Both arms of `tree` call the same function on purpose: only the branch alignment
   separates the domains.
 - `vector_payload` MUST exchange the whole vector (not a digest of it).
+- Beware of implicit alignment: in XC languages that align `if` arms (Collektive), a
+  neighbor field read *inside* an arm only contains the neighbors that took the same arm.
+  Compute neighbor aggregates before branching unless the branch is the point (as in
+  `domain_branch`). Likewise, self-recursive aggregate functions may be aligned
+  differently by different runtimes of the same language (Phyelds on CPython vs.
+  MicroPython): the conformance cases catch this.
 
 | Construct | Phyelds | Collektive | ScaFi 2 | ScaFi 3 | FCPP | YAAIR |
 |---|---|---|---|---|---|---|
@@ -201,7 +208,8 @@ a0 = allocated_bytes(); repeat R times: step(); allocated = allocated_bytes() - 
 
 ### `comm`
 
-Run `W` steps, then describe the messages produced in the last round, node by node:
+Run `W` steps (the orchestrator always passes `W >= 1`), then describe the messages
+produced in the last round, node by node:
 
 ```json
 {"mode": "comm", "wire_format": "scafi3-borer-cbor",
