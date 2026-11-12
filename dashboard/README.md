@@ -1,0 +1,105 @@
+# Results dashboard
+
+Interactive, single-file HTML report of the benchmark results: Svelte 5 + TypeScript (strict) +
+Observable Plot, built by Vite into one self-contained `dist/index.html` that works from `file://`.
+
+## Scripts
+
+| Command                                    | What it does                                                         |
+| ------------------------------------------ | -------------------------------------------------------------------- |
+| `npm ci`                                   | Install the locked dependencies.                                     |
+| `npm run dev`                              | Dev server with hot reload (load `.jsonl` files from the page).      |
+| `npm run build`                            | Build `dist/index.html` (everything inlined, no external requests).  |
+| `npm test`                                 | Unit tests of the data layer (Vitest).                               |
+| `npm run check`                            | `svelte-check` (app) and `tsc` (scripts, config).                    |
+| `npm run lint` / `npm run format`          | ESLint + Prettier check / rewrite.                                   |
+| `npm run verify`                           | lint, check and test: what must pass before every commit.            |
+| `npm run embed -- <page> <out> <jsonl>...` | Inject results into a built page exactly as the orchestrator does.   |
+| `npm run screenshots -- <jsonl> <dir>`     | Screenshot every view (desktop/mobile × light/dark) of a built page. |
+
+`screenshots` needs no network but needs a Chromium for Playwright, downloaded once with
+`PLAYWRIGHT_BROWSERS_PATH=<dir> npx playwright install chromium-headless-shell`; run the script with
+the same `PLAYWRIGHT_BROWSERS_PATH`. It fails on any console or page error.
+
+## Data-loading contract
+
+The built page contains exactly one element
+
+```html
+<script type="application/json" id="aggbench-data">
+  []
+</script>
+```
+
+To publish results, the orchestrator replaces the element's text (`[]`) with a JSON array of
+measurement records (schema v2, `spec/schemas/measurement-record.schema.json`, i.e. the lines of the
+`.jsonl` files), serialised with every `</` written as `<\/` so that no string can close the element.
+Nothing else in the page changes. `src/lib/embed.ts` (`injectRecords`) is the reference
+implementation and `scripts/embed-data.ts` uses it.
+
+The page also loads `.jsonl` files (or JSON arrays) chosen with **Load .jsonl…** or dropped anywhere on
+the page; several files merge. The **Runs** panel lists the loaded runs with their source, lets you
+switch runs on and off, remove one or clear everything. When several active runs measured the same
+target at the same experiment point, the newest measurement is used and the panel says how many were
+hidden. Lines that fail validation are skipped and listed with file and line number.
+
+## Views
+
+- **Compare**: one benchmark, experiment point and metric across the chosen targets; ranked dots with
+  interquartile whiskers, value and slowdown per row, baseline selector (best target or any target),
+  values or slowdown on the axis, table twin.
+- **Overview**: headline numbers, target × workload heatmap (median and slowdown printed in every
+  cell, colour = slowdown vs. best on a log scale), geometric-mean ranking, speed vs. consumption
+  scatter with its Pareto frontier.
+- **Scaling**: metric along the variable an axis sweeps, one line per target; log/linear on both
+  axes, legend toggles series, optional small multiples by language (other targets as grey context).
+- **Platforms**: per language, its backends side by side: cold vs. warm dumbbell on a shared time axis
+  and a metric × backend table.
+- **Memory & communication**: RSS, allocation, retained memory, packet and delivered bytes, export
+  entries; packet size vs. call depth and vs. payload length.
+- **Data**: searchable, sortable table of every measurement; CSV download; LaTeX (booktabs) table of
+  the current Compare selection.
+
+The target selection (per target, per language, presets such as JVM, native or the fastest backend
+per language), the active runs and every view setting live in the URL hash, so a link reproduces
+the view.
+
+## Architecture
+
+```
+src/lib/        pure TypeScript, test-first, no DOM: the data layer
+  record.ts       schema v2 validation (valibot); tests check it requires what the JSON schema requires
+  load.ts         JSONL / embedded-array parsing with per-line issues
+  embed.ts        the injection contract above
+  dataset.ts      merging runs, sources, newest-measurement-wins
+  experiment.ts   experiment points and the variable each axis sweeps
+  points.ts       index of records by point and target
+  metrics.ts      metric catalogue: accessor, unit, direction, reason when missing
+  units.ts        formatting, common column units, round log-scale ticks
+  stats.ts        geometric mean, slowdown, Pareto frontier
+  compare.ts, matrix.ts, scaling.ts, platforms.ts, pareto.ts, kpis.ts   one view model per view
+  selection.ts    presets and toggles; urlState.ts  hash codec
+  palette.ts, series.ts, heat.ts, scale.ts   colour tokens, series identity, scale choice
+  export/         CSV and LaTeX
+src/charts/     Observable Plot builders (data in, SVG out) and SVG/PNG export
+src/components/ thin Svelte components (cards, legend, pickers, panels)
+src/views/      one component per view, wiring stores to view models and charts
+src/state/      runes stores: loaded data and URL state, theme
+scripts/        embed-data.ts, screenshots.ts (Node, run directly with type stripping)
+```
+
+## Legibility rules
+
+- **Missing values are shown, never dropped.** A `null` field reads
+  `n/a — not measurable on <runtime>`, a failed mode `n/a — timing failed: <error>`, an absent
+  record `n/a — no measurement at this point`, in charts, tables, CSV (`NA`) and LaTeX.
+- **Log scales by default for wide ranges** (max/min ≥ 20, symlog when zeros are present), with an
+  Auto/Log/Linear toggle; ticks fall on round values of the unit (1 µs, 10 µs; 1 KiB, 10 KiB).
+- **Identity is hue × shape**: hue by language from a colour-blind-checked palette (fixed order,
+  never regenerated), marker and dash by backend; colours never change when the selection changes.
+- **Legends are HTML** and wrap; line-chart legends toggle series. Rows of ranked charts are
+  labelled directly, so they need no colour legend.
+- **Labels are measured, not truncated**; 13 px chart text; tooltips on every mark; values never
+  depend on hovering (printed in the chart, in a table twin, or both); light and dark themes follow the system or the header toggle; narrow screens move
+  values under row labels and let wide heatmaps scroll inside their card.
+- Every chart exports to SVG or PNG with its title and legend.
