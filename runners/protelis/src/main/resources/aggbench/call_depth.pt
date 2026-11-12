@@ -1,0 +1,12 @@
+module aggbench:call_depth
+import aggbench:common
+
+def nested(depth, value) {
+    if (depth <= 1) {
+        minAround(value) + 1.0
+    } else {
+        nested(depth - 1, value) + 1.0
+    }
+}
+
+nested(self.depth(), self.uid())

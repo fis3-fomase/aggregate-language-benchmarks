@@ -1,0 +1,14 @@
+module aggbench:channel
+import java.lang.Double.POSITIVE_INFINITY
+import java.lang.Double.isFinite
+import aggbench:common
+
+let toSource = distanceTo(self.isSource());
+let toTarget = distanceTo(self.isTarget());
+let local = mux (self.isTarget()) { toSource } else { POSITIVE_INFINITY };
+let between = gossipMin(local);
+if (isFinite(between) && toSource + toTarget <= between + 0.5) {
+    1.0
+} else {
+    0.0
+}

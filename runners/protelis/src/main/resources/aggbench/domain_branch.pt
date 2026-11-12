@@ -1,0 +1,20 @@
+module aggbench:domain_branch
+import aggbench.protelis.programs.BitOps.branchLevels
+import aggbench.protelis.programs.BitOps.hasBit
+import aggbench:common
+
+def tree(level, partition, value) {
+    if (level <= 0) {
+        minAround(value)
+    } else {
+        if (hasBit(partition, level - 1)) {
+            tree(level - 1, partition, value)
+        } else {
+            tree(level - 1, partition, value)
+        }
+    }
+}
+
+let branches = self.branches();
+let uid = self.uid();
+tree(branchLevels(branches), uid % branches, uid)

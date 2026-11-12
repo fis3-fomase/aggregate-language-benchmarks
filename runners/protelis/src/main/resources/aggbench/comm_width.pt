@@ -1,0 +1,7 @@
+module aggbench:comm_width
+import aggbench:common
+
+let uid = self.uid();
+self.widthKeys()
+    .map(self, (k) -> { minAround(uid * 100.0 + k) })
+    .reduce(self, 0.0, (a, b) -> { a + b })

@@ -1,0 +1,22 @@
+module aggbench:common
+import java.lang.Double.POSITIVE_INFINITY
+
+public def minAround(value) {
+    foldMin(nbr(value))
+}
+
+public def distanceTo(source) {
+    share (d <- POSITIVE_INFINITY) {
+        mux (source) {
+            0.0
+        } else {
+            foldMin(POSITIVE_INFINITY, d + self.nbrRange())
+        }
+    }
+}
+
+public def gossipMin(local) {
+    share (known <- POSITIVE_INFINITY) {
+        min(local, foldMin(known))
+    }
+}

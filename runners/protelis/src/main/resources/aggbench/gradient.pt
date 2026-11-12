@@ -1,0 +1,4 @@
+module aggbench:gradient
+import aggbench:common
+
+distanceTo(self.isSource())

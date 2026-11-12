@@ -1,0 +1,4 @@
+module aggbench:nbr_min
+import aggbench:common
+
+minAround(self.uid())

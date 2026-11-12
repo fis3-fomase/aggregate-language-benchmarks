@@ -1,0 +1,4 @@
+module aggbench:vector_payload
+
+let acc = foldHoodPlusSelf(self, nbr(self.payload()), (a, b) -> { a + b });
+acc.get(0) + acc.get(acc.size() - 1)
