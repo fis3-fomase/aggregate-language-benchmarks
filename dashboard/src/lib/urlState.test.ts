@@ -18,6 +18,7 @@ describe('url state', () => {
       baseline: 'fcpp/cpp-gcc',
       relative: true,
       rankedStyle: 'dots',
+      scalingLanguage: 'collektive',
       frontierOnly: true,
       xScale: 'linear',
       facet: false,

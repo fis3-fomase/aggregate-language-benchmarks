@@ -20,6 +20,7 @@
     xScale = 'auto',
     yScale = 'auto',
     facet = true,
+    language = null,
     height = 420,
   }: {
     title: string;
@@ -29,6 +30,7 @@
     xScale?: ScaleChoice;
     yScale?: ScaleChoice;
     facet?: boolean;
+    language?: string | null;
     height?: number;
   } = $props();
 
@@ -58,7 +60,11 @@
       ),
     })),
   );
-  const visible = $derived(series.filter((s) => !hidden.has(s.id)));
+  const members = $derived(
+    language ? app.catalogue.languages.find((l) => l.id === language)?.targetIds : undefined,
+  );
+  const inScope = $derived(series.filter((s) => !members || members.includes(s.id)));
+  const visible = $derived(inScope.filter((s) => !hidden.has(s.id)));
   const values = $derived(visible.flatMap((s) => s.points.map((p) => p.y)));
   const yDomain = $derived<[number, number]>([Math.min(...values), Math.max(...values)]);
   const gaps = $derived([
@@ -105,16 +111,16 @@
   {title}
   {subtitle}
   legend={legendEntries(
-    scaling.series.map((s) => s.target),
+    scaling.series.filter((s) => !members || members.includes(s.target.id)).map((s) => s.target),
     theme.mode,
   )}
   {hidden}
   onToggle={toggle}
-  collapseLegend={facet}
+  collapseLegend={facet && !language}
 >
   {#if visible.length === 0}
     <p class="muted">No series to show: select targets or re-enable them in the legend.</p>
-  {:else if facet}
+  {:else if facet && !language}
     <div class="facets">
       {#each languages as language (language.id)}
         <div class="facet">
@@ -136,7 +142,12 @@
   {:else}
     <PlotHost render={render(null, height)} label="{title}: {yLabel} by {xLabel}" />
   {/if}
-  {#snippet notes()}<MissingNotes notes={gaps} heading="Gaps" />{/snippet}
+  {#snippet notes()}
+    <MissingNotes
+      notes={gaps.filter((gap) => !members || members.includes(gap.id))}
+      heading="Gaps"
+    />
+  {/snippet}
   {#snippet table()}
     <table class="data">
       <thead>
@@ -146,7 +157,7 @@
         </tr>
       </thead>
       <tbody>
-        {#each scaling.series as s (s.target.id)}
+        {#each scaling.series.filter((s) => !members || members.includes(s.target.id)) as s (s.target.id)}
           <tr>
             <td><code>{s.target.id}</code></td>
             {#each s.points as p (p.x)}

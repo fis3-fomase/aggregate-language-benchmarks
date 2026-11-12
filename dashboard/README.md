@@ -65,8 +65,8 @@ hidden. Lines that fail validation are skipped and listed with file and line num
   expandable target × workload heatmap (median and slowdown in every cell, colour = slowdown vs.
   best on a log scale). The scatter also has a table of every target's values and frontier status.
 - **Scaling**: metric along the variable an axis sweeps, one line per target; log/linear on both
-  axes, legend toggles series, small multiples by language on a shared y scale by default, with an
-  option to show all targets on one chart.
+  axes, legend toggles series, one language at a time by default. The language selector can show all
+  languages as small multiples on a shared y scale, or the layout can show every target on one chart.
 - **Platforms**: per language, its backends side by side: cold vs. warm dumbbell on a shared time axis
   and a metric × backend table.
 - **Memory & communication**: RSS, allocation, retained memory, packet and delivered bytes, export

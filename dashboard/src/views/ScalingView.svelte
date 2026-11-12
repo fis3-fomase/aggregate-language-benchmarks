@@ -24,6 +24,20 @@
       targetIds: app.selection,
     }),
   );
+  const ALL_LANGUAGES = '*';
+  const languages = $derived(
+    app.catalogue.languages.filter((l) =>
+      scaling.series.some((s) => l.targetIds.includes(s.target.id)),
+    ),
+  );
+  const language = $derived(
+    app.url.scalingLanguage === ALL_LANGUAGES
+      ? ALL_LANGUAGES
+      : (languages.find((l) => l.id === app.url.scalingLanguage)?.id ?? languages[0]?.id ?? ''),
+  );
+  const languageName = $derived(
+    app.url.facet ? (languages.find((l) => l.id === language)?.name ?? '') : '',
+  );
 </script>
 
 <div class="stack">
@@ -67,18 +81,32 @@
       ]}
       onchange={(v) => app.update({ facet: v === 'facet' })}
     />
+    {#if app.url.facet}
+      <SelectField
+        label="Language"
+        value={language}
+        options={[
+          ...languages.map((l) => ({ value: l.id, label: l.name })),
+          { value: ALL_LANGUAGES, label: 'All languages' },
+        ]}
+        onchange={(id) => app.update({ scalingLanguage: id })}
+      />
+    {/if}
   </div>
   {#if axes.length === 0}
     <p class="card muted">The loaded runs contain no axis that sweeps a parameter.</p>
   {:else}
     <LineCard
-      title="{metric.label} vs {scaling.variable?.label ?? axis} · {benchmark}"
-      subtitle="{metric.description}; one line per target, colour = language, marker and dash = backend. Whiskers span the interquartile range. Click legend entries to hide series."
+      title="{metric.label} vs {scaling.variable?.label ?? axis} · {benchmark}{languageName
+        ? ` · ${languageName}`
+        : ''}"
+      subtitle="{metric.description}; markers and dashes identify backends. Whiskers span the interquartile range. Click a legend entry to hide its series."
       {scaling}
       {metric}
       xScale={app.url.xScale}
       yScale={app.url.yScale}
       facet={app.url.facet}
+      language={app.url.facet && language !== ALL_LANGUAGES ? language : null}
     />
   {/if}
 </div>

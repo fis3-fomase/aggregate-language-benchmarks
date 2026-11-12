@@ -26,6 +26,7 @@ export interface UrlState {
   readonly axis: string | null;
   readonly sweep: string | null;
   readonly scalingMetric: MetricId;
+  readonly scalingLanguage: string | null;
   readonly xScale: ScaleChoice;
   readonly yScale: ScaleChoice;
   readonly facet: boolean;
@@ -50,6 +51,7 @@ export const DEFAULT_STATE: UrlState = {
   axis: null,
   sweep: null,
   scalingMetric: 'wall',
+  scalingLanguage: null,
   xScale: 'auto',
   yScale: 'auto',
   facet: true,
@@ -106,6 +108,7 @@ const FIELDS: {
   axis: ['ax', optionalText],
   sweep: ['sw', optionalText],
   scalingMetric: ['sm', metric],
+  scalingLanguage: ['sl', optionalText],
   xScale: ['xs', scale],
   yScale: ['ys', scale],
   facet: ['f', flag],
