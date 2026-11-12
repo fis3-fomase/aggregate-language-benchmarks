@@ -107,3 +107,17 @@ jobs:
       - run: cmake --preset debug && cmake --build --preset debug && ctest --preset debug
       - run: cmake --preset release && cmake --build --preset release && ctest --preset release
       - run: uvx clang-format@23.1.5 --dry-run -Werror $(git ls-files '*.cpp' '*.hpp')
+
+  collektive:
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: runners/collektive
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: gradle/actions/setup-gradle@v5
+      - run: ./gradlew allTests ktlintCheck
