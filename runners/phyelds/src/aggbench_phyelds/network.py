@@ -4,6 +4,7 @@ import math
 from collections.abc import Callable, Sequence
 from typing import Any
 
+from phyelds.vm.internal import MutableEngine
 from phyelds.vm.rounds import run_round
 
 COMPACT_PATHS = "compact"
@@ -34,6 +35,7 @@ class Network:
         devices = len(self._neighbors)
         self._states: list[dict[Any, Any] | None] = [None] * devices
         self._outboxes: list[dict[Any, Any] | None] = [None] * devices
+        self._engine = MutableEngine(paths=self._paths)
         self.results: list[float] = []
 
     def step(self) -> float:
@@ -60,6 +62,7 @@ class Network:
             self._inbox_of(device),
             self._states[device],
             paths=self._paths,
+            engine_instance=self._engine,
         )
 
     def _inbox_of(self, device: int) -> dict[int, dict[Any, Any]]:
