@@ -1,12 +1,16 @@
 {
-  "published_at": "2026-11-12T15:07:12.334296+00:00",
-  "dashboard_commit": "3318b5db4ba8384b3076232d46417f22648e63a2",
+  "published_at": "2026-11-12T16:19:42.426516+00:00",
+  "dashboard_commit": "0ef18fa83503f1a54d2d5c2bbb02c0b6adf6c867",
   "inputs": [
-    "full-20261112T110231Z.jsonl"
+    "full-20261112T110231Z.jsonl",
+    "phyelds-10.0.1-reference-20261112.jsonl",
+    "phyelds-10.0.4-local-20261112.jsonl"
   ],
-  "records": 1037,
+  "records": 1235,
   "runs": [
-    "full-20261112T110231Z"
+    "full-20261112T110231Z",
+    "full-20261112T153221Z",
+    "phyelds-canonical-20261112T153126Z"
   ],
-  "measurements_sha256": "4458555de72297f703f67615807306df7a2d632ab9da45af197ae6f8ddb9f298"
+  "measurements_sha256": "11fc791cb1ff205e261fa48c46bd618000bd663d7c26950b2d245ba0ee1660f3"
 }

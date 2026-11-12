@@ -14,14 +14,14 @@
 | `collektive/native` | XC | native-aot | 1081.5 | 1412.9 | 4099.6 | 4693.6 | 17,790 | 3497.2 | 8.97x |
 | `scafi2/jvm-scala2` | HOFC | managed-jit | 1298.9 | 2409.8 | 4881.0 | 7176.5 | 11,742 | 4187.4 | 10.74x |
 | `scafi2/jvm-scala3` | HOFC | managed-jit | 1429.9 | 2752.8 | 6441.1 | 11,045 | 9457.7 | 4837.3 | 12.41x |
+| `phyelds/cpython` | XC | interpreted | 2040.4 | 2396.2 | 4968.4 | 10,169 | 26,446 | 5794.6 | 14.86x |
+| `phyelds/cpython-ft` | XC | interpreted | 2027.1 | 2430.6 | 5321.2 | 9724.0 | 26,348 | 5826.9 | 14.95x |
 | `scafi3/native` | XC | native-aot | 437.1 | 8879.4 | 9395.3 | 18,885 | 59,784 | 8373.6 | 21.48x |
-| `phyelds/cpython-ft` | XC | interpreted | 3368.3 | 4185.1 | 7628.1 | 12,298 | 33,301 | 8487.2 | 21.77x |
-| `phyelds/cpython` | XC | interpreted | 3310.7 | 4337.9 | 7942.6 | 13,277 | 35,592 | 8837.3 | 22.67x |
 | `collektive/js-node` | XC | managed-jit | 3996.3 | 5511.0 | 12,114 | 14,005 | 38,931 | 10,778 | 27.65x |
 | `scafi3/jvm` | XC | managed-jit | 867.2 | 15,788 | 19,377 | 16,544 | 56,457 | 11,990 | 30.76x |
 | `scafi2/js-scala2` | HOFC | managed-jit | 5724.2 | 6233.1 | 16,903 | 25,905 | 55,519 | 15,404 | 39.51x |
 | `scafi2/js-scala3` | HOFC | managed-jit | 6049.9 | 6975.1 | 18,306 | 24,319 | 52,010 | 15,776 | 40.47x |
-| `phyelds/micropython` | XC | interpreted | 10,997 | 11,961 | 20,686 | 28,234 | 68,408 | 22,086 | 56.65x |
+| `phyelds/micropython` | XC | interpreted | 6791.4 | 8073.7 | 17,805 | 28,147 | 77,262 | 18,424 | 47.26x |
 | `scafi3/js-node` | XC | managed-jit | 2633.8 | 53,732 | 59,681 | 108,952 | 269,136 | 47,728 | 122.43x |
 
 ## Resources on `gradient`
@@ -33,9 +33,9 @@
 | `collektive/native` | 15.24 | — | — | 128.4 | 1.0 | `collektive-cbor-digest` |
 | `fcpp/cpp-clang` | 5.69 | 2143.2 | 1652.0 | 26.0 | 1.0 | `fcpp-osstream` |
 | `fcpp/cpp-gcc` | 5.71 | 2143.2 | 1652.0 | 26.0 | 1.0 | `fcpp-osstream` |
-| `phyelds/cpython` | 18.86 | 1437.6 | — | 10.3 | 1.0 | `phyelds-binary-compact` |
-| `phyelds/cpython-ft` | 32.28 | 1576.1 | — | 10.3 | 1.0 | `phyelds-binary-compact` |
-| `phyelds/micropython` | 26.70 | 549.0 | 7957.8 | 10.3 | 1.0 | `phyelds-binary-compact` |
+| `phyelds/cpython` | 18.77 | 1384.9 | — | 10.3 | 1.0 | `phyelds-binary-compact` |
+| `phyelds/cpython-ft` | 24.98 | 1478.1 | — | 10.3 | 1.0 | `phyelds-binary-compact` |
+| `phyelds/micropython` | 20.67 | 548.6 | 5845.8 | 10.3 | 1.0 | `phyelds-binary-compact` |
 | `scafi2/js-scala2` | 128.77 | 6830.0 | — | 106.0 | 5.0 | `scafi2-export-binary` |
 | `scafi2/js-scala3` | 128.62 | 7377.7 | — | 106.0 | 5.0 | `scafi2-export-binary` |
 | `scafi2/jvm-scala2` | 141.70 | 1729.0 | 20,008 | 106.0 | 5.0 | `scafi2-export-binary` |
