@@ -1,0 +1,61 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:recommended"],
+  "labels": ["dependencies"],
+  "packageRules": [
+    {
+      "description": "The Collektive compiler plugin is built for one Kotlin version",
+      "groupName": "Kotlin and Collektive",
+      "matchPackageNames": ["org.jetbrains.kotlin{/,}**", "it.unibo.collektive{/,}**"]
+    },
+    {
+      "description": "Scala.js and Scala Native plugins must move together with their cross-project plugins",
+      "groupName": "Scala toolchain plugins",
+      "matchPackageNames": ["org.scala-js{/,}**", "org.scala-native{/,}**", "org.portable-scala{/,}**"]
+    },
+    {
+      "description": "bincode 3.0.0 is an empty, unmaintained release",
+      "matchManagers": ["cargo"],
+      "matchPackageNames": ["bincode"],
+      "allowedVersions": "<3"
+    },
+    {
+      "description": "wasi 0.11 is the last release for WASI preview 1 (wasm32-wasip1)",
+      "matchManagers": ["cargo"],
+      "matchPackageNames": ["wasi"],
+      "allowedVersions": "<0.12"
+    },
+    {
+      "description": "Dashboard tooling updates land together",
+      "groupName": "dashboard tooling",
+      "matchManagers": ["npm"],
+      "matchDepTypes": ["devDependencies"]
+    }
+  ],
+  "customManagers": [
+    {
+      "description": "Toolchain versions pinned in Containerfile ARGs",
+      "customType": "regex",
+      "managerFilePatterns": ["/(^|/)Containerfile$/"],
+      "matchStrings": [
+        "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)(?: versioning=(?<versioning>\\S+))?(?: extractVersion=(?<extractVersion>\\S+))?\\s+ARG \\w+=(?<currentValue>\\S+)"
+      ]
+    },
+    {
+      "description": "FCPP pinned by commit in the FCPP runner",
+      "customType": "regex",
+      "managerFilePatterns": ["/^runners/fcpp/CMakeLists\\.txt$/"],
+      "matchStrings": [
+        "# renovate: datasource=(?<datasource>git-refs) depName=(?<depName>\\S+) branch=(?<currentValue>\\S+)\\s+set\\(\\w+ (?<currentDigest>[0-9a-f]{40})\\)"
+      ]
+    },
+    {
+      "description": "C++ libraries pinned by release in the FCPP runner",
+      "customType": "regex",
+      "managerFilePatterns": ["/^runners/fcpp/CMakeLists\\.txt$/"],
+      "matchStrings": [
+        "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+) extractVersion=(?<extractVersion>\\S+)\\s+set\\(\\w+ (?<currentValue>[^)\\s]+)\\)"
+      ]
+    }
+  ]
+}
