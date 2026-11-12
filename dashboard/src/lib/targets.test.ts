@@ -10,6 +10,7 @@ const target = (
 
 describe('buildCatalogue', () => {
   const records = [
+    target('protelis/jvm', 'Protelis (JVM 21)'),
     target('yaair/rust-native', 'YAAIR (Rust Native -O3)', 'native-aot'),
     target('scafi2/jvm-scala3', 'ScaFi 2 (JVM 21 / Scala 3.7)'),
     target('phyelds/cpython', 'Phyelds (CPython 3.14)', 'interpreted'),
@@ -26,6 +27,7 @@ describe('buildCatalogue', () => {
       'scafi2/js-scala2',
       'scafi2/jvm-scala3',
       'yaair/rust-native',
+      'protelis/jvm',
       'alpha/vm',
       'zeta/vm',
     ]);
@@ -36,6 +38,7 @@ describe('buildCatalogue', () => {
       ['phyelds', 'Phyelds', 1],
       ['scafi2', 'ScaFi 2', 2],
       ['yaair', 'YAAIR', 1],
+      ['protelis', 'Protelis', 1],
       ['alpha', 'Alpha', 1],
       ['zeta', 'Zeta', 1],
     ]);

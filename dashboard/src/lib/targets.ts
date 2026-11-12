@@ -9,6 +9,7 @@ export const LANGUAGE_ORDER: readonly string[] = [
   'scafi3',
   'fcpp',
   'yaair',
+  'protelis',
 ];
 
 const DISPLAY_NAME = /^(?<language>.*?)\s*\((?<runtime>[^)]+)\)\s*$/;
