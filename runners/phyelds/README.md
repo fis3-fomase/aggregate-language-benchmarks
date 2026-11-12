@@ -52,11 +52,14 @@ outboxes over in memory: no serialization happens while timing.
 | `cpu()` | `time.process_time_ns` | `null`: no process CPU clock |
 | `collect_garbage()` | `gc.collect` | `gc.collect` |
 | `live_bytes()` | `tracemalloc`, started in memory mode only | `gc.mem_alloc` |
-| `allocated_bytes()` | `null`: CPython counts no cumulative allocation | growth of `gc.mem_alloc` over the window, collector disabled in that window only |
+| `allocated_bytes()` | `null`: CPython counts no cumulative allocation | growth of `gc.mem_alloc` over each measured round, collector disabled during that round only |
 
-- The garbage collector is never disabled while timing. MicroPython disables it only around
-  the allocation window of memory mode; memory that MicroPython frees explicitly in that
-  window (a list or dict moved when it grows) is not counted.
+- The garbage collector is never disabled while timing. In memory mode, MicroPython
+  collects and then disables its collector around each of the `R` measured rounds, whose
+  allocations are summed: the heap needs room for one round only. With `-X heapsize=256m`,
+  the heaviest case of the full suite (`vector_payload`, P = 4096, N = 128) peaks at about
+  230 MB. Memory that MicroPython frees explicitly within a round (a list or dict
+  moved when it grows) is not counted.
 - On CPython, `@aggregate` rewrites each function the first time it runs: the cold round
   pays for it, and about 65 KB of rewritten code stay in the retained bytes whatever the
   network size.
