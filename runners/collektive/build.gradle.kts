@@ -45,7 +45,7 @@ kotlin {
   js {
     nodejs {
       @OptIn(ExperimentalMainFunctionArgumentsDsl::class)
-      passProcessArgvToMainFunction()
+      passCliArgumentsToMainFunction()
       testTask {
         nodeJsArgs += "--expose-gc"
         useMocha {
