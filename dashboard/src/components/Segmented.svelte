@@ -28,29 +28,38 @@
 <style>
   .field {
     display: grid;
-    gap: 4px;
+    gap: 6px;
+    min-width: 0;
   }
 
   .label {
     font-size: 0.8rem;
     color: var(--ink-secondary);
+    font-weight: 500;
   }
 
   .buttons {
     display: flex;
+    flex-wrap: wrap;
+    gap: 2px;
+    padding: 3px;
+    border-radius: 999px;
+    background: var(--neutral);
+    width: fit-content;
   }
 
   button {
-    border-radius: 0;
-    margin-left: -1px;
+    border-radius: 999px;
+    border-color: transparent;
+    background: transparent;
+    min-height: 30px;
+    padding: 4px 12px;
+    font-size: 0.85rem;
+    color: var(--ink-secondary);
   }
 
-  button:first-child {
-    border-radius: 6px 0 0 6px;
-    margin-left: 0;
-  }
-
-  button:last-child {
-    border-radius: 0 6px 6px 0;
+  button[aria-pressed='true'] {
+    background: var(--ink);
+    color: var(--surface);
   }
 </style>

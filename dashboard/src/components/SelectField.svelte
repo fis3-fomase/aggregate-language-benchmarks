@@ -45,12 +45,13 @@
 <style>
   .field {
     display: grid;
-    gap: 4px;
+    gap: 6px;
     min-width: 0;
   }
 
   label {
     font-size: 0.8rem;
     color: var(--ink-secondary);
+    font-weight: 500;
   }
 </style>

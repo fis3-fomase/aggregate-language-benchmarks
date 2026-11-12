@@ -6,19 +6,26 @@
 }
 
 :root {
-  --radius: 10px;
-  --gap: 16px;
+  --radius: 8px;
+  --gap: 20px;
   --font: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --serif: 'Iowan Old Style', 'Palatino Linotype', 'Book Antiqua', Georgia, serif;
   --mono: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
   font-family: var(--font);
-  font-size: 15px;
-  line-height: 1.45;
+  font-size: 14px;
+  line-height: 1.5;
 }
 
 body {
   margin: 0;
   background: var(--page);
   color: var(--ink);
+}
+
+button,
+select,
+input[type='checkbox'] {
+  accent-color: var(--ink);
 }
 
 h1,
@@ -54,18 +61,31 @@ button {
   border: 1px solid var(--border);
   background: var(--surface);
   border-radius: 6px;
-  padding: 4px 10px;
-  min-height: 32px;
+  padding: 6px 12px;
+  min-height: 36px;
 }
 
-button:hover {
+button:hover:not(:disabled) {
   border-color: var(--ink-muted);
+  background: var(--neutral);
 }
 
-button[aria-pressed='true'] {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: #ffffff;
+button:disabled {
+  cursor: default;
+  opacity: 0.45;
+}
+
+button[aria-pressed='true'],
+button.primary {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--surface);
+}
+
+button[aria-pressed='true']:hover,
+button.primary:hover {
+  background: var(--ink-secondary);
+  border-color: var(--ink-secondary);
 }
 
 select,
@@ -73,8 +93,8 @@ input[type='search'] {
   border: 1px solid var(--border);
   background: var(--surface);
   border-radius: 6px;
-  padding: 5px 8px;
-  min-height: 34px;
+  padding: 7px 10px;
+  min-height: 36px;
   max-width: 100%;
 }
 
@@ -102,7 +122,7 @@ input[type='search'] {
 .controls {
   display: flex;
   flex-wrap: wrap;
-  gap: 12px 20px;
+  gap: 16px 20px;
   align-items: flex-end;
 }
 
@@ -136,7 +156,7 @@ table.data {
 
 table.data th,
 table.data td {
-  padding: 6px 10px;
+  padding: 10px 12px;
   border-bottom: 1px solid var(--grid);
   text-align: left;
   vertical-align: top;
@@ -145,10 +165,14 @@ table.data td {
 table.data th {
   position: sticky;
   top: 0;
-  background: var(--surface);
+  background: var(--neutral);
   font-weight: 600;
   color: var(--ink-secondary);
   white-space: nowrap;
+}
+
+table.data tbody tr:hover {
+  background: color-mix(in srgb, var(--neutral) 60%, var(--surface));
 }
 
 table.data td.num,
