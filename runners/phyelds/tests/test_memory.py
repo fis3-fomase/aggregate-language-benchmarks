@@ -6,7 +6,7 @@ import pytest
 from aggbench_phyelds import memory
 from aggbench_phyelds.cpython_probes import CPythonProbes
 from tests.builders import ROUNDS, experiment
-from tests.fakes import ALLOCATED, FakeProbes
+from tests.fakes import ALLOCATED, PEAK_RSS_KIB, FakeProbes
 
 
 @pytest.fixture
@@ -23,7 +23,10 @@ def test_reports_the_bytes_retained_by_the_network_and_allocated_by_rounds() -> 
     rounds = ROUNDS.measure
     assert document["retained_bytes"] == 4000
     assert document["allocated_bytes"] == rounds * ALLOCATED
-    assert probes.events == ["track", "collect", "live", "collect", "live"] + ["allocated"] * rounds
+    assert document["peak_rss_kib"] == PEAK_RSS_KIB
+    assert probes.events == (
+        ["track", "collect", "live", "collect", "live"] + ["allocated"] * rounds + ["peak"]
+    )
 
 
 def test_retained_bytes_are_null_where_live_bytes_are_not_measurable() -> None:
@@ -37,3 +40,4 @@ def test_cpython_measures_retained_bytes_only(cpython_probes: CPythonProbes) -> 
 
     assert document["retained_bytes"] > 0
     assert document["allocated_bytes"] is None
+    assert document["peak_rss_kib"] > 0

@@ -7,6 +7,7 @@ from aggbench_phyelds.probes import Measured, Probes
 WALL_NS = 1000
 CPU_NS = 900
 ALLOCATED = 640
+PEAK_RSS_KIB = 4096
 
 
 class FakeProbes(Probes):
@@ -32,3 +33,7 @@ class FakeProbes(Probes):
         self.events.append("allocated")
         work()
         return ALLOCATED
+
+    def peak_rss_kib(self) -> int | None:
+        self.events.append("peak")
+        return PEAK_RSS_KIB

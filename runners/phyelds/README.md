@@ -53,6 +53,7 @@ outboxes over in memory: no serialization happens while timing.
 | `collect_garbage()` | `gc.collect` | `gc.collect` |
 | `live_bytes()` | `tracemalloc`, started in memory mode only | `gc.mem_alloc` |
 | `allocated_bytes()` | `null`: CPython counts no cumulative allocation | growth of `gc.mem_alloc` over each measured round, collector disabled during that round only |
+| `peak_rss_kib()` | `VmHWM` of `/proc/self/status` | `VmHWM` of `/proc/self/status` |
 
 - The garbage collector is never disabled while timing. In memory mode, MicroPython
   collects and then disables its collector around each of the `R` measured rounds, whose

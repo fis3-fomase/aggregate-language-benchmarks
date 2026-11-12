@@ -1,4 +1,4 @@
-"""``memory`` mode: heap bytes retained by a warm network, and allocated by ``R`` rounds."""
+"""``memory`` mode: heap retained by a warm network, allocated by ``R`` rounds, peak RSS."""
 
 from collections.abc import Iterable
 from typing import Any
@@ -22,7 +22,12 @@ def run(experiment: Experiment, probes: Probes) -> dict[str, Any]:
     warm = probes.live_bytes()
     allocated = _total(probes.allocated_bytes(network.step) for _ in range(rounds.measure))
     retained = None if base is None or warm is None else warm - base
-    return {"mode": "memory", "retained_bytes": retained, "allocated_bytes": allocated}
+    return {
+        "mode": "memory",
+        "retained_bytes": retained,
+        "allocated_bytes": allocated,
+        "peak_rss_kib": probes.peak_rss_kib(),
+    }
 
 
 def _total(counts: Iterable[int | None]) -> int | None:

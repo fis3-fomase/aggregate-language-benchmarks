@@ -5,6 +5,8 @@ from abc import ABC, abstractmethod
 from collections.abc import Callable
 from dataclasses import dataclass
 
+from aggbench_phyelds.peak_rss import read_peak_rss_kib
+
 MICROPYTHON = "micropython"
 
 
@@ -38,6 +40,10 @@ class Probes(ABC):
     @abstractmethod
     def allocated_bytes(self, work: Callable[[], object]) -> int | None:
         """Run ``work``; the bytes it allocated, or ``None`` if not exactly measurable."""
+
+    def peak_rss_kib(self) -> int | None:
+        """Peak resident set of the process in KiB, the same way on every runtime."""
+        return read_peak_rss_kib()
 
 
 def platform_probes() -> Probes:
