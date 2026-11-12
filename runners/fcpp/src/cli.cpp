@@ -20,6 +20,17 @@ std::map<std::string, run_mode> const& modes_by_name() {
     return names;
 }
 
+//! Required option accepting only the names in `names` (CLI11 transformers also accept values).
+template <typename Enum>
+void add_named_option(CLI::App& app, std::string const& flag, std::string const& description,
+                      std::map<std::string, Enum> const& names, Enum& target) {
+    app.add_option_function<std::string>(
+           flag, [&names, &target](std::string const& name) { target = names.at(name); },
+           description)
+        ->required()
+        ->check(CLI::IsMember(names));
+}
+
 } // namespace
 
 std::variant<run_config, cli_help> parse_cli(std::span<char const* const> argv) {
@@ -27,9 +38,7 @@ std::variant<run_config, cli_help> parse_cli(std::span<char const* const> argv) 
     run_config config;
     std::string params_json = "{}";
     app.add_option("--topology", config.topology, "Topology file")->required();
-    app.add_option("--benchmark", config.workload, "Workload to run")
-        ->required()
-        ->transform(CLI::CheckedTransformer(benchmarks_by_name()));
+    add_named_option(app, "--benchmark", "Workload to run", benchmarks_by_name(), config.workload);
     app.add_option("--params", params_json, "JSON object of workload parameters")
         ->capture_default_str();
     app.add_option("--warmup-rounds", config.rounds.warmup_rounds, "Rounds run before measuring")
@@ -40,9 +49,7 @@ std::variant<run_config, cli_help> parse_cli(std::span<char const* const> argv) 
     app.add_option("--repetitions", config.rounds.repetitions, "Timing samples")
         ->required()
         ->check(CLI::PositiveNumber);
-    app.add_option("--mode", config.mode, "Measurement protocol")
-        ->required()
-        ->transform(CLI::CheckedTransformer(modes_by_name()));
+    add_named_option(app, "--mode", "Measurement protocol", modes_by_name(), config.mode);
     try {
         app.parse(static_cast<int>(argv.size()), argv.data());
     } catch (CLI::CallForHelp const&) {

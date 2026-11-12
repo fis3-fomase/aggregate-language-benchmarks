@@ -110,7 +110,8 @@ TEST_CASE("help is reported instead of a configuration") {
 TEST_CASE("invalid command lines are usage errors") {
     auto const arguments =
         GENERATE(with({"--target-id", "x"}), with({"extra"}), with({"--mode", "verify"}),
-                 replacing("--benchmark", "gradients"), replacing("--mode", "profile"),
+                 replacing("--benchmark", "gradients"), replacing("--benchmark", "3"),
+                 replacing("--mode", "profile"), replacing("--mode", "0"),
                  replacing("--params", "{"), replacing("--params", R"({"size": 1})"),
                  replacing("--warmup-rounds", "-1"), replacing("--measure-rounds", "0"),
                  replacing("--repetitions", "0"), replacing("--repetitions", "many"),
