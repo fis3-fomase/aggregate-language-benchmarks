@@ -7,7 +7,8 @@ final class FakeProbes(
     wallStep: Long = 1000L,
     cpuStep: Option[Long] = Some(500L),
     liveReadings: Seq[Option[Long]] = Seq.empty,
-    allocatedStep: Option[Long] = None
+    allocatedStep: Option[Long] = None,
+    peakRss: Option[Long] = None
 ) extends Probes {
   private var wall = 0L
   private var cpu = 0L
@@ -37,4 +38,6 @@ final class FakeProbes(
     allocated += step
     allocated
   }
+
+  override def peakRssKib(): Option[Long] = peakRss
 }

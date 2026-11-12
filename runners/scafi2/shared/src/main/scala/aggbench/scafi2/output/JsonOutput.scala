@@ -18,11 +18,12 @@ object JsonOutput {
         ),
         "checksum" -> checksum
       )
-    case MemoryReport(retainedBytes, allocatedBytes) =>
+    case MemoryReport(retainedBytes, allocatedBytes, peakRssKib) =>
       ujson.Obj(
         "mode" -> Mode.Memory.name,
         "retained_bytes" -> countOrNull(retainedBytes),
-        "allocated_bytes" -> countOrNull(allocatedBytes)
+        "allocated_bytes" -> countOrNull(allocatedBytes),
+        "peak_rss_kib" -> countOrNull(peakRssKib)
       )
     case CommReport(wireFormat, nodes) =>
       ujson.Obj(

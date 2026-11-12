@@ -19,6 +19,6 @@ object Memory {
     val allocatedBefore = probes.allocatedBytes()
     Rounds.run(network, measureRounds)
     val allocated = Probes.delta(probes.allocatedBytes(), allocatedBefore)
-    MemoryReport(retainedBytes = retained, allocatedBytes = allocated)
+    MemoryReport(retainedBytes = retained, allocatedBytes = allocated, probes.peakRssKib())
   }
 }

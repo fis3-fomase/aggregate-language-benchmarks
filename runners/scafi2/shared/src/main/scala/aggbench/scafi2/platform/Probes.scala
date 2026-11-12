@@ -6,7 +6,7 @@ trait Probes {
   /** Monotonic clock, in nanoseconds. */
   def wallNanos(): Long
 
-  /** CPU time (user + system) consumed by the whole process, in nanoseconds. */
+  /** CPU time (user + system) of the thread running the rounds, in nanoseconds. */
   def cpuNanos(): Option[Long]
 
   /** Full garbage collection. */
@@ -17,6 +17,9 @@ trait Probes {
 
   /** Bytes allocated since the process started (monotonic). */
   def allocatedBytes(): Option[Long]
+
+  /** Peak resident set of the process in KiB: read the same way on every platform. */
+  def peakRssKib(): Option[Long] = PeakRss.read()
 }
 
 object Probes {

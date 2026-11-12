@@ -99,6 +99,7 @@ value   := 0x01 float64                          any number
 | `collect_garbage()` | `System.gc()` | `globalThis.gc()` (`--expose-gc`) |
 | `live_bytes()` | heap used (`MemoryMXBean`) | `process.memoryUsage().heapUsed` |
 | `allocated_bytes()` | `ThreadMXBean.getCurrentThreadAllocatedBytes` | `null` (V8 has no exact counter) |
+| `peak_rss_kib()` | `VmHWM` of `/proc/self/status` | `VmHWM` of `/proc/self/status` |
 
 ## Deviations and caveats
 

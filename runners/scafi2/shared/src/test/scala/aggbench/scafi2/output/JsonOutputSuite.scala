@@ -39,8 +39,8 @@ class JsonOutputSuite extends munit.FunSuite {
 
   test("memory reports unavailable probes as null") {
     assertRendersAs(
-      MemoryReport(retainedBytes = Some(-128L), allocatedBytes = None),
-      """{"mode": "memory", "retained_bytes": -128, "allocated_bytes": null}"""
+      MemoryReport(retainedBytes = Some(-128L), allocatedBytes = None, peakRssKib = Some(4096L)),
+      """{"mode": "memory", "retained_bytes": -128, "allocated_bytes": null, "peak_rss_kib": 4096}"""
     )
   }
 

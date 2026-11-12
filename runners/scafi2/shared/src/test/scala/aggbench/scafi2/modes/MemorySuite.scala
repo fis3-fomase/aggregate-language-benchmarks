@@ -28,7 +28,17 @@ class MemorySuite extends munit.FunSuite {
     val probes = new FakeProbes(liveReadings = Seq(Some(1000L), None))
     val report = Memory.run(() => buildNetwork(), warmupRounds = 1, measureRounds = 1, probes)
 
-    assertEquals(report, MemoryReport(retainedBytes = None, allocatedBytes = None))
+    assertEquals(
+      report,
+      MemoryReport(retainedBytes = None, allocatedBytes = None, peakRssKib = None)
+    )
+  }
+
+  test("the peak resident set of the process is reported") {
+    val probes = new FakeProbes(liveReadings = Seq.fill(2)(None), peakRss = Some(4096L))
+    val report = Memory.run(() => buildNetwork(), warmupRounds = 1, measureRounds = 1, probes)
+
+    assertEquals(report.peakRssKib, Some(4096L))
   }
 
 }

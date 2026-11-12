@@ -10,8 +10,11 @@ final case class TimingSample(wallNanos: Long, cpuNanos: Option[Long])
 final case class TimingReport(coldRoundNanos: Long, samples: Seq[TimingSample], checksum: Double)
     extends Report
 
-final case class MemoryReport(retainedBytes: Option[Long], allocatedBytes: Option[Long])
-    extends Report
+final case class MemoryReport(
+    retainedBytes: Option[Long],
+    allocatedBytes: Option[Long],
+    peakRssKib: Option[Long]
+) extends Report
 
 final case class NodeMessage(entries: Int, maxDepth: Int, bytesTo: Seq[Int], broadcastable: Boolean)
 
