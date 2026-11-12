@@ -1,5 +1,6 @@
 add_library(fcpp_runner STATIC
     cli.cpp
+    modes/comm.cpp
     modes/memory.cpp
     modes/timing.cpp
     modes/verify.cpp

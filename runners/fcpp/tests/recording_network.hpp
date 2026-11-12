@@ -1,5 +1,6 @@
 #pragma once
 
+#include <array>
 #include <cstddef>
 #include <memory>
 #include <vector>
@@ -18,6 +19,10 @@ struct network_calls {
 class recording_network final : public network {
   public:
     static constexpr double step_checksum = 1.5;
+    static constexpr std::array sent{
+        broadcast{.entries = 2, .bytes = 26, .recipients = 3},
+        broadcast{.entries = 0, .bytes = 2, .recipients = 0},
+    };
 
     explicit recording_network(network_calls& calls) : calls_{&calls} { ++calls.created; }
 
@@ -29,6 +34,10 @@ class recording_network final : public network {
     void restart() override { ++calls_->restarts; }
 
     [[nodiscard]] std::vector<double> results() const override { return {}; }
+
+    [[nodiscard]] std::vector<broadcast> broadcasts() const override {
+        return {sent.begin(), sent.end()};
+    }
 
   private:
     network_calls* calls_;

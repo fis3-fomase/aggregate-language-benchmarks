@@ -47,4 +47,17 @@ nlohmann::ordered_json to_json(memory_report const& report) {
     };
 }
 
+nlohmann::ordered_json to_json(comm_report const& report) {
+    auto nodes = nlohmann::ordered_json::array();
+    for (auto const& node : report.nodes) {
+        nodes.push_back({
+            {"entries", node.entries},
+            {"max_depth", value_or_null(node.max_depth)},
+            {"bytes_to", node.bytes_to},
+            {"broadcastable", node.broadcastable},
+        });
+    }
+    return {{"mode", "comm"}, {"wire_format", report.wire_format}, {"nodes", std::move(nodes)}};
+}
+
 } // namespace fcpp_runner

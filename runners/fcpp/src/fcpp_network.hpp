@@ -2,6 +2,7 @@
 
 #include <cmath>
 #include <memory>
+#include <unordered_map>
 #include <vector>
 
 #include "network.hpp"
@@ -11,6 +12,30 @@
 #include "workload.hpp"
 
 namespace fcpp_runner {
+
+namespace detail {
+
+//! Stream-like sink for FCPP's export printing that counts the values of every per-type map.
+class export_entry_counter {
+  public:
+    template <typename Key, typename Value>
+    export_entry_counter& operator<<(std::unordered_map<Key, Value> const& values) {
+        count_ += values.size();
+        return *this;
+    }
+
+    template <typename Printed>
+    export_entry_counter& operator<<(Printed const& /*separator_or_tag*/) {
+        return *this;
+    }
+
+    [[nodiscard]] std::size_t count() const { return count_; }
+
+  private:
+    std::size_t count_ = 0;
+};
+
+} // namespace detail
 
 //! Network of FCPP devices running `Workload`, driven through the node round API.
 template <typename Workload>
@@ -53,7 +78,33 @@ class fcpp_network final : public network {
         return results;
     }
 
+    [[nodiscard]] std::vector<broadcast> broadcasts() const override {
+        std::vector<broadcast> sent;
+        sent.reserve(nodes_.size());
+        for (std::size_t sender = 0; sender < nodes_.size(); ++sender) {
+            sent.push_back({
+                .entries = entries_of(outbox_[sender]),
+                .bytes = serialized_size(outbox_[sender]),
+                .recipients = neighbors_[sender].size(),
+            });
+        }
+        return sent;
+    }
+
   private:
+    static std::size_t entries_of(message_type const& message) {
+        detail::export_entry_counter counter;
+        fcpp::common::get<typename device::calculus_tag>(message)->print(counter);
+        return counter.count();
+    }
+
+    //! Size of the message as FCPP's deployment connectors put it on the wire.
+    static std::size_t serialized_size(message_type const& message) {
+        fcpp::common::osstream stream;
+        stream << message;
+        return stream.size();
+    }
+
     static double finite_or_zero(double value) { return std::isfinite(value) ? value : 0.0; }
 
     static double result_of(node_type const& node) {

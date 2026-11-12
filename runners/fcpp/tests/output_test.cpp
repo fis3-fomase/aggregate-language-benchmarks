@@ -36,3 +36,14 @@ TEST_CASE("memory reports give raw byte counts or null") {
     CHECK(to_json(report).dump() ==
           R"({"mode":"memory","retained_bytes":812345,"allocated_bytes":null})");
 }
+
+TEST_CASE("comm reports describe every node's messages") {
+    fcpp_runner::comm_report const report{
+        .wire_format = "fcpp-osstream",
+        .nodes = {{.entries = 3, .max_depth = {}, .bytes_to = {57, 57}, .broadcastable = true}},
+    };
+
+    CHECK(to_json(report).dump() ==
+          R"({"mode":"comm","wire_format":"fcpp-osstream","nodes":[{"entries":3,)"
+          R"("max_depth":null,"bytes_to":[57,57],"broadcastable":true}]})");
+}

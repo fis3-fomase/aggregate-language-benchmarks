@@ -2,6 +2,7 @@ include(Catch)
 
 add_executable(unit_tests
     cli_test.cpp
+    comm_test.cpp
     conformance_test.cpp
     memory_test.cpp
     network_test.cpp

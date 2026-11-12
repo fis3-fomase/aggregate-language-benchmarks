@@ -38,3 +38,42 @@ TEST_CASE("a restarted network behaves like a fresh one") {
 
     CHECK(network->results() == std::vector<double>(10, 1.0));
 }
+
+TEST_CASE("broadcasts carry one value entry per exchange to every neighbor") {
+    auto const graph = fcpp_runner::load_topology(topology_file("kreg_n16_k4_s7.json"));
+    auto const network = make_network(benchmark::comm_width, graph, workload_params{.width = 3});
+    network->step();
+
+    for (auto const& sent : network->broadcasts()) {
+        CHECK(sent.entries == 3);
+        CHECK(sent.recipients == 4);
+        CHECK(sent.bytes > 0);
+    }
+}
+
+TEST_CASE("state kept with old is not broadcast") {
+    auto const graph = fcpp_runner::load_topology(topology_file("kreg_n16_k4_s7.json"));
+    auto const network = make_network(benchmark::state_counter, graph, workload_params{});
+    network->step();
+
+    CHECK(network->broadcasts().front().entries == 0);
+}
+
+TEST_CASE("broadcasts carry the whole payload vector") {
+    auto const graph = fcpp_runner::load_topology(topology_file("kreg_n16_k4_s7.json"));
+    auto const short_payload = make_network(benchmark::vector_payload, graph, workload_params{});
+    auto const long_payload =
+        make_network(benchmark::vector_payload, graph, workload_params{.payload_len = 65});
+    short_payload->step();
+    long_payload->step();
+
+    CHECK(long_payload->broadcasts().front().bytes - short_payload->broadcasts().front().bytes ==
+          64 * sizeof(double));
+}
+
+TEST_CASE("before the first round nodes would broadcast an empty export") {
+    auto const graph = fcpp_runner::load_topology(topology_file("kreg_n16_k4_s7.json"));
+    auto const network = make_network(benchmark::gradient, graph, workload_params{});
+
+    CHECK(network->broadcasts().front().entries == 0);
+}
