@@ -90,3 +90,20 @@ jobs:
       - name: Scala Native toolchain
         run: sudo apt-get update && sudo apt-get install -y --no-install-recommends clang lld
       - run: sbt scalafmtCheckAll scalafmtSbtCheck test
+
+  fcpp:
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: runners/fcpp
+    strategy:
+      matrix:
+        compiler: [g++, clang++]
+    env:
+      CXX: ${{ matrix.compiler }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: astral-sh/setup-uv@v6
+      - run: cmake --preset debug && cmake --build --preset debug && ctest --preset debug
+      - run: cmake --preset release && cmake --build --preset release && ctest --preset release
+      - run: uvx clang-format --dry-run -Werror $(git ls-files '*.cpp' '*.hpp')
