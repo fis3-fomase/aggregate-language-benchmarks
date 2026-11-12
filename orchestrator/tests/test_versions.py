@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-from aggbench.targets import VersionSource
+from aggbench.targets import VersionSource, load_registry, placeholders_from_env
 from aggbench.versions import framework_version
 
 MANIFESTS = {
@@ -47,3 +47,10 @@ def test_missing_key_is_an_error(root: Path) -> None:
 def test_unknown_kind_is_an_error(root: Path) -> None:
     with pytest.raises(ValueError, match="maven-pom"):
         framework_version(root, VersionSource("build.sbt", "maven-pom", "x"))
+
+
+def test_every_language_of_the_repository_has_a_resolvable_version() -> None:
+    root = Path(__file__).resolve().parents[2]
+    registry = load_registry(root / "targets.toml", placeholders_from_env(root, {}))
+    for language in registry.languages.values():
+        assert framework_version(root, language.version_source), language.name
