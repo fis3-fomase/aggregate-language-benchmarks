@@ -12,20 +12,25 @@ class MemoryTest {
 
     @Test
     fun reportsLiveBytesRetainedByTheNetworkAndBytesAllocatedByTheMeasuredRounds() {
-        val probes = FakeProbes(liveBytesReadings = listOf(1_000, 1_250), allocatedBytesReadings = listOf(10_000, 14_000))
-        assertEquals(MemoryOutput(retainedBytes = 250, allocatedBytes = 4_000), scenario.memory(plan, probes))
+        val probes =
+            FakeProbes(
+                liveBytesReadings = listOf(1_000, 1_250),
+                allocatedBytesReadings = listOf(10_000, 14_000),
+                peakRss = 4_096,
+            )
+        assertEquals(MemoryOutput(retainedBytes = 250, allocatedBytes = 4_000, peakRssKib = 4_096), scenario.memory(plan, probes))
     }
 
     @Test
     fun collectsGarbageBeforeReadingLiveBytes() {
         val probes = FakeProbes(liveBytesReadings = listOf(0, 0), allocatedBytesReadings = listOf(0, 0))
         scenario.memory(plan, probes)
-        assertEquals(listOf("gc", "live", "gc", "live", "allocated", "allocated"), probes.calls)
+        assertEquals(listOf("gc", "live", "gc", "live", "allocated", "allocated", "peak"), probes.calls)
     }
 
     @Test
     fun reportsUnmeasurableQuantitiesAsNull() {
         val probes = FakeProbes(liveBytesReadings = listOf(null, null), allocatedBytesReadings = listOf(null, null))
-        assertEquals(MemoryOutput(retainedBytes = null, allocatedBytes = null), scenario.memory(plan, probes))
+        assertEquals(MemoryOutput(retainedBytes = null, allocatedBytes = null, peakRssKib = null), scenario.memory(plan, probes))
     }
 }

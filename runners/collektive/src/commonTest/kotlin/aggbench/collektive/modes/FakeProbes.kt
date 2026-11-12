@@ -8,6 +8,7 @@ class FakeProbes(
     private val cpuAvailable: Boolean = true,
     private val liveBytesReadings: List<Long?> = emptyList(),
     private val allocatedBytesReadings: List<Long?> = emptyList(),
+    private val peakRss: Long? = null,
 ) : Probes {
     private var clock = 0L
     private var liveBytesRead = 0
@@ -32,6 +33,11 @@ class FakeProbes(
     override fun allocatedBytes(): Long? {
         calls += "allocated"
         return allocatedBytesReadings[allocatedBytesRead++]
+    }
+
+    override fun peakRssKib(): Long? {
+        calls += "peak"
+        return peakRss
     }
 
     private fun advance(name: String): Long {

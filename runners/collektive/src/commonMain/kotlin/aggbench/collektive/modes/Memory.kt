@@ -6,7 +6,7 @@ import aggbench.collektive.workload.Scenario
 
 /**
  * Measures the live bytes a network retains after [RoundPlan.warmupRounds] rounds,
- * then the bytes allocated by [RoundPlan.measureRounds] more rounds.
+ * the bytes allocated by [RoundPlan.measureRounds] more rounds, and the peak resident set.
  */
 fun Scenario.memory(
     plan: RoundPlan,
@@ -21,5 +21,5 @@ fun Scenario.memory(
     val allocationStart = probes.allocatedBytes()
     repeat(plan.measureRounds) { network.step() }
     val allocated = probes.allocatedBytes().since(allocationStart)
-    return MemoryOutput(retained, allocated)
+    return MemoryOutput(retained, allocated, probes.peakRssKib())
 }

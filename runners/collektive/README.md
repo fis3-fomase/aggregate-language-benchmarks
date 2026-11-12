@@ -51,6 +51,7 @@ plugin is tied to the Kotlin version: upgrade them together.
 | `collect_garbage()` | `System.gc` | `globalThis.gc` | `GC.collect` |
 | `live_bytes()` | used heap (`MemoryMXBean`) | `process.memoryUsage().heapUsed` | `null` |
 | `allocated_bytes()` | `ThreadMXBean.currentThreadAllocatedBytes` | `null` | `null` |
+| `peak_rss_kib()` | `VmHWM` of `/proc/self/status` | `VmHWM` of `/proc/self/status` | `VmHWM` of `/proc/self/status` |
 
 Native live bytes are `null` because the collector reports heap usage rounded to allocator pages (and
 two consecutive collections of the same heap disagree); neither Node.js nor Kotlin/Native count

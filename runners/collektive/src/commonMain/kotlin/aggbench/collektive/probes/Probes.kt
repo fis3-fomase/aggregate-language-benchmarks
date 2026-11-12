@@ -16,4 +16,7 @@ interface Probes {
 
     /** Bytes allocated since the process started. */
     fun allocatedBytes(): Long?
+
+    /** Peak resident set of the process in KiB: read the same way on every platform. */
+    fun peakRssKib(): Long? = readPeakRssKib()
 }

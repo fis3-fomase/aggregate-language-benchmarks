@@ -36,6 +36,7 @@ data class TimingSample(
 data class MemoryOutput(
     @SerialName("retained_bytes") val retainedBytes: Long?,
     @SerialName("allocated_bytes") val allocatedBytes: Long?,
+    @SerialName("peak_rss_kib") val peakRssKib: Long?,
 ) : RunnerOutput
 
 /** Messages of the last round, one entry per device, serialized in the [wireFormat]. */

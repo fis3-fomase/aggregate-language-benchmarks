@@ -18,8 +18,8 @@ class JsonTest {
     @Test
     fun encodesMemoryOutput() =
         assertEquals(
-            """{"mode":"memory","retained_bytes":-12,"allocated_bytes":null}""",
-            MemoryOutput(retainedBytes = -12, allocatedBytes = null).toJson(),
+            """{"mode":"memory","retained_bytes":-12,"allocated_bytes":null,"peak_rss_kib":4096}""",
+            MemoryOutput(retainedBytes = -12, allocatedBytes = null, peakRssKib = 4_096).toJson(),
         )
 
     @Test
