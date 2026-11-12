@@ -44,7 +44,9 @@ The MicroPython unix port is built from source:
 ## Measurements
 
 The network calls `phyelds.vm.rounds.run_round` once per device and round and hands the
-outboxes over in memory: no serialization happens while timing.
+outboxes over in memory: no serialization happens while timing. It reuses one engine for
+the sequential device calls, passing each device's previous state explicitly. Resetting
+the network creates a fresh engine; state and outboxes remain double-buffered snapshots.
 
 | Probe | CPython | MicroPython |
 |---|---|---|

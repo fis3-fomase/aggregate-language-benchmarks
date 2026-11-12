@@ -23,3 +23,14 @@ def test_checksum_skips_infinite_results() -> None:
     network = experiment("gradient").network()
 
     assert network.step() == 0.0
+
+
+def test_a_step_does_not_mutate_messages_from_the_previous_round() -> None:
+    network = experiment("gradient").network()
+    network.step()
+    messages = [network.outbox(device) for device in range(NODES)]
+    snapshots = [message.copy() for message in messages]
+
+    network.step()
+
+    assert messages == snapshots
