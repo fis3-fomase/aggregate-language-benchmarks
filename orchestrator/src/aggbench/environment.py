@@ -5,12 +5,15 @@ from __future__ import annotations
 import os
 import platform
 import subprocess
+from collections.abc import Mapping
 from pathlib import Path
 from typing import Any
 
 CPUINFO = Path("/proc/cpuinfo")
 CONTAINER_MARKERS = (Path("/.dockerenv"), Path("/run/.containerenv"))
 BYTES_PER_GIB = 1024**3
+COMMIT_ENV = "AGGBENCH_COMMIT"
+"""Revision of the sources, for images built without git metadata."""
 
 
 def cpu_model(cpuinfo: str) -> str:
@@ -42,7 +45,7 @@ def _memory_gib() -> float | None:
         return None
 
 
-def host_environment(root: Path) -> dict[str, Any]:
+def host_environment(root: Path, environ: Mapping[str, str]) -> dict[str, Any]:
     cpuinfo = CPUINFO.read_text(encoding="utf-8", errors="ignore") if CPUINFO.is_file() else ""
     return {
         "cpu": cpu_model(cpuinfo) if cpuinfo else platform.processor() or "unknown",
@@ -51,6 +54,6 @@ def host_environment(root: Path) -> dict[str, Any]:
         "memory_gib": _memory_gib(),
         "os": platform.platform(),
         "arch": platform.machine(),
-        "commit": _git_commit(root),
+        "commit": environ.get(COMMIT_ENV) or _git_commit(root),
         "in_container": any(marker.exists() for marker in CONTAINER_MARKERS),
     }

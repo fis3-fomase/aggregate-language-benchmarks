@@ -16,7 +16,7 @@ def test_cpu_model_is_unknown_without_model_name() -> None:
 
 
 def test_host_environment_describes_the_machine(tmp_path: Path) -> None:
-    environment = host_environment(tmp_path)
+    environment = host_environment(tmp_path, {})
     assert set(environment) == {
         "cpu", "cpus_logical", "cpu_affinity", "memory_gib", "os", "arch", "commit",
         "in_container",
@@ -27,4 +27,9 @@ def test_host_environment_describes_the_machine(tmp_path: Path) -> None:
 
 def test_commit_of_this_repository_is_recorded() -> None:
     root = Path(__file__).resolve().parents[2]
-    assert host_environment(root)["commit"] != "unknown"
+    assert host_environment(root, {})["commit"] != "unknown"
+
+
+def test_commit_can_be_injected_where_git_metadata_is_absent(tmp_path: Path) -> None:
+    environment = host_environment(tmp_path, {"AGGBENCH_COMMIT": "1a2b3c4"})
+    assert environment["commit"] == "1a2b3c4"

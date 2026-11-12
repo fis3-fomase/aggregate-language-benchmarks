@@ -112,7 +112,9 @@ def cmd_run(args: argparse.Namespace) -> int:
         target.language.name: framework_version(workspace.root, target.language.version_source)
         for target in targets
     }
-    run = RunInfo.start(suite.name, host_environment(workspace.root), dt.datetime.now(dt.UTC))
+    run = RunInfo.start(
+        suite.name, host_environment(workspace.root, os.environ), dt.datetime.now(dt.UTC)
+    )
     output = Path(args.output) if args.output else workspace.results_dir / f"{run.run_id}.jsonl"
     with tempfile.TemporaryDirectory(prefix="aggbench-") as work_dir:
         written = run_campaign(
