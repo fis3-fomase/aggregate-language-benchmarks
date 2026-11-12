@@ -61,7 +61,7 @@ RUN git clone --depth 1 --branch "${MICROPYTHON_VERSION}" \
     && make -C /tmp/micropython/ports/unix -j"$(nproc)" \
     && install -D /tmp/micropython/ports/unix/build-standard/micropython /out/bin/micropython
 
-# --- JVM languages: Scala (ScaFi 2, ScaFi 3) ------------------------------------------
+# --- JVM languages: Kotlin (Collektive), Scala (ScaFi 2, ScaFi 3) ----------------------
 FROM docker.io/library/eclipse-temurin:${TEMURIN_VERSION}-jdk-noble AS jvm
 ARG SBT_VERSION
 RUN apt-get update \
@@ -71,6 +71,8 @@ RUN mkdir -p /opt/sbt \
     && curl -fsSL "https://github.com/sbt/sbt/releases/download/v${SBT_VERSION}/sbt-${SBT_VERSION}.tgz" \
         | tar -xz --strip-components=1 -C /opt/sbt
 ENV PATH=/opt/sbt/bin:$PATH
+COPY runners/collektive /src/runners/collektive
+RUN /src/runners/collektive/build.sh /out/collektive
 COPY runners/scafi2 /src/runners/scafi2
 RUN /src/runners/scafi2/build.sh /out/scafi2
 COPY runners/scafi3 /src/runners/scafi3
@@ -95,6 +97,7 @@ COPY --from=phyelds /out/bin/micropython /usr/local/bin/micropython
 COPY --from=phyelds /out/phyelds /opt/aggbench/build/phyelds
 COPY --from=yaair /out/yaair /opt/aggbench/build/yaair
 COPY --from=fcpp /out/fcpp /opt/aggbench/build/fcpp
+COPY --from=jvm /out/collektive /opt/aggbench/build/collektive
 COPY --from=jvm /out/scafi2 /opt/aggbench/build/scafi2
 COPY --from=jvm /out/scafi3 /opt/aggbench/build/scafi3
 
