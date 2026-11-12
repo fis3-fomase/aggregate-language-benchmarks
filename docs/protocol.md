@@ -174,7 +174,7 @@ language.
 | Metric | Definition | Why |
 |---|---|---|
 | `wall_ns_per_node_round` | wall time of R rounds / (N·R), over M samples: median, IQR, p95, min, max | **Primary metric**. Per node-round normalisation makes points with different N, R comparable and maps directly to "cost of one device round". The median is robust to GC pauses and interrupts; the IQR shows stability; p95 shows tails. |
-| `cpu_ns_per_node_round` | process CPU time, same normalisation | CPU > wall reveals background threads (JIT, concurrent GC); wall > CPU reveals waiting. `null` when the platform cannot measure it (never replaced by wall time). |
+| `cpu_ns_per_node_round` | CPU time of the thread running the rounds, same normalisation | `wall − cpu` is the time the benchmark thread did not run: preemption by JIT/GC threads or stop-the-world pauses (on a pinned core), or other processes. Thread time is used because process-wide counters are too coarse on some platforms (10 ms ticks on the JVM). `null` when not measurable (never replaced by wall time). |
 | `cold_round_ns_per_node` | first round of the process / N | Start-up cost: matters for short-lived processes, serverless and embedded devices; separates AOT from JIT targets. |
 | `node_rounds_per_second` | 10⁹ / median | The same information as throughput, easier to read. |
 | `peak_rss_mib` | kernel peak resident set of the child | Total footprint including the runtime itself — the deployability question for constrained devices. Measured externally, hence uniform for all runtimes. |

@@ -172,8 +172,10 @@ repeat M times:
 
 - Times are **integer nanoseconds for the whole window** (N nodes × R rounds): the
   orchestrator normalises them.
-- `wall()` is a monotonic clock. `cpu()` is the **process** CPU time (user + system);
-  if the platform cannot provide it, `cpu_ns` is `null` — never a copy of wall time.
+- `wall()` is a monotonic clock. `cpu()` is the CPU time (user + system) **of the thread
+  executing the rounds**, with sub-microsecond resolution; if the platform cannot provide
+  it, `cpu_ns` is `null` — never a copy of wall time. (Process-wide counters are not
+  allowed: on the JVM they advance in 10 ms ticks.)
 - The garbage collector MUST NOT be disabled or tuned by the runner.
 - The checksum MUST be printed: it keeps compilers from eliding the work.
 
@@ -226,7 +228,7 @@ Run `W` steps, then describe the messages produced in the last round, node by no
 | Probe | Must be | Examples |
 |---|---|---|
 | `wall()` | monotonic, ns | `System.nanoTime`, `process.hrtime.bigint`, `perf_counter_ns`, `steady_clock`, `Instant` |
-| `cpu()` | process CPU time, ns, or unavailable | `CLOCK_PROCESS_CPUTIME_ID`, `OperatingSystemMXBean`, `process.cpuUsage`, `process_time_ns` |
+| `cpu()` | CPU time of the measuring thread, ns, or unavailable | `CLOCK_THREAD_CPUTIME_ID`, `ThreadMXBean.getCurrentThreadCpuTime`, `process.threadCpuUsage`, `thread_time_ns` |
 | `collect_garbage()` | full collection, or no-op without GC | `System.gc`, `globalThis.gc` (`--expose-gc`), `gc.collect`, `GC.collect` |
 | `live_bytes()` | exact live heap bytes, or unavailable | used heap after GC, `heapUsed`, `tracemalloc`, `gc.mem_alloc`, counting allocator |
 | `allocated_bytes()` | exact cumulative allocation, or unavailable | `ThreadMXBean.getCurrentThreadAllocatedBytes`, counting allocator |
