@@ -93,6 +93,7 @@ export function rankedChart(spec: RankedSpec): SVGSVGElement | HTMLElement {
       tickFormat: tickFormat(spec.unit),
       ticks,
       nice: spec.scale === 'linear',
+      inset: DOT_RADIUS + RING_WIDTH,
     },
     y: { domain: rows.map((r) => r.id), axis: null, padding: 0.5 },
     color: { type: 'identity' },

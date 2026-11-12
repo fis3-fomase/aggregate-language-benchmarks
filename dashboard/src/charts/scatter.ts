@@ -10,6 +10,7 @@ import {
   RING_WIDTH,
   chartStyle,
   scaleOptions,
+  Y_TICK_SPACING,
   axisTicks,
   tickFormat,
   widest,
@@ -59,6 +60,7 @@ export function scatterChart(spec: ScatterSpec): SVGSVGElement | HTMLElement {
     spec.points.map((p) => p.y),
     spec.yUnit,
     spec.height,
+    Y_TICK_SPACING,
   );
   return Plot.plot({
     width: spec.width,

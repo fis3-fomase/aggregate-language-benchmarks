@@ -56,8 +56,13 @@ export function scaleOptions(type: ScaleType): { type: ScaleType; constant?: num
   return type === 'symlog' ? { type, constant: 1 } : { type };
 }
 
+/** Pixels between ticks: labels along x are wider than they are tall along y. */
+export const X_TICK_SPACING = 90;
+export const Y_TICK_SPACING = 50;
+
 /** Ticks to aim for along a value axis of the given length. */
-export const tickCount = (length: number): number => Math.max(2, Math.floor(length / 90));
+export const tickCount = (length: number, spacing: number = X_TICK_SPACING): number =>
+  Math.max(2, Math.floor(length / spacing));
 
 /** Plot `ticks` option: round values on log scales, a count on linear ones. */
 export function axisTicks(
@@ -65,13 +70,14 @@ export function axisTicks(
   values: readonly number[],
   unit: Unit | 'ratio',
   length: number,
+  spacing: number = X_TICK_SPACING,
 ): number | number[] {
-  if (type === 'linear' || values.length === 0) return tickCount(length);
+  if (type === 'linear' || values.length === 0) return tickCount(length, spacing);
   return logTicks(
     Math.min(...values),
     Math.max(...values),
     unit === 'ratio' ? 'count' : unit,
-    tickCount(length),
+    tickCount(length, spacing),
   );
 }
 

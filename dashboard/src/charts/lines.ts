@@ -9,6 +9,7 @@ import {
   LINE_WIDTH,
   MARGIN,
   RING_WIDTH,
+  Y_TICK_SPACING,
   axisTicks,
   chartStyle,
   scaleOptions,
@@ -111,6 +112,7 @@ export function lineChart(spec: LineSpec): SVGSVGElement | HTMLElement {
     spec.yDomain ?? allPoints.map((p) => p.y),
     spec.yUnit,
     spec.height,
+    Y_TICK_SPACING,
   );
   return Plot.plot({
     width: spec.width,
