@@ -21,7 +21,7 @@
   </summary>
   <div class="head">
     <div class="buttons">
-      <button type="button" onclick={() => picker?.click()}>Load .jsonl…</button>
+      <button class="primary" type="button" onclick={() => picker?.click()}>Load .jsonl…</button>
       {#if app.runs.length > 0}
         <button type="button" onclick={() => app.clear()}>Clear</button>
       {/if}
@@ -83,25 +83,6 @@
 </details>
 
 <style>
-  .panel[open] {
-    display: grid;
-    gap: 10px;
-  }
-
-  summary {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    gap: 8px;
-    cursor: pointer;
-    font-size: 0.85rem;
-  }
-
-  summary h2 {
-    font-size: 1.05rem;
-    margin-right: auto;
-  }
-
   .head {
     display: flex;
     justify-content: space-between;
@@ -120,7 +101,7 @@
     margin: 0;
     padding: 0;
     display: grid;
-    gap: 8px;
+    gap: 12px;
   }
 
   li {
@@ -143,12 +124,14 @@
 
   .run {
     display: grid;
-    font-size: 0.85rem;
+    font-size: 0.8rem;
+    gap: 4px;
     min-width: 0;
     overflow-wrap: anywhere;
   }
 
   .remove {
+    flex-shrink: 0;
     min-height: 26px;
     padding: 0 8px;
   }

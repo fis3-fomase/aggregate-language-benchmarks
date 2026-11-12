@@ -69,25 +69,6 @@
 </details>
 
 <style>
-  .panel[open] {
-    display: grid;
-    gap: 10px;
-  }
-
-  summary {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    gap: 8px;
-    cursor: pointer;
-    font-size: 0.85rem;
-  }
-
-  summary h2 {
-    font-size: 1.05rem;
-    margin-right: auto;
-  }
-
   .presets {
     display: flex;
     flex-wrap: wrap;
@@ -104,7 +85,7 @@
     border: none;
     border-top: 1px solid var(--grid);
     margin: 0;
-    padding: 8px 0 0;
+    padding: 12px 0 0;
     display: grid;
     gap: 2px;
   }
@@ -118,7 +99,8 @@
   }
 
   .language {
-    font-weight: 600;
+    font-weight: 650;
+    font-size: 0.85rem;
   }
 
   .toggles {
@@ -130,19 +112,24 @@
     font-size: 0.75rem;
     min-height: 26px;
     padding: 0 8px;
-  }
-
-  .toggles button:disabled {
-    opacity: 0.45;
-    cursor: default;
+    border: none;
+    background: transparent;
+    color: var(--ink-secondary);
   }
 
   label {
     display: flex;
     align-items: center;
     gap: 8px;
-    min-height: 32px;
+    min-height: 40px;
     font-size: 0.9rem;
+    cursor: pointer;
+    padding: 4px;
+    border-radius: 4px;
+  }
+
+  label:hover {
+    background: var(--neutral);
   }
 
   .name {

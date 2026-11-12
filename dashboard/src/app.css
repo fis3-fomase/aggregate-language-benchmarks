@@ -111,6 +111,46 @@ input[type='search'] {
   min-width: 0;
 }
 
+.panel {
+  padding: 16px;
+}
+
+.panel > :not(summary):not(input) {
+  margin-top: 16px;
+}
+
+.panel > summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  cursor: pointer;
+  font-size: 0.8rem;
+  list-style: none;
+}
+
+.panel > summary::-webkit-details-marker {
+  display: none;
+}
+
+.panel > summary::after {
+  content: '';
+  width: 7px;
+  height: 7px;
+  margin-left: auto;
+  border-right: 1.5px solid var(--ink-muted);
+  border-bottom: 1.5px solid var(--ink-muted);
+  transform: translateY(-2px) rotate(45deg);
+}
+
+.panel[open] > summary::after {
+  transform: translateY(2px) rotate(225deg);
+}
+
+.panel > summary h2 {
+  font-size: 0.95rem;
+}
+
 .muted {
   color: var(--ink-muted);
 }

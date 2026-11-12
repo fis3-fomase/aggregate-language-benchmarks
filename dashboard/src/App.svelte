@@ -14,13 +14,55 @@
   import ScalingView from './views/ScalingView.svelte';
 
   const VIEWS = [
-    { id: 'compare', label: 'Compare', component: CompareView },
-    { id: 'overview', label: 'Overview', component: OverviewView },
-    { id: 'scaling', label: 'Scaling', component: ScalingView },
-    { id: 'platforms', label: 'Platforms', component: PlatformsView },
-    { id: 'memory', label: 'Memory & communication', component: MemoryView },
-    { id: 'data', label: 'Data', component: DataView },
-  ] as const satisfies readonly { id: ViewId; label: string; component: unknown }[];
+    {
+      id: 'compare',
+      label: 'Compare',
+      title: 'Compare targets',
+      description: 'One workload. Every runtime. See how the selected targets stack up.',
+      component: CompareView,
+    },
+    {
+      id: 'overview',
+      label: 'Overview',
+      title: 'The benchmark landscape',
+      description: 'Explore workload rankings and the trade-offs between speed and consumption.',
+      component: OverviewView,
+    },
+    {
+      id: 'scaling',
+      label: 'Scaling',
+      title: 'Performance at scale',
+      description: 'Follow each runtime as workload parameters and network size grow.',
+      component: ScalingView,
+    },
+    {
+      id: 'platforms',
+      label: 'Platforms',
+      title: 'One language, different runtimes',
+      description: 'Compare backends side by side, from the first cold round to steady state.',
+      component: PlatformsView,
+    },
+    {
+      id: 'memory',
+      label: 'Memory & communication',
+      title: 'Beyond execution time',
+      description: 'Inspect memory footprints, allocation, and the cost of exchanging state.',
+      component: MemoryView,
+    },
+    {
+      id: 'data',
+      label: 'Data',
+      title: 'Behind the benchmarks',
+      description: 'Inspect every measurement and export the data behind your comparisons.',
+      component: DataView,
+    },
+  ] as const satisfies readonly {
+    id: ViewId;
+    label: string;
+    title: string;
+    description: string;
+    component: unknown;
+  }[];
 
   const app = new AppStore();
   const theme = new ThemeStore();
@@ -52,29 +94,49 @@
   ondrop={drop}
 />
 
-<Header />
+<a
+  class="skip-link"
+  href="#main-content"
+  onclick={(event) => {
+    event.preventDefault();
+    document.getElementById('main-content')?.focus();
+  }}>Skip to results</a
+>
+<Header views={VIEWS} current={current.id} />
 <div class="layout">
   <aside aria-label="Data and target selection">
+    <div class="selection-heading">
+      <h2>Explore results</h2>
+      <p class="muted">Choose your runs and targets.</p>
+    </div>
     <DataPanel />
     {#if app.catalogue.targets.length > 0}<TargetPicker />{/if}
   </aside>
-  <main>
-    <nav aria-label="Views">
-      {#each VIEWS as view (view.id)}
-        <button
-          type="button"
-          aria-current={view.id === current.id ? 'page' : undefined}
-          onclick={() => app.update({ view: view.id })}>{view.label}</button
+  <main id="main-content" tabindex="-1">
+    <div class="view-heading">
+      <div>
+        <h2>{current.title}</h2>
+        <p class="secondary">{current.description}</p>
+      </div>
+      {#if app.catalogue.targets.length > 0}
+        <span class="selection-count"
+          >{app.selection.size} / {app.catalogue.targets.length} targets</span
         >
-      {/each}
-    </nav>
+      {/if}
+    </div>
     {#if app.active.records.length === 0}
       <section class="card empty">
-        <h2>No measurements loaded</h2>
+        <svg width="40" height="40" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+          <path d="M20 27V9m-7 7 7-7 7 7M9 26v6h22v-6" stroke="currentColor" stroke-width="1.5" />
+        </svg>
+        <h3>{app.runs.length > 0 ? 'No active measurements' : 'Your results start here'}</h3>
         <p class="secondary">
-          Load one or more <code>.jsonl</code> results files with the button on the left, or drop them
-          anywhere on this page. Reports built by the orchestrator embed their results and open ready
-          to explore.
+          {#if app.runs.length > 0}
+            Enable a run in the Runs panel to explore its measurements.
+          {:else}
+            Load <code>.jsonl</code> results from the Runs panel, or drop your files anywhere on this
+            page to start comparing.
+          {/if}
         </p>
       </section>
     {:else}
@@ -89,9 +151,11 @@
 <style>
   .layout {
     display: grid;
-    grid-template-columns: 300px minmax(0, 1fr);
-    gap: var(--gap);
-    padding: 0 24px 32px;
+    grid-template-columns: 260px minmax(0, 1fr);
+    gap: 32px;
+    max-width: 1600px;
+    margin: 0 auto;
+    padding: 32px 28px 56px;
     align-items: start;
   }
 
@@ -99,8 +163,8 @@
     display: grid;
     gap: var(--gap);
     position: sticky;
-    top: 12px;
-    max-height: calc(100vh - 24px);
+    top: 24px;
+    max-height: calc(100vh - 48px);
     overflow-y: auto;
   }
 
@@ -110,25 +174,82 @@
     min-width: 0;
   }
 
-  nav {
+  .view-heading {
     display: flex;
     flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .view-heading h2 {
+    font-family: var(--serif);
+    font-size: 2rem;
+    font-weight: 400;
+    letter-spacing: -0.035em;
+    margin-bottom: 6px;
+  }
+
+  .view-heading p {
+    font-size: 0.9rem;
+  }
+
+  .selection-count {
+    padding: 5px 10px;
+    background: var(--neutral);
+    border-radius: 999px;
+    color: var(--ink-secondary);
+    font-size: 0.8rem;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .selection-heading {
+    display: grid;
     gap: 6px;
+    padding-top: 6px;
   }
 
-  nav button {
-    font-weight: 500;
-  }
-
-  nav button[aria-current='page'] {
-    background: var(--ink);
-    border-color: var(--ink);
-    color: var(--surface);
+  .selection-heading p {
+    font-size: 0.85rem;
   }
 
   .empty {
     display: grid;
-    gap: 8px;
+    gap: 16px;
+    padding: 56px 24px;
+    justify-items: center;
+    text-align: center;
+    border-style: dashed;
+  }
+
+  .empty svg {
+    color: var(--accent);
+  }
+
+  .empty h3 {
+    font-family: var(--serif);
+    font-size: 1.75rem;
+    font-weight: 400;
+  }
+
+  .empty p {
+    max-width: 420px;
+  }
+
+  .skip-link {
+    position: absolute;
+    left: 16px;
+    top: -80px;
+    padding: 10px 16px;
+    border-radius: 6px;
+    background: var(--ink);
+    color: var(--surface);
+    z-index: 20;
+  }
+
+  .skip-link:focus {
+    top: 12px;
   }
 
   .drop {
@@ -145,7 +266,8 @@
   @media (max-width: 960px) {
     .layout {
       grid-template-columns: minmax(0, 1fr);
-      padding: 0 16px 24px;
+      padding: 24px 16px 40px;
+      gap: 24px;
     }
 
     aside {
