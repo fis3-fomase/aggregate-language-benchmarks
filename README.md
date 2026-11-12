@@ -13,6 +13,8 @@ oracle, and is measured in isolated processes for time, memory and communication
   rationale, statistics, threats to validity).
 - [`docs/runner-contract.md`](docs/runner-contract.md) — what a language runner must
   implement to be comparable.
+- [`docs/publication.md`](docs/publication.md) — local campaigns, GitHub Pages publication and
+  reviewing runtime updates.
 
 ## Quick start (Podman or Docker)
 
@@ -29,6 +31,18 @@ Results land in `results/<suite>-<timestamp>.jsonl` with a report folder next to
 (`summary.csv`, `summary.md`, `summary.tex`, `dashboard.html`). The dashboard is a single
 self-contained HTML file: it can be opened from disk and accepts more `.jsonl` files by
 drag and drop.
+
+Benchmark campaigns run locally. GitHub Actions runs tests, builds and semantic conformance checks;
+it never measures performance or publishes new benchmark results automatically. After installing
+the local dashboard dependencies with `npm --prefix dashboard ci`, publish selected measurements:
+
+```bash
+./bench publish results/full-<timestamp>.jsonl --prepare-only  # preview results/site/index.html
+./bench publish results/full-<timestamp>.jsonl                 # build locally, push gh-pages
+```
+
+GitHub Pages serves the `gh-pages` branch. Runtime and framework updates arrive as Renovate PRs
+without automatic merging; rerun them on the reference machine before merging and publishing.
 
 ## Targets
 

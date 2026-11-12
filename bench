@@ -7,6 +7,7 @@
 #   ./bench run [--cpuset 2] [--suite smoke] [aggbench run options]
 #   ./bench report results/<run>.jsonl -o results/<dir>
 #   ./bench dashboard [--port 8080]        bundle and serve the dashboard
+#   ./bench publish results/<run>.jsonl   build locally and push the page to GitHub Pages
 #   ./bench shell                          interactive shell in the image
 set -eu
 
@@ -47,13 +48,17 @@ run_container() {
 }
 
 usage() {
-    sed -n '2,11p' "$0" | sed 's/^# \{0,1\}//'
+    sed -n '2,12p' "$0" | sed 's/^# \{0,1\}//'
 }
 
 COMMAND=${1:-help}
 [ $# -gt 0 ] && shift
 
 case "$COMMAND" in
+    publish)
+        export AGGBENCH_ROOT="$ROOT"
+        exec uv run --project "$ROOT/orchestrator" aggbench publish "$@"
+        ;;
     build)
         revision=$(git -C "$ROOT" describe --always --dirty 2>/dev/null || echo unknown)
         exec "$(detect_engine)" build --file "$ROOT/Containerfile" --tag "$IMAGE" \

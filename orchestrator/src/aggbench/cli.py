@@ -8,6 +8,7 @@ import datetime as dt
 import functools
 import http.server
 import os
+import subprocess
 import sys
 import tempfile
 from collections.abc import Callable, Sequence
@@ -17,6 +18,7 @@ from pathlib import Path
 from aggbench.campaign import Progress, run_campaign
 from aggbench.conformance import conformance_cases, load_cases, stale_fixtures, write_fixtures
 from aggbench.environment import host_environment
+from aggbench.publication import git, prepare_site, publish_site
 from aggbench.records import RunInfo
 from aggbench.report.dashboard import write_dashboard
 from aggbench.report.generate import generate_report
@@ -176,6 +178,25 @@ def cmd_conformance(args: argparse.Namespace) -> int:
     return EXIT_OK
 
 
+def cmd_publish(args: argparse.Namespace) -> int:
+    workspace = _workspace()
+    inputs = [Path(path).resolve() for path in args.inputs]
+    for path in inputs:
+        if not path.is_file():
+            raise UsageError(f"results file does not exist: {path}")
+    subprocess.run(
+        ["npm", "--prefix", str(workspace.root / "dashboard"), "run", "build"], check=True
+    )
+    directory = Path(args.output_dir) if args.output_dir else workspace.results_dir / "site"
+    revision = git(workspace.root, "describe", "--always", "--dirty", "--abbrev=40")
+    page = prepare_site(inputs, workspace.dashboard_template, directory, revision)
+    print(f"site prepared locally: {page}")
+    if not args.prepare_only:
+        publish_site(workspace.root, directory, args.remote)
+        print(f"published to {args.remote}/gh-pages")
+    return EXIT_OK
+
+
 def _add_selection(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--targets", nargs="+", metavar="ID", help="target ids to include")
     parser.add_argument("--languages", nargs="+", metavar="NAME", help="languages to include")
@@ -222,6 +243,18 @@ def build_parser() -> argparse.ArgumentParser:
     dashboard_parser.add_argument("--host", default="127.0.0.1")
     dashboard_parser.add_argument("--port", type=int, default=8080)
 
+    publish_parser = command(
+        "publish", cmd_publish, "build and publish local results to GitHub Pages"
+    )
+    publish_parser.add_argument(
+        "inputs", nargs="+", help="explicit results .jsonl files to publish"
+    )
+    publish_parser.add_argument(
+        "-o", "--output-dir", help="local site directory (default: results/site)"
+    )
+    publish_parser.add_argument("--remote", default="origin", help="Git remote (default: origin)")
+    publish_parser.add_argument("--prepare-only", action="store_true", help="build without pushing")
+
     conformance_parser = command(
         "conformance", cmd_conformance, "regenerate the golden conformance fixtures"
     )
@@ -238,6 +271,11 @@ def main(argv: Sequence[str] | None = None) -> int:
     except (UsageError, FileNotFoundError, ValueError) as error:
         _err(f"aggbench: {error}")
         return EXIT_USAGE
+    except subprocess.CalledProcessError as error:
+        _err(f"aggbench: command failed: {error.cmd[0]}")
+        if error.stderr:
+            _err(error.stderr.strip())
+        return EXIT_FAILURE
     return exit_code
 
 

@@ -7,6 +7,11 @@ plus a report directory with the same name (`summary.csv`, `summary.md`, `summar
 
 Raw runs are not versioned. Curated reference runs can be committed under `baselines/`.
 
+`./bench publish <results.jsonl>...` builds the dashboard locally and publishes only the selected
+measurements to the `gh-pages` branch. Use `--prepare-only` to inspect `results/site/index.html`
+without pushing. The site includes the raw snapshot, summaries and `publication.json` provenance;
+unselected runs and other files in this directory stay local. See [publication](../docs/publication.md).
+
 ## Baselines
 
 | File | Suite | Where | Notes |
