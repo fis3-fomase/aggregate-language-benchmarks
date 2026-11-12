@@ -23,6 +23,14 @@ ARG MICROPYTHON_VERSION=v1.29.0
 FROM ghcr.io/astral-sh/uv:${UV_VERSION} AS uv
 FROM docker.io/library/node:${NODE_VERSION}-bookworm-slim AS node
 
+# --- Dashboard: single self-contained HTML page -----------------------------------------
+FROM node AS dashboard
+WORKDIR /src/dashboard
+COPY dashboard/package.json dashboard/package-lock.json ./
+RUN npm ci
+COPY dashboard ./
+RUN npm run build
+
 # --- YAAIR: native and WASI builds ----------------------------------------------------
 FROM docker.io/library/rust:${RUST_VERSION} AS yaair
 RUN rustup target add wasm32-wasip1
@@ -110,6 +118,7 @@ COPY targets.toml /workspace/
 COPY suites /workspace/suites
 COPY spec /workspace/spec
 COPY runners /workspace/runners
+COPY --from=dashboard /src/dashboard/dist/index.html /workspace/dashboard/dist/index.html
 
 ARG GIT_COMMIT=unknown
 ENV PATH=/opt/aggbench-venv/bin:$PATH \
