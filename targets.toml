@@ -12,6 +12,9 @@
 # Every JVM target uses the same heap bounds and an explicit G1 collector: the JVM would
 # otherwise pick SerialGC when the container is pinned to a single CPU. Node.js targets
 # need --expose-gc so that runners can collect garbage between repetitions.
+# Wasmtime compiles modules when it loads them: its cache (hidden state under ~/.cache) and
+# parallel compilation (one thread per visible CPU) are disabled so that every process
+# pays the same, deterministic start-up and footprint.
 
 # --- Languages ----------------------------------------------------------------------
 
@@ -170,7 +173,7 @@ timing_includes_serialization = true
 language = "yaair"
 runtime = "wasm"
 display_name = "YAAIR (WASI, Wasmtime)"
-command = ["{WASMTIME}", "run", "--dir=/", "{BUILD_DIR}/yaair/yaair.wasm"]
-memory_command = ["{WASMTIME}", "run", "--dir=/", "{BUILD_DIR}/yaair/yaair-memory.wasm"]
+command = ["{WASMTIME}", "run", "-C", "cache=n", "-C", "parallel-compilation=n", "--dir=/", "{BUILD_DIR}/yaair/yaair.wasm"]
+memory_command = ["{WASMTIME}", "run", "-C", "cache=n", "-C", "parallel-compilation=n", "--dir=/", "{BUILD_DIR}/yaair/yaair-memory.wasm"]
 artifacts = ["{BUILD_DIR}/yaair/yaair.wasm", "{BUILD_DIR}/yaair/yaair-memory.wasm"]
 timing_includes_serialization = true

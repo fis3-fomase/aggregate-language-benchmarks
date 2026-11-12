@@ -221,6 +221,8 @@ Metrics considered and **rejected**:
 | Serialization forced in timing (YAAIR) | Flag in `targets.toml` and in records. |
 | Unobservable quantities (hashed paths in FCPP, no allocation counter on V8/CPython) | Reported as `null`, never estimated. |
 | Node.js needs `--expose-gc` to collect between repetitions | Part of the target command line, identical for every JS target. |
+| Peak RSS of managed runtimes depends on the visible CPUs (GC, JIT and compiler threads) | Campaigns run on a fixed `--cpuset`; compare only runs with the same one (the affinity is in every record). |
+| Hidden runtime state (Wasmtime's compilation cache) | Disabled in the target command line, together with parallel compilation. |
 | Container overhead | CPU-bound single-threaded workload; RSS is per-process. |
 
 ## 11. Reproducibility and updates
