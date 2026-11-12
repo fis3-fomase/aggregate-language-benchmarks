@@ -8,8 +8,9 @@
   const shortDate = (iso: string) => iso.slice(0, 16).replace('T', ' ');
 
   async function pick(event: Event & { currentTarget: HTMLInputElement }) {
-    await app.loadFiles(event.currentTarget.files ?? []);
-    event.currentTarget.value = '';
+    const input = event.currentTarget;
+    await app.loadFiles(input.files ?? []);
+    input.value = '';
   }
 </script>
 
