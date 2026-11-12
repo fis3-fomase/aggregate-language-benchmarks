@@ -51,18 +51,46 @@
       onchange={(id) => app.update({ paretoMetric: id })}
     />
   </div>
+  {#if pareto && point}
+    <ParetoCard {pareto} y={app.url.paretoMetric} {point} />
+  {/if}
   {#if matrix.columns.length > 0}
-    <HeatmapCard {matrix} {metric} />
     <RankedCard
       title="Geometric-mean ranking · {metric.label}"
       subtitle="Geometric mean of the medians over the canonical workloads; targets missing a workload have no mean. Each row reads mean · slowdown vs best."
       rows={ranking}
       {metric}
     />
+    <details class="workloads">
+      <summary>
+        <span>Detailed workload matrix</span>
+        <span class="secondary"
+          >{matrix.rows.length} targets × {matrix.columns.length} workloads</span
+        >
+      </summary>
+      <HeatmapCard {matrix} {metric} />
+    </details>
   {:else}
     <p class="card muted">The loaded runs contain no canonical workloads.</p>
   {/if}
-  {#if pareto && point}
-    <ParetoCard {pareto} y={app.url.paretoMetric} {point} />
-  {/if}
 </div>
+
+<style>
+  summary {
+    padding: 16px 20px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    cursor: pointer;
+    font-weight: 500;
+  }
+
+  summary .secondary {
+    font-size: 0.85rem;
+    font-weight: 400;
+    margin-left: 12px;
+  }
+
+  .workloads[open] summary {
+    margin-bottom: 16px;
+  }
+</style>

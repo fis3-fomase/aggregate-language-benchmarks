@@ -40,7 +40,7 @@ export interface ScatterSpec {
 }
 
 /** Keeps points off the axes. */
-const INSET = 10;
+const INSET = 18;
 
 export function scatterChart(spec: ScatterSpec): SVGSVGElement | HTMLElement {
   const { theme } = spec;
@@ -93,21 +93,31 @@ export function scatterChart(spec: ScatterSpec): SVGSVGElement | HTMLElement {
       Plot.line(frontier, {
         x: 'x',
         y: 'y',
-        stroke: theme.tokens.inkMuted,
-        strokeWidth: 1.5,
+        stroke: theme.tokens.surface,
+        strokeWidth: 8,
         curve: 'step-after',
       }),
-      ...spec.points.map((p) =>
-        Plot.dot([p], {
-          x: 'x',
-          y: 'y',
-          r: DOT_RADIUS + 1,
-          symbol: p.style.symbol,
-          fill: p.style.color,
-          stroke: theme.tokens.surface,
-          strokeWidth: RING_WIDTH,
-        }),
-      ),
+      Plot.line(frontier, {
+        x: 'x',
+        y: 'y',
+        stroke: theme.tokens.accent,
+        strokeWidth: 3,
+        curve: 'step-after',
+      }),
+      ...[...spec.points]
+        .sort((a, b) => Number(a.onFrontier) - Number(b.onFrontier))
+        .map((p) =>
+          Plot.dot([p], {
+            x: 'x',
+            y: 'y',
+            r: p.onFrontier ? DOT_RADIUS + 3 : DOT_RADIUS,
+            symbol: p.style.symbol,
+            fill: p.style.color,
+            fillOpacity: p.onFrontier ? 1 : 0.45,
+            stroke: p.onFrontier ? theme.tokens.accent : theme.tokens.surface,
+            strokeWidth: p.onFrontier ? 3 : RING_WIDTH,
+          }),
+        ),
       Plot.tip(spec.points, Plot.pointer({ x: 'x', y: 'y', title: 'tooltip' })),
     ],
   });

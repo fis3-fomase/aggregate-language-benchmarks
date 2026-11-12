@@ -5,9 +5,11 @@
   import { formatReading, valueOf, type MetricDefinition } from '../lib/metrics';
   import { resolveScale, type ScaleChoice } from '../lib/scale';
   import { formatRatio, formatValue } from '../lib/units';
-  import { useTheme } from '../state/context';
+  import type { RankedStyle } from '../lib/urlState';
+  import { useApp, useTheme } from '../state/context';
   import ChartCard from './ChartCard.svelte';
   import PlotHost from './PlotHost.svelte';
+  import Segmented from './Segmented.svelte';
 
   let {
     title,
@@ -29,7 +31,9 @@
     ratioLabel?: string;
   } = $props();
 
+  const app = useApp();
   const theme = useTheme();
+  const display = $derived(scale === 'log' ? 'dots' : app.url.rankedStyle);
   const baselineValue = $derived(baseline ? valueOf(baseline.reading) : null);
   const chartRows = $derived(
     rankedRows(rows, { metric, mode: theme.mode, relative, baselineValue, ratioLabel }),
@@ -37,6 +41,7 @@
   const values = $derived(
     chartRows.flatMap((r) => [r.value, r.low, r.high]).filter((v): v is number => v != null),
   );
+  const chartScale = $derived(display === 'bars' ? 'linear' : resolveScale(values, scale));
   const axisLabel = $derived(
     relative ? `Slowdown vs ${ratioLabel} (×)` : `${metric.label} (${metric.unitLabel})`,
   );
@@ -44,7 +49,8 @@
     rankedChart({
       rows: chartRows,
       unit: relative ? 'ratio' : metric.unit,
-      scale: resolveScale(values, scale),
+      scale: chartScale,
+      display,
       label: axisLabel,
       reference: relative ? 1 : (baselineValue ?? undefined),
       width,
@@ -52,10 +58,35 @@
     });
   const spread = (row: CompareRow) =>
     row.reading.kind === 'value' && row.reading.spread ? row.reading.spread : null;
+
+  function setDisplay(value: RankedStyle) {
+    app.update({
+      rankedStyle: value,
+      ...(value === 'bars' && scale === 'log' ? { valueScale: 'linear' } : {}),
+    });
+  }
 </script>
 
 <!-- Every row is labelled with its target, so the chart needs no colour legend. -->
 <ChartCard {title} {subtitle}>
+  {#snippet controls()}
+    <div class="chart-controls">
+      <Segmented
+        label="Chart"
+        value={display}
+        options={[
+          { value: 'bars', label: 'Bars' },
+          { value: 'dots', label: 'Dots' },
+        ]}
+        onchange={setDisplay}
+      />
+      <p class="secondary">
+        {display === 'bars'
+          ? 'Bars start at zero. Use dots to compare values on a log scale.'
+          : `${chartScale === 'linear' ? 'Linear' : chartScale === 'log' ? 'Logarithmic' : 'Symmetric log'} scale. Whiskers show the interquartile range.`}
+      </p>
+    </div>
+  {/snippet}
   {#if rows.length === 0}
     <p class="muted">No targets selected.</p>
   {:else}
@@ -93,3 +124,17 @@
     </table>
   {/snippet}
 </ChartCard>
+
+<style>
+  .chart-controls {
+    display: flex;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    gap: 12px 20px;
+  }
+
+  .chart-controls p {
+    font-size: 0.8rem;
+    padding-bottom: 8px;
+  }
+</style>

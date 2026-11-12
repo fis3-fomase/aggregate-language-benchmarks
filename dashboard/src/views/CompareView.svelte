@@ -74,7 +74,7 @@
     {/if}
     <RankedCard
       title="{metric.label} · {point.label}"
-      subtitle="{metric.description}, {metric.better} is better. Dots are medians over repetitions, whiskers span the interquartile range; each row reads value · slowdown vs {ratioLabel}."
+      subtitle="{metric.description}, {metric.better} is better. Bars and dots show medians; whiskers span the interquartile range. Each row reads value · slowdown vs {ratioLabel}."
       rows={comparison.rows}
       {metric}
       scale={app.url.valueScale}

@@ -4,6 +4,8 @@ import { SCALE_CHOICES, type ScaleChoice } from './scale';
 
 export const VIEW_IDS = ['compare', 'overview', 'scaling', 'platforms', 'memory', 'data'] as const;
 export type ViewId = (typeof VIEW_IDS)[number];
+export const RANKED_STYLES = ['bars', 'dots'] as const;
+export type RankedStyle = (typeof RANKED_STYLES)[number];
 
 export interface UrlState {
   readonly view: ViewId;
@@ -17,8 +19,10 @@ export interface UrlState {
   readonly baseline: string | null;
   readonly relative: boolean;
   readonly valueScale: ScaleChoice;
+  readonly rankedStyle: RankedStyle;
   readonly overviewMetric: MetricId;
   readonly paretoMetric: MetricId;
+  readonly frontierOnly: boolean;
   readonly axis: string | null;
   readonly sweep: string | null;
   readonly scalingMetric: MetricId;
@@ -39,14 +43,16 @@ export const DEFAULT_STATE: UrlState = {
   baseline: null,
   relative: false,
   valueScale: 'auto',
+  rankedStyle: 'bars',
   overviewMetric: 'wall',
   paretoMetric: 'rss',
+  frontierOnly: false,
   axis: null,
   sweep: null,
   scalingMetric: 'wall',
   xScale: 'auto',
   yScale: 'auto',
-  facet: false,
+  facet: true,
   platformPoint: null,
   memoryPoint: null,
   query: '',
@@ -93,8 +99,10 @@ const FIELDS: {
   baseline: ['b', optionalText],
   relative: ['rel', flag],
   valueScale: ['vs', scale],
+  rankedStyle: ['rs', oneOf(RANKED_STYLES)],
   overviewMetric: ['om', metric],
   paretoMetric: ['pm', metric],
+  frontierOnly: ['pf', flag],
   axis: ['ax', optionalText],
   sweep: ['sw', optionalText],
   scalingMetric: ['sm', metric],

@@ -1,8 +1,9 @@
-/** Ranked dot chart: one row per target, dot at the median, whisker over the interquartile range. */
+/** Ranked bars or dots, with one row per target and whiskers over the interquartile range. */
 import * as Plot from '@observablehq/plot';
 import type { ScaleType } from '../lib/scale';
 import type { SeriesStyle } from '../lib/series';
 import type { Unit } from '../lib/units';
+import type { RankedStyle } from '../lib/urlState';
 import {
   AXIS_BAND,
   DOT_RADIUS,
@@ -10,7 +11,6 @@ import {
   MARGIN,
   NARROW_WIDTH,
   RING_WIDTH,
-  ROW_HEIGHT,
   SMALL_FONT_SIZE,
   axisTicks,
   chartStyle,
@@ -36,6 +36,7 @@ export interface RankedSpec {
   readonly rows: readonly RankedRow[];
   readonly unit: Unit | 'ratio';
   readonly scale: ScaleType;
+  readonly display: RankedStyle;
   readonly label: string;
   /** Reference line, e.g. the baseline value or 1× in relative mode. */
   readonly reference?: number;
@@ -44,11 +45,14 @@ export interface RankedSpec {
 }
 
 /** On narrow screens the value moves under the row label, leaving the plot its width. */
-const NARROW_ROW_HEIGHT = 42;
+const ROW_HEIGHT = 42;
+const NARROW_ROW_HEIGHT = 56;
 const LABEL_OFFSET = 8;
+const MIN_PLOT_WIDTH = 120;
 
 export function rankedChart(spec: RankedSpec): SVGSVGElement | HTMLElement {
   const { rows, theme } = spec;
+  const bars = spec.display === 'bars';
   const narrow = spec.width < NARROW_WIDTH;
   const measured = rows.filter((r): r is RankedRow & { value: number } => r.value !== null);
   const missing = rows.filter((r) => r.value === null);
@@ -63,7 +67,8 @@ export function rankedChart(spec: RankedSpec): SVGSVGElement | HTMLElement {
         SMALL_FONT_SIZE,
       ) +
       2 * MARGIN;
-  const plotWidth = Math.max(spec.width - marginLeft - marginRight, 0);
+  const width = Math.max(spec.width, marginLeft + marginRight + MIN_PLOT_WIDTH);
+  const plotWidth = width - marginLeft - marginRight;
   const values = measured.flatMap((r) => [r.value, r.low ?? r.value, r.high ?? r.value]);
   const ticks = axisTicks(spec.scale, values, spec.unit, plotWidth);
   const label = (text: keyof RankedRow, dy: number, fontSize?: number, fill?: string) =>
@@ -78,7 +83,7 @@ export function rankedChart(spec: RankedSpec): SVGSVGElement | HTMLElement {
       fill,
     });
   return Plot.plot({
-    width: spec.width,
+    width,
     height: rows.length * (narrow ? NARROW_ROW_HEIGHT : ROW_HEIGHT) + AXIS_BAND,
     marginLeft,
     marginRight,
@@ -93,13 +98,24 @@ export function rankedChart(spec: RankedSpec): SVGSVGElement | HTMLElement {
       tickFormat: tickFormat(spec.unit),
       ticks,
       nice: spec.scale === 'linear',
+      zero: bars,
       inset: DOT_RADIUS + RING_WIDTH,
     },
-    y: { domain: rows.map((r) => r.id), axis: null, padding: 0.5 },
+    y: { domain: rows.map((r) => r.id), axis: null, padding: 0.35 },
     color: { type: 'identity' },
     marks: [
-      Plot.gridX({ stroke: theme.tokens.grid, strokeOpacity: 1, ticks }),
-      Plot.gridY({ stroke: theme.tokens.grid, strokeOpacity: 1 }),
+      Plot.gridX({ stroke: theme.tokens.grid, strokeOpacity: 1, strokeDasharray: '2,4', ticks }),
+      bars
+        ? Plot.barX(measured, {
+            x: 'value',
+            y: 'id',
+            fill: (r: RankedRow) => r.style.color,
+            fillOpacity: 0.65,
+            insetTop: 8,
+            insetBottom: 8,
+            rx: 3,
+          })
+        : null,
       spec.reference === undefined
         ? null
         : Plot.ruleX([spec.reference], { stroke: theme.tokens.inkMuted, strokeWidth: 1.5 }),

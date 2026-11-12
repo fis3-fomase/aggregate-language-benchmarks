@@ -17,8 +17,10 @@ describe('url state', () => {
       metric: 'alloc',
       baseline: 'fcpp/cpp-gcc',
       relative: true,
+      rankedStyle: 'dots',
+      frontierOnly: true,
       xScale: 'linear',
-      facet: true,
+      facet: false,
       query: 'gradient & co',
     };
     expect(decodeState(`#${encodeState(state)}`)).toEqual(state);
@@ -37,7 +39,7 @@ describe('url state', () => {
   });
 
   it('falls back to defaults for unknown or malformed values', () => {
-    const state = decodeState('#v=nowhere&m=speed&rel=maybe&xs=cubic&extra=1');
+    const state = decodeState('#v=nowhere&m=speed&rel=maybe&xs=cubic&rs=pie&pf=maybe&extra=1');
     expect(state).toEqual(DEFAULT_STATE);
   });
 });

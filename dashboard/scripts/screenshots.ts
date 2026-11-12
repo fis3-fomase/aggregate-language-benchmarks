@@ -64,6 +64,21 @@ async function main(results: string, outDir: string): Promise<void> {
         for (const label of await tabs.allTextContents()) {
           await tabs.getByText(label, { exact: true }).click();
           await capture(tab, `${slug(label)}-${viewport.name}-${colorScheme}`);
+          if (label === 'Compare') {
+            await tab.getByRole('button', { name: 'Dots', exact: true }).click();
+            await capture(tab, `compare-dots-${viewport.name}-${colorScheme}`);
+            await tab.getByRole('button', { name: 'Bars', exact: true }).click();
+          }
+          if (label === 'Overview') {
+            await tab.getByRole('button', { name: 'Pareto frontier only', exact: true }).click();
+            await capture(tab, `overview-frontier-${viewport.name}-${colorScheme}`);
+            await tab
+              .getByRole('group', { name: 'Show targets' })
+              .getByRole('button', { name: 'All targets', exact: true })
+              .click();
+            await tab.getByText('Detailed workload matrix', { exact: true }).click();
+            await capture(tab, `overview-matrix-${viewport.name}-${colorScheme}`);
+          }
         }
         await context.close();
       }

@@ -57,14 +57,16 @@ hidden. Lines that fail validation are skipped and listed with file and line num
 
 ## Views
 
-- **Compare**: one benchmark, experiment point and metric across the chosen targets; ranked dots with
-  interquartile whiskers, value and slowdown per row, baseline selector (best target or any target),
+- **Compare**: one benchmark, experiment point and metric across the chosen targets; ranked bars or
+  dots with interquartile whiskers, value and slowdown per row, baseline selector (best target or any target),
   values or slowdown on the axis, table twin.
-- **Overview**: headline numbers, target × workload heatmap (median and slowdown printed in every
-  cell, colour = slowdown vs. best on a log scale), geometric-mean ranking, speed vs. consumption
-  scatter with its Pareto frontier.
+- **Overview**: headline numbers, speed vs. consumption scatter with a highlighted Pareto frontier
+  and a frontier-only filter, printed values for optimal targets, geometric-mean ranking, and an
+  expandable target × workload heatmap (median and slowdown in every cell, colour = slowdown vs.
+  best on a log scale). The scatter also has a table of every target's values and frontier status.
 - **Scaling**: metric along the variable an axis sweeps, one line per target; log/linear on both
-  axes, legend toggles series, optional small multiples by language (other targets as grey context).
+  axes, legend toggles series, small multiples by language on a shared y scale by default, with an
+  option to show all targets on one chart.
 - **Platforms**: per language, its backends side by side: cold vs. warm dumbbell on a shared time axis
   and a metric × backend table.
 - **Memory & communication**: RSS, allocation, retained memory, packet and delivered bytes, export
@@ -105,8 +107,10 @@ scripts/        embed-data.ts, screenshots.ts (Node, run directly with type stri
 - **Missing values are shown, never dropped.** A `null` field reads
   `n/a — not measurable on <runtime>`, a failed mode `n/a — timing failed: <error>`, an absent
   record `n/a — no measurement at this point`, in charts, tables, CSV (`NA`) and LaTeX.
-- **Log scales by default for wide ranges** (max/min ≥ 20, symlog when zeros are present), with an
-  Auto/Log/Linear toggle; ticks fall on round values of the unit (1 µs, 10 µs; 1 KiB, 10 KiB).
+- **Bars start at zero on a linear scale.** Ranked charts also offer dots, with automatic log
+  scales for wide ranges (max/min ≥ 20, symlog when zeros are present). Choosing Log in Compare
+  switches to dots; choosing Bars switches back to linear. Ticks fall on round values of the unit
+  (1 µs, 10 µs; 1 KiB, 10 KiB).
 - **Identity is hue × shape**: hue by language from a colour-blind-checked palette (fixed order,
   never regenerated), marker and dash by backend; colours never change when the selection changes.
 - **Legends are HTML** and wrap; line-chart legends toggle series. Rows of ranked charts are

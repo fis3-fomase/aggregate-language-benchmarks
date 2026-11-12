@@ -10,6 +10,8 @@
     legend = [],
     hidden,
     onToggle,
+    collapseLegend = false,
+    controls,
     children,
     table,
     notes,
@@ -19,6 +21,8 @@
     legend?: readonly LegendEntry[];
     hidden?: ReadonlySet<string>;
     onToggle?: (id: string) => void;
+    collapseLegend?: boolean;
+    controls?: Snippet;
     children: Snippet;
     table?: Snippet;
     notes?: Snippet;
@@ -51,7 +55,15 @@
       <button type="button" onclick={() => downloadPng(exported(), title)}>PNG</button>
     </div>
   </header>
-  <Legend entries={legend} {hidden} {onToggle} />
+  {#if controls}{@render controls()}{/if}
+  {#if collapseLegend && legend.length > 1}
+    <details class="legend-panel">
+      <summary>Target legend ({legend.length})</summary>
+      <Legend entries={legend} {hidden} {onToggle} />
+    </details>
+  {:else}
+    <Legend entries={legend} {hidden} {onToggle} />
+  {/if}
   {@render children()}
   {#if notes}<div class="notes">{@render notes()}</div>{/if}
   {#if table && showTable}<div class="table-scroll twin">{@render table()}</div>{/if}
@@ -108,5 +120,18 @@
     max-height: 420px;
     border-top: 1px solid var(--border);
     padding-top: 12px;
+  }
+
+  .legend-panel {
+    font-size: 0.85rem;
+    color: var(--ink-secondary);
+  }
+
+  .legend-panel summary {
+    cursor: pointer;
+  }
+
+  .legend-panel[open] summary {
+    margin-bottom: 12px;
   }
 </style>

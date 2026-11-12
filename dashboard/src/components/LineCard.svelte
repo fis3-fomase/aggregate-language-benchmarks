@@ -10,6 +10,7 @@
   import ChartCard from './ChartCard.svelte';
   import MissingNotes from './MissingNotes.svelte';
   import PlotHost from './PlotHost.svelte';
+  import SeriesKey from './SeriesKey.svelte';
 
   let {
     title,
@@ -18,7 +19,7 @@
     metric,
     xScale = 'auto',
     yScale = 'auto',
-    facet = false,
+    facet = true,
     height = 420,
   }: {
     title: string;
@@ -86,7 +87,7 @@
 
   const render = (members: ReadonlySet<string> | null, chartHeight: number) => (width: number) =>
     lineChart({
-      series: members ? visible.map((s) => ({ ...s, context: !members.has(s.id) })) : visible,
+      series: members ? visible.filter((s) => members.has(s.id)) : visible,
       xs: scaling.xs,
       xLabel,
       xScale: resolveScale(scaling.xs, xScale),
@@ -109,6 +110,7 @@
   )}
   {hidden}
   onToggle={toggle}
+  collapseLegend={facet}
 >
   {#if visible.length === 0}
     <p class="muted">No series to show: select targets or re-enable them in the legend.</p>
@@ -116,7 +118,14 @@
     <div class="facets">
       {#each languages as language (language.id)}
         <div class="facet">
-          <h3>{language.name}</h3>
+          <h4>{language.name}</h4>
+          <div class="facet-key">
+            {#each scaling.series.filter((s) => language.targetIds.includes(s.target.id) && !hidden.has(s.target.id)) as s (s.target.id)}
+              <span
+                ><SeriesKey style={seriesStyle(s.target, theme.mode)} />{s.target.runtimeName}</span
+              >
+            {/each}
+          </div>
           <PlotHost
             render={render(new Set(language.targetIds), FACET_HEIGHT)}
             label="{title}, {language.name}"
@@ -155,13 +164,34 @@
 <style>
   .facets {
     display: grid;
-    gap: 12px;
+    gap: 24px;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
   }
 
-  h3 {
+  .facet {
+    min-width: 0;
+    border-top: 1px solid var(--border);
+    padding-top: 16px;
+  }
+
+  h4 {
+    margin: 0 0 10px;
     font-size: 0.9rem;
     font-weight: 600;
-    margin-bottom: 4px;
+  }
+
+  .facet-key {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 12px;
+    margin-bottom: 12px;
+    font-size: 0.8rem;
+    color: var(--ink-secondary);
+  }
+
+  .facet-key span {
+    display: inline-flex;
+    gap: 6px;
+    align-items: center;
   }
 </style>
