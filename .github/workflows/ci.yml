@@ -121,3 +121,32 @@ jobs:
           java-version: "21"
       - uses: gradle/actions/setup-gradle@v5
       - run: ./gradlew allTests ktlintCheck
+
+  container:
+    runs-on: ubuntu-24.04
+    needs: [orchestrator, phyelds, yaair, fcpp, collektive, scafi2, scafi3]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: Containerfile
+          load: true
+          tags: aggregate-language-benchmarks:ci
+          build-args: GIT_COMMIT=${{ github.sha }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+      - name: Every target honours the conformance fixtures
+        run: docker run --rm aggregate-language-benchmarks:ci verify --strict
+      - name: Reduced smoke campaign
+        run: |
+          mkdir -p results
+          docker run --rm --user "$(id -u):$(id -g)" --volume "$PWD/results:/workspace/results" \
+            aggregate-language-benchmarks:ci run --suite smoke --strict \
+            --warmup-rounds 2 --measure-rounds 3 --repetitions 2 \
+            --output /workspace/results/ci-smoke.jsonl
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ci-smoke
+          path: results/
