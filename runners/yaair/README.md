@@ -79,6 +79,7 @@ optional `alloc_counter`.
 | `cpu()` | `clock_gettime(CLOCK_THREAD_CPUTIME_ID)` | WASI `thread_cputime_id` clock; wasmtime does not implement it, so `cpu_ns` is `null` |
 | `collect_garbage()` | no-op (no GC) | no-op (no GC) |
 | `live_bytes()`, `allocated_bytes()` | counting allocator in the `*-memory` builds, else `null` | same |
+| `peak_rss_kib()` | `VmHWM` of `/proc/self/status` | the same file through the preopened `/`: the peak of the wasmtime process, compiler included |
 
 The counting allocator (feature `count-alloc`) wraps the system allocator with relaxed
 atomic counters; a reallocation counts as the allocation of the new size plus the release
