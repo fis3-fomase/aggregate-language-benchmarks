@@ -34,7 +34,7 @@ TEST_CASE("the cold round runs even without warm-up rounds") {
     CHECK(report.checksum == (1 + 4) * recording_network::step_checksum);
 }
 
-TEST_CASE("timing samples measure wall and process cpu time") {
+TEST_CASE("timing samples measure wall and thread cpu time") {
     auto const graph =
         fcpp_runner::load_topology(fcpp_runner::testing::topology_file("kreg_n16_k4_s7.json"));
     auto const factory = [&] {

@@ -13,7 +13,10 @@ add_executable(unit_tests
     topology_test.cpp
     workload_test.cpp
 )
-target_link_libraries(unit_tests PRIVATE fcpp_runner alloc_counter_disabled Catch2::Catch2WithMain)
+find_package(Threads REQUIRED)
+target_link_libraries(unit_tests PRIVATE
+    fcpp_runner alloc_counter_disabled Catch2::Catch2WithMain Threads::Threads
+)
 target_compile_definitions(unit_tests PRIVATE
     CONFORMANCE_DIR="${PROJECT_SOURCE_DIR}/../../spec/conformance"
 )

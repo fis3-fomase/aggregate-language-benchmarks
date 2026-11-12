@@ -18,7 +18,7 @@ std::int64_t wall_ns() {
 
 std::optional<std::int64_t> cpu_ns() {
     timespec time{};
-    if (clock_gettime(CLOCK_PROCESS_CPUTIME_ID, &time) != 0) {
+    if (clock_gettime(CLOCK_THREAD_CPUTIME_ID, &time) != 0) {
         return std::nullopt;
     }
     return (static_cast<std::int64_t>(time.tv_sec) * nanoseconds_per_second) + time.tv_nsec;
