@@ -55,7 +55,9 @@ COMMAND=${1:-help}
 
 case "$COMMAND" in
     build)
-        exec "$(detect_engine)" build --file "$ROOT/Containerfile" --tag "$IMAGE" "$@" "$ROOT"
+        revision=$(git -C "$ROOT" describe --always --dirty 2>/dev/null || echo unknown)
+        exec "$(detect_engine)" build --file "$ROOT/Containerfile" --tag "$IMAGE" \
+            --build-arg "GIT_COMMIT=$revision" "$@" "$ROOT"
         ;;
     shell)
         run_container --interactive --tty --entrypoint /bin/bash "$IMAGE"
