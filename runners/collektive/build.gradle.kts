@@ -1,6 +1,8 @@
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import org.jetbrains.kotlin.gradle.plugin.mpp.DisableCacheInKotlinVersion
 import org.jetbrains.kotlin.gradle.plugin.mpp.KotlinNativeCacheApi
+import org.jetbrains.kotlin.gradle.plugin.mpp.KotlinNativeTarget
+import org.jetbrains.kotlin.gradle.plugin.mpp.NativeBuildType
 import org.jetbrains.kotlin.gradle.targets.js.dsl.ExperimentalMainFunctionArgumentsDsl
 
 plugins {
@@ -12,7 +14,6 @@ plugins {
 
 val nativeTargetName = "linuxNative"
 val mainPackage = "aggbench.collektive"
-val artifactsDirectory = layout.buildDirectory.dir("runners")
 val specDirectory = layout.projectDirectory.dir("../../spec")
 
 val generateSpecLocation =
@@ -98,16 +99,33 @@ ktlint {
   }
 }
 
-tasks.register<Jar>("jvmFatJar") {
-  group = "build"
-  description = "Assembles the self-contained JVM runner."
-  archiveFileName = "collektive-jvm.jar"
-  destinationDirectory = artifactsDirectory
-  manifest {
-    attributes["Main-Class"] = "$mainPackage.MainKt"
+val jvmFatJar =
+  tasks.register<Jar>("jvmFatJar") {
+    group = "build"
+    description = "Assembles the self-contained JVM runner."
+    archiveFileName = "collektive-jvm.jar"
+    manifest {
+      attributes["Main-Class"] = "$mainPackage.MainKt"
+    }
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    exclude("module-info.class", "META-INF/versions/*/module-info.class", "META-INF/*.SF", "META-INF/*.DSA", "META-INF/*.RSA")
+    from(tasks.named<Jar>("jvmJar").map { jar -> zipTree(jar.archiveFile) })
+    from(configurations.named("jvmRuntimeClasspath").map { classpath -> classpath.map(::zipTree) })
   }
-  duplicatesStrategy = DuplicatesStrategy.EXCLUDE
-  exclude("module-info.class", "META-INF/versions/*/module-info.class", "META-INF/*.SF", "META-INF/*.DSA", "META-INF/*.RSA")
-  from(tasks.named<Jar>("jvmJar").map { jar -> zipTree(jar.archiveFile) })
-  from(configurations.named("jvmRuntimeClasspath").map { classpath -> classpath.map(::zipTree) })
+
+tasks.register<Sync>("assembleRunners") {
+  group = "build"
+  description = "Collects the JVM, Node.js and native runners under build/runners."
+  into(layout.buildDirectory.dir("runners"))
+  from(jvmFatJar)
+  from(tasks.named("jsProductionExecutableCompileSync")) {
+    include("*.js")
+    into("js")
+  }
+  from(
+    kotlin.targets
+      .named<KotlinNativeTarget>(nativeTargetName)
+      .flatMap { target -> target.binaries.getExecutable(NativeBuildType.RELEASE).linkTaskProvider }
+      .flatMap { link -> link.outputFile },
+  )
 }
