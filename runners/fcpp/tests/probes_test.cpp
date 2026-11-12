@@ -35,3 +35,17 @@ TEST_CASE("the cpu time is the one of the calling thread") {
     REQUIRE(after.has_value());
     CHECK(std::chrono::nanoseconds{*after - *before} < busy_time / 2);
 }
+
+TEST_CASE("the peak resident set is the VmHWM line of a status file") {
+    constexpr auto status = "Name:\tfcpp\nVmPeak:\t  30000 kB\nVmHWM:\t   12345 kB\n";
+
+    CHECK(fcpp_runner::probes::parse_peak_rss_kib(status) == 12345);
+    CHECK_FALSE(fcpp_runner::probes::parse_peak_rss_kib("Name:\tfcpp\n").has_value());
+}
+
+TEST_CASE("the peak resident set of this process is read from proc") {
+    auto const peak = fcpp_runner::probes::peak_rss_kib();
+
+    REQUIRE(peak.has_value());
+    CHECK(*peak > 0);
+}

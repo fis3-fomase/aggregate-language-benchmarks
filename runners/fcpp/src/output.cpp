@@ -44,6 +44,7 @@ nlohmann::ordered_json to_json(memory_report const& report) {
         {"mode", "memory"},
         {"retained_bytes", value_or_null(report.retained_bytes)},
         {"allocated_bytes", value_or_null(report.allocated_bytes)},
+        {"peak_rss_kib", value_or_null(report.peak_rss_kib)},
     };
 }
 

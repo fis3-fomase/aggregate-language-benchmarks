@@ -74,6 +74,7 @@ to its neighbours. `timing_includes_serialization` is therefore `false`.
 - `live_bytes()` / `allocated_bytes()`: exact requested bytes counted by a replacement of the
   global `operator new`/`operator delete` (all alignments) in the `*-memory` executables;
   `null` in the timing executables.
+- `peak_rss_kib()`: the `VmHWM` line of `/proc/self/status`.
 - `bytes_to`: size of the sent message serialized with FCPP's `common::osstream`, i.e. what
   FCPP's deployment connector transmits (equal to `cur_msg_size()`), repeated for every
   neighbour: FCPP broadcasts, so `broadcastable` is always `true`. The sender id is added by

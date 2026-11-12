@@ -26,3 +26,13 @@ TEST_CASE("without the counting allocator heap sizes are not measurable") {
     CHECK_FALSE(report.retained_bytes.has_value());
     CHECK_FALSE(report.allocated_bytes.has_value());
 }
+
+TEST_CASE("memory mode reports the peak resident set of the process") {
+    network_calls calls;
+
+    auto const report = fcpp_runner::run_memory(
+        recording_factory(calls), {.warmup_rounds = 1, .measure_rounds = 1, .repetitions = 1});
+
+    REQUIRE(report.peak_rss_kib.has_value());
+    CHECK(*report.peak_rss_kib > 0);
+}

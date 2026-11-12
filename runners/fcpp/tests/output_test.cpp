@@ -31,10 +31,12 @@ TEST_CASE("timing reports give raw nanoseconds, with null cpu time when unavaila
 }
 
 TEST_CASE("memory reports give raw byte counts or null") {
-    fcpp_runner::memory_report const report{.retained_bytes = 812345, .allocated_bytes = {}};
+    fcpp_runner::memory_report const report{
+        .retained_bytes = 812345, .allocated_bytes = {}, .peak_rss_kib = 4096};
 
-    CHECK(to_json(report).dump() ==
-          R"({"mode":"memory","retained_bytes":812345,"allocated_bytes":null})");
+    CHECK(
+        to_json(report).dump() ==
+        R"({"mode":"memory","retained_bytes":812345,"allocated_bytes":null,"peak_rss_kib":4096})");
 }
 
 TEST_CASE("comm reports describe every node's messages") {

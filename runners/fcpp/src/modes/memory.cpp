@@ -36,6 +36,7 @@ memory_report run_memory(network_factory const& make_network, round_plan const& 
     return {
         .retained_bytes = retained,
         .allocated_bytes = growth(allocated_before, alloc_counter::allocated_bytes()),
+        .peak_rss_kib = probes::peak_rss_kib(),
     };
 }
 
