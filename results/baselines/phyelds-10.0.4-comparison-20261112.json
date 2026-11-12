@@ -1,0 +1,244 @@
+{
+  "before": "results/baselines/phyelds-10.0.1-reference-20261112.jsonl",
+  "after": "results/baselines/phyelds-10.0.4-local-20261112.jsonl",
+  "method": "Geometric mean of wall-time medians over the five canonical workloads, N=256, k=8, same full protocol and CPU 6; fresh 10.0.1 baseline immediately followed by 10.0.4. Other background workloads are active: this is an exploratory local comparison.",
+  "summary": [
+    {
+      "target": "phyelds/cpython",
+      "old_geomean_ns": 11746.80345727954,
+      "new_geomean_ns": 5794.57856832961,
+      "speedup": 2.0272058302016887,
+      "change_percent": -50.67101795477231
+    },
+    {
+      "target": "phyelds/cpython-ft",
+      "old_geomean_ns": 12093.93267724087,
+      "new_geomean_ns": 5826.884155426083,
+      "speedup": 2.075540263826734,
+      "change_percent": -51.81977351013799
+    },
+    {
+      "target": "phyelds/micropython",
+      "old_geomean_ns": 28486.40294014342,
+      "new_geomean_ns": 18424.395629020353,
+      "speedup": 1.5461241450587584,
+      "change_percent": -35.32214064466367
+    }
+  ],
+  "canonical": [
+    {
+      "target": "phyelds/cpython",
+      "benchmark": "noop",
+      "old_wall_ns": 3994.725,
+      "new_wall_ns": 2040.404,
+      "speedup": 1.9578108060952635,
+      "change_percent": -48.922541601737294,
+      "old_rss_mib": 18.203,
+      "new_rss_mib": 18.18,
+      "old_packet_bytes": 1.0,
+      "new_packet_bytes": 1.0
+    },
+    {
+      "target": "phyelds/cpython-ft",
+      "benchmark": "noop",
+      "old_wall_ns": 4812.67,
+      "new_wall_ns": 2027.057,
+      "speedup": 2.3742154266012254,
+      "change_percent": -57.88082291119068,
+      "old_rss_mib": 24.273,
+      "new_rss_mib": 24.844,
+      "old_packet_bytes": 1.0,
+      "new_packet_bytes": 1.0
+    },
+    {
+      "target": "phyelds/micropython",
+      "benchmark": "noop",
+      "old_wall_ns": 12509.766,
+      "new_wall_ns": 6791.406,
+      "speedup": 1.8419994328125868,
+      "change_percent": -45.71116677961842,
+      "old_rss_mib": 13.809,
+      "new_rss_mib": 9.402,
+      "old_packet_bytes": 1.0,
+      "new_packet_bytes": 1.0
+    },
+    {
+      "target": "phyelds/cpython",
+      "benchmark": "state_counter",
+      "old_wall_ns": 5082.06,
+      "new_wall_ns": 2396.212,
+      "speedup": 2.120872443673598,
+      "change_percent": -52.84959248808554,
+      "old_rss_mib": 18.527,
+      "new_rss_mib": 18.336,
+      "old_packet_bytes": 1.0,
+      "new_packet_bytes": 1.0
+    },
+    {
+      "target": "phyelds/cpython-ft",
+      "benchmark": "state_counter",
+      "old_wall_ns": 4931.473,
+      "new_wall_ns": 2430.626,
+      "speedup": 2.0288900883969805,
+      "change_percent": -50.71196780353455,
+      "old_rss_mib": 32.039,
+      "new_rss_mib": 24.598,
+      "old_packet_bytes": 1.0,
+      "new_packet_bytes": 1.0
+    },
+    {
+      "target": "phyelds/micropython",
+      "benchmark": "state_counter",
+      "old_wall_ns": 13948.73,
+      "new_wall_ns": 8073.73,
+      "speedup": 1.7276686240436576,
+      "change_percent": -42.11852978729963,
+      "old_rss_mib": 14.473,
+      "new_rss_mib": 9.801,
+      "old_packet_bytes": 1.0,
+      "new_packet_bytes": 1.0
+    },
+    {
+      "target": "phyelds/cpython",
+      "benchmark": "nbr_min",
+      "old_wall_ns": 9580.789,
+      "new_wall_ns": 4968.368,
+      "speedup": 1.9283573600023187,
+      "change_percent": -48.142392030551974,
+      "old_rss_mib": 18.676,
+      "new_rss_mib": 18.629,
+      "old_packet_bytes": 10.0,
+      "new_packet_bytes": 10.0
+    },
+    {
+      "target": "phyelds/cpython-ft",
+      "benchmark": "nbr_min",
+      "old_wall_ns": 9800.476,
+      "new_wall_ns": 5321.199,
+      "speedup": 1.8417796440238376,
+      "change_percent": -45.704688221266,
+      "old_rss_mib": 24.781,
+      "new_rss_mib": 24.805,
+      "old_packet_bytes": 10.0,
+      "new_packet_bytes": 10.0
+    },
+    {
+      "target": "phyelds/micropython",
+      "benchmark": "nbr_min",
+      "old_wall_ns": 39189.355,
+      "new_wall_ns": 17804.688,
+      "speedup": 2.201069459908537,
+      "change_percent": -54.5675400883735,
+      "old_rss_mib": 20.105,
+      "new_rss_mib": 16.688,
+      "old_packet_bytes": 10.0,
+      "new_packet_bytes": 10.0
+    },
+    {
+      "target": "phyelds/cpython",
+      "benchmark": "gradient",
+      "old_wall_ns": 25413.326,
+      "new_wall_ns": 10169.381,
+      "speedup": 2.4990042166774953,
+      "change_percent": -59.98406111817084,
+      "old_rss_mib": 18.863,
+      "new_rss_mib": 18.766,
+      "old_packet_bytes": 10.328,
+      "new_packet_bytes": 10.328
+    },
+    {
+      "target": "phyelds/cpython-ft",
+      "benchmark": "gradient",
+      "old_wall_ns": 26516.591,
+      "new_wall_ns": 9724.038,
+      "speedup": 2.726911494998271,
+      "change_percent": -63.32847612274142,
+      "old_rss_mib": 24.906,
+      "new_rss_mib": 24.984,
+      "old_packet_bytes": 10.328,
+      "new_packet_bytes": 10.328
+    },
+    {
+      "target": "phyelds/micropython",
+      "benchmark": "gradient",
+      "old_wall_ns": 33419.336,
+      "new_wall_ns": 28147.168,
+      "speedup": 1.187307227497985,
+      "change_percent": -15.77580117091495,
+      "old_rss_mib": 24.844,
+      "new_rss_mib": 20.668,
+      "old_packet_bytes": 10.328,
+      "new_packet_bytes": 10.328
+    },
+    {
+      "target": "phyelds/cpython",
+      "benchmark": "channel",
+      "old_wall_ns": 45249.007,
+      "new_wall_ns": 26445.976,
+      "speedup": 1.7109978092697353,
+      "change_percent": -41.55457157325021,
+      "old_rss_mib": 19.27,
+      "new_rss_mib": 18.887,
+      "old_packet_bytes": 28.672,
+      "new_packet_bytes": 28.672
+    },
+    {
+      "target": "phyelds/cpython-ft",
+      "benchmark": "channel",
+      "old_wall_ns": 41947.891,
+      "new_wall_ns": 26347.637,
+      "speedup": 1.592093097380991,
+      "change_percent": -37.18960269063349,
+      "old_rss_mib": 25.938,
+      "new_rss_mib": 25.688,
+      "old_packet_bytes": 28.672,
+      "new_packet_bytes": 28.672
+    },
+    {
+      "target": "phyelds/micropython",
+      "benchmark": "channel",
+      "old_wall_ns": 82080.176,
+      "new_wall_ns": 77261.523,
+      "speedup": 1.0623680819752932,
+      "change_percent": -5.870666018065074,
+      "old_rss_mib": 46.043,
+      "new_rss_mib": 39.746,
+      "old_packet_bytes": 28.672,
+      "new_packet_bytes": 28.672
+    }
+  ],
+  "candidate_records": 183,
+  "errors": [
+    {
+      "target": "phyelds/micropython",
+      "experiment": {
+        "axis": "vector_payload",
+        "benchmark": "vector_payload",
+        "params": {
+          "payload_len": 4096
+        },
+        "topology": {
+          "id": "kreg_n128_k8_s1",
+          "kind": "k_regular",
+          "nodes": 128,
+          "nominal_degree": 8,
+          "mean_degree": 8.0,
+          "directed_edges": 1024
+        }
+      },
+      "errors": {
+        "timing": "timed out after 600 s"
+      }
+    }
+  ],
+  "candidate_engine_reuse": true,
+  "known_mode_failures": 1,
+  "new_mode_failures": 0,
+  "machine_isolated": false,
+  "validation": {
+    "cpython_including_micropython_tests": 201,
+    "free_threaded_tests": 129,
+    "orchestrator_conformance_checks": 168,
+    "full_measurements": 183
+  }
+}
