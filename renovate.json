@@ -2,7 +2,17 @@
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": ["config:recommended"],
   "labels": ["dependencies"],
+  "automerge": false,
+  "semanticCommits": "enabled",
   "packageRules": [
+    {
+      "description": "Runtime and framework upgrades need a local benchmark review before merging",
+      "matchFileNames": ["Containerfile", "runners/**"],
+      "addLabels": ["benchmark-required"],
+      "prBodyNotes": [
+        "Before merging: check out this PR locally, rebuild with `./bench build`, run `./bench verify --strict`, and rerun `./bench run --cpuset <cpu> --suite full` on the reference machine. Compare the results with the published baseline and attach the comparison to this PR. Benchmarks never run on GitHub Actions. Publish accepted results locally with `./bench publish results/<run>.jsonl`."
+      ]
+    },
     {
       "description": "The Collektive compiler plugin is built for one Kotlin version",
       "groupName": "Kotlin and Collektive",

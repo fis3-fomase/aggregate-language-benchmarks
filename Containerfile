@@ -19,6 +19,8 @@ ARG SBT_VERSION=1.13.1
 ARG WASMTIME_VERSION=50.0.1
 # renovate: datasource=github-tags depName=micropython/micropython
 ARG MICROPYTHON_VERSION=v1.29.0
+# renovate: datasource=python-version depName=python
+ARG PYTHON_VERSION=3.14.7
 
 FROM ghcr.io/astral-sh/uv:${UV_VERSION} AS uv
 FROM docker.io/library/node:${NODE_VERSION}-bookworm-slim AS node
@@ -49,18 +51,19 @@ RUN CMAKE_GENERATOR=Ninja /src/runners/fcpp/build.sh /out/fcpp
 # --- Phyelds: CPython and free-threaded environments, MicroPython bundle ---------------
 FROM docker.io/library/ubuntu:${UBUNTU_VERSION} AS phyelds
 ARG MICROPYTHON_VERSION
+ARG PYTHON_VERSION
 RUN apt-get update \
     && apt-get install -y --no-install-recommends \
         build-essential ca-certificates git libffi-dev pkg-config python3 \
     && rm -rf /var/lib/apt/lists/*
 COPY --from=uv /uv /usr/local/bin/uv
 ENV UV_PYTHON_INSTALL_DIR=/opt/uv-python UV_LINK_MODE=copy UV_PYTHON_DOWNLOADS=automatic
-RUN uv python install 3.14 3.14t
+RUN uv python install "${PYTHON_VERSION}" "${PYTHON_VERSION}t"
 COPY runners/phyelds /src/runners/phyelds
 RUN UV_PROJECT_ENVIRONMENT=/opt/phyelds-cpython uv sync --project /src/runners/phyelds \
-        --locked --no-dev --no-editable --python 3.14 \
+        --locked --no-dev --no-editable --python "${PYTHON_VERSION}" \
     && UV_PROJECT_ENVIRONMENT=/opt/phyelds-cpython-ft uv sync --project /src/runners/phyelds \
-        --locked --no-dev --no-editable --python 3.14t \
+        --locked --no-dev --no-editable --python "${PYTHON_VERSION}t" \
     && /src/runners/phyelds/build.sh /out/phyelds
 RUN git clone --depth 1 --branch "${MICROPYTHON_VERSION}" \
         https://github.com/micropython/micropython.git /tmp/micropython \
@@ -89,6 +92,7 @@ RUN /src/runners/scafi3/build.sh /out/scafi3
 # --- Runtime image ----------------------------------------------------------------------
 FROM docker.io/library/eclipse-temurin:${TEMURIN_VERSION}-jre-noble AS runtime
 ARG WASMTIME_VERSION
+ARG PYTHON_VERSION
 RUN apt-get update \
     && apt-get install -y --no-install-recommends ca-certificates curl git xz-utils \
     && rm -rf /var/lib/apt/lists/*
@@ -113,7 +117,7 @@ WORKDIR /workspace
 COPY orchestrator /workspace/orchestrator
 ENV UV_PYTHON_INSTALL_DIR=/opt/uv-python UV_LINK_MODE=copy
 RUN UV_PROJECT_ENVIRONMENT=/opt/aggbench-venv uv sync --project /workspace/orchestrator \
-        --locked --no-dev --no-editable --python 3.14
+        --locked --no-dev --no-editable --python "${PYTHON_VERSION}"
 COPY targets.toml /workspace/
 COPY suites /workspace/suites
 COPY spec /workspace/spec
