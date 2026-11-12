@@ -190,7 +190,8 @@
 </div>
 
 <style>
-  .head {
+  .head,
+  .head .controls {
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
@@ -199,7 +200,8 @@
   }
 
   input[type='search'] {
-    width: min(100%, 320px);
+    flex: 0 1 320px;
+    min-width: 0;
   }
 
   .count {
@@ -208,6 +210,10 @@
 
   .records {
     max-height: 560px;
+  }
+
+  .records td {
+    white-space: nowrap;
   }
 
   th {
