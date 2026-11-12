@@ -17,6 +17,12 @@ from aggbench.topology import TopologyKind
 MEASUREMENT_MODES = (Mode.TIMING, Mode.MEMORY, Mode.COMM)
 
 
+def _require_positive(owner: str, **values: int) -> None:
+    for name, value in values.items():
+        if value < 1:
+            raise ValueError(f"{owner}.{name} must be >= 1, got {value}")
+
+
 @dataclass(frozen=True)
 class TimingProtocol:
     warmup_rounds: int
@@ -24,6 +30,11 @@ class TimingProtocol:
     repetitions: int
     warmup_node_rounds: int = 0
     """Minimum warm-up work, so JIT compilers see comparable work at every network size."""
+
+    def __post_init__(self) -> None:
+        _require_positive(
+            "protocol.timing", measure_rounds=self.measure_rounds, repetitions=self.repetitions
+        )
 
     def effective_warmup_rounds(self, nodes: int) -> int:
         return max(self.warmup_rounds, math.ceil(self.warmup_node_rounds / nodes))
@@ -34,10 +45,17 @@ class MemoryProtocol:
     warmup_rounds: int
     measure_rounds: int
 
+    def __post_init__(self) -> None:
+        _require_positive("protocol.memory", measure_rounds=self.measure_rounds)
+
 
 @dataclass(frozen=True)
 class CommProtocol:
     warmup_rounds: int
+    """Rounds before messages are described: at least one, or nothing has been sent."""
+
+    def __post_init__(self) -> None:
+        _require_positive("protocol.comm", warmup_rounds=self.warmup_rounds)
 
 
 @dataclass(frozen=True)

@@ -94,6 +94,9 @@ def test_overrides_replace_protocol_values(suite_file: Path) -> None:
         ("params = { depth = [1, 4] }", "params = { dept = [1, 4] }", "dept"),
         ('modes = ["timing", "comm"]', 'modes = ["verify"]', "verify"),
         ('topology = "line"', 'topology = "ring"', "ring"),
+        ("repetitions = 3", "repetitions = 0", "repetitions"),
+        ("measure_rounds = 4", "measure_rounds = 0", "measure_rounds"),
+        ("[protocol.comm]\nwarmup_rounds = 4", "[protocol.comm]\nwarmup_rounds = 0", "comm"),
     ],
 )
 def test_rejects_invalid_suites(tmp_path: Path, original: str, broken: str, message: str) -> None:
