@@ -2,11 +2,11 @@
 
 use std::time::{Duration, Instant};
 
-/// Wall time and process CPU time elapsed since a starting point.
+/// Wall time and CPU time of the calling thread elapsed since a starting point.
 #[derive(Debug, Clone, Copy)]
 pub struct Elapsed {
     pub wall: Duration,
-    /// `None` when the platform does not expose the process CPU time.
+    /// `None` when the platform does not expose the thread CPU time.
     pub cpu: Option<Duration>,
 }
 
@@ -20,13 +20,13 @@ impl Stopwatch {
     pub fn start() -> Self {
         Self {
             wall: Instant::now(),
-            cpu: platform::process_cpu_time(),
+            cpu: platform::thread_cpu_time(),
         }
     }
 
     pub fn elapsed(&self) -> Elapsed {
         let wall = self.wall.elapsed();
-        let cpu = platform::process_cpu_time().zip(self.cpu);
+        let cpu = platform::thread_cpu_time().zip(self.cpu);
         Elapsed {
             wall,
             cpu: cpu.map(|(now, start)| now.saturating_sub(start)),
@@ -70,13 +70,13 @@ mod heap {
 mod platform {
     use std::time::Duration;
 
-    pub fn process_cpu_time() -> Option<Duration> {
+    pub fn thread_cpu_time() -> Option<Duration> {
         let mut time = libc::timespec {
             tv_sec: 0,
             tv_nsec: 0,
         };
         // SAFETY: `time` is a valid, exclusively borrowed `timespec` for the call to fill.
-        let status = unsafe { libc::clock_gettime(libc::CLOCK_PROCESS_CPUTIME_ID, &mut time) };
+        let status = unsafe { libc::clock_gettime(libc::CLOCK_THREAD_CPUTIME_ID, &mut time) };
         if status != 0 {
             return None;
         }
@@ -93,10 +93,10 @@ mod platform {
     /// Finest precision the clock may round to, in nanoseconds.
     const PRECISION_NS: u64 = 1;
 
-    /// WASI's process CPU-time clock; runtimes that do not implement it return an error.
-    pub fn process_cpu_time() -> Option<Duration> {
+    /// WASI's thread CPU-time clock; runtimes that do not implement it return an error.
+    pub fn thread_cpu_time() -> Option<Duration> {
         // SAFETY: the call only takes integers and returns the timestamp by value.
-        let nanos = unsafe { wasi::clock_time_get(wasi::CLOCKID_PROCESS_CPUTIME_ID, PRECISION_NS) };
+        let nanos = unsafe { wasi::clock_time_get(wasi::CLOCKID_THREAD_CPUTIME_ID, PRECISION_NS) };
         nanos.ok().map(Duration::from_nanos)
     }
 }
@@ -105,7 +105,7 @@ mod platform {
 mod platform {
     use std::time::Duration;
 
-    pub fn process_cpu_time() -> Option<Duration> {
+    pub fn thread_cpu_time() -> Option<Duration> {
         None
     }
 }
@@ -125,10 +125,10 @@ mod tests {
 
     #[cfg(unix)]
     #[test]
-    fn the_stopwatch_measures_process_cpu_time_on_unix() {
+    fn the_stopwatch_measures_thread_cpu_time_on_unix() {
         let stopwatch = Stopwatch::start();
         while stopwatch.elapsed().wall < BUSY_TIME {}
-        let cpu = stopwatch.elapsed().cpu.expect("process CPU time on unix");
+        let cpu = stopwatch.elapsed().cpu.expect("thread CPU time on unix");
         assert!(cpu > Duration::ZERO);
     }
 }

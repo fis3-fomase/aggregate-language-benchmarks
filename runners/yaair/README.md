@@ -76,7 +76,7 @@ optional `alloc_counter`.
 | Probe | Native | WASI (wasmtime) |
 |---|---|---|
 | `wall()` | `Instant` | `Instant` |
-| `cpu()` | `clock_gettime(CLOCK_PROCESS_CPUTIME_ID)` | WASI `process_cputime_id` clock; wasmtime does not implement it, so `cpu_ns` is `null` |
+| `cpu()` | `clock_gettime(CLOCK_THREAD_CPUTIME_ID)` | WASI `thread_cputime_id` clock; wasmtime does not implement it, so `cpu_ns` is `null` |
 | `collect_garbage()` | no-op (no GC) | no-op (no GC) |
 | `live_bytes()`, `allocated_bytes()` | counting allocator in the `*-memory` builds, else `null` | same |
 
