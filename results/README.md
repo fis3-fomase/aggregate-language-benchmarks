@@ -19,6 +19,7 @@ unselected runs and other files in this directory stay local. See [publication](
 | `baselines/smoke-local-20261112.jsonl` | `smoke` | Intel Core i9-14900KF, Linux 6.18, pinned to one core (`taskset -c 6`), **outside the container** | Toolchains of the development machine (Rust 1.99, GCC 16, Clang 23, JDK 21, Node 26, CPython 3.14, MicroPython 1.29, Wasmtime 50). Useful as a reference and to try the dashboard; prefer container runs for publications. |
 | `baselines/phyelds-10.0.1-reference-20261112.jsonl` | canonical reference | Same local machine, CPU 6, CPython 3.14.7 / 3.14.7t and MicroPython, outside the container | Fresh Phyelds 10.0.1 reference: five canonical workloads per target, using the full timing protocol. |
 | `baselines/phyelds-10.0.4-local-20261112.jsonl` | `full`, Phyelds only | Same local machine and runtimes, CPU 6, outside the container | Phyelds 10.0.4 with engine reuse: 183 measurements across all three targets; 1 records with known mode failures, none new. |
+| `baselines/protelis-20.1.0-local-20261113.jsonl` | `full`, Protelis only | Same local machine, Temurin JDK 21.0.13, CPU 6 (`taskset -c 6`), outside the container | Protelis 20.1.0 (`protelis/jvm`): 61 measurements across every experiment point of `full`, zero mode failures; exploratory local run outside the container. |
 
 `./bench dashboard results/baselines/smoke-local-20261112.jsonl` (or
 `aggbench dashboard <file>`) opens it in the dashboard.
