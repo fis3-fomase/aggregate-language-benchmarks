@@ -11,6 +11,7 @@
 | `yaair/rust-native` | FC | native-aot | 224.0 | 335.3 | 1522.6 | 1756.6 | 6110.1 | 1041.9 | 2.67x |
 | `yaair/wasm-wasi` | FC | wasm | 322.5 | 585.5 | 2363.4 | 2799.5 | 9642.3 | 1645.0 | 4.22x |
 | `collektive/jvm` | XC | managed-jit | 806.5 | 1075.8 | 2439.5 | 3457.1 | 9387.9 | 2330.2 | 5.98x |
+| `protelis/jvm` | HOFC | managed-jit | 661.6 | 1532.7 | 5306.2 | 8142.5 | 10,335 | 3397.7 | 8.72x |
 | `collektive/native` | XC | native-aot | 1081.5 | 1412.9 | 4099.6 | 4693.6 | 17,790 | 3497.2 | 8.97x |
 | `scafi2/jvm-scala2` | HOFC | managed-jit | 1298.9 | 2409.8 | 4881.0 | 7176.5 | 11,742 | 4187.4 | 10.74x |
 | `scafi2/jvm-scala3` | HOFC | managed-jit | 1429.9 | 2752.8 | 6441.1 | 11,045 | 9457.7 | 4837.3 | 12.41x |
@@ -36,6 +37,7 @@
 | `phyelds/cpython` | 18.77 | 1384.9 | — | 10.3 | 1.0 | `phyelds-binary-compact` |
 | `phyelds/cpython-ft` | 24.98 | 1478.1 | — | 10.3 | 1.0 | `phyelds-binary-compact` |
 | `phyelds/micropython` | 20.67 | 548.6 | 5845.8 | 10.3 | 1.0 | `phyelds-binary-compact` |
+| `protelis/jvm` | 184.58 | 3398.1 | 11,334 | 796.5 | 3.0 | `protelis-java-serialization` |
 | `scafi2/js-scala2` | 128.77 | 6830.0 | — | 106.0 | 5.0 | `scafi2-export-binary` |
 | `scafi2/js-scala3` | 128.62 | 7377.7 | — | 106.0 | 5.0 | `scafi2-export-binary` |
 | `scafi2/jvm-scala2` | 141.70 | 1729.0 | 20,008 | 106.0 | 5.0 | `scafi2-export-binary` |
