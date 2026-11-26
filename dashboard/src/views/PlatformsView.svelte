@@ -6,7 +6,7 @@
   import PointPicker from '../components/PointPicker.svelte';
   import SeriesKey from '../components/SeriesKey.svelte';
   import { formatReading, getMetric, valueOf, type MetricId } from '../lib/metrics';
-  import { platformGroups, type PlatformRow } from '../lib/platforms';
+  import { platformGroups, type PlatformGroup, type PlatformRow } from '../lib/platforms';
   import { seriesStyle } from '../lib/series';
   import { formatRatio } from '../lib/units';
   import { useApp, useTheme } from '../state/context';
@@ -60,6 +60,13 @@
     };
   }
 
+  /** Backends of a group, and its series when several profiles of a backend are shown. */
+  function groupSize(group: PlatformGroup): string {
+    const backends = new Set(group.rows.map((r) => r.target.platformId)).size;
+    const noun = `${backends} ${backends === 1 ? 'backend' : 'backends'}`;
+    return group.rows.length > backends ? `${noun}, ${group.rows.length} series` : noun;
+  }
+
   function missingReasons(row: PlatformRow): string[] {
     const reasons = TABLE_METRICS.flatMap((id) => {
       const reading = row.readings[id];
@@ -90,12 +97,7 @@
   </p>
   <div class="grid-2">
     {#each groups as group (group.language.id)}
-      <ChartCard
-        title={group.language.name}
-        subtitle="{group.rows.length} {group.rows.length === 1
-          ? 'backend'
-          : 'backends'} · {point?.label ?? ''}"
-      >
+      <ChartCard title={group.language.name} subtitle="{groupSize(group)} · {point?.label ?? ''}">
         <PlotHost
           render={(width) =>
             dumbbellChart({
