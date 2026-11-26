@@ -14,6 +14,20 @@ both CPython and MicroPython understand; `probes` picks `cpython_probes` or
 `micropython_probes` at run time from `sys.implementation.name`. MicroPython has no
 `argparse`, so `flags` is a minimal `--name value` parser.
 
+## Profiles
+
+Phyelds lets an application choose how `MutableEngine` encodes the alignment paths that key
+states and messages. `--profile <id>` selects the encoding on every target and in every mode
+(contract §1.1); without it the runner uses `compact`.
+
+| Profile | Phyelds API | Path keys | `comm` wire format |
+|---|---|---|---|
+| `compact` (default) | `MutableEngine(paths="compact")` (`CompactPaths`) | one 30-bit integer per path, hashed segment by segment | `phyelds-binary-compact` |
+| `debug` | `MutableEngine(paths="debug")` (`DebugPaths`) | the readable string of the `name@counter` segments, e.g. `"['gradient@0', 'metric@0', 'exchange@0']"` | `phyelds-binary-debug` |
+
+Both pass every conformance case on CPython and MicroPython. An unknown or repeated
+`--profile` is a usage error (exit status 2).
+
 ## Build and test
 
 ```sh
@@ -44,9 +58,10 @@ The MicroPython unix port is built from source:
 ## Measurements
 
 The network calls `phyelds.vm.rounds.run_round` once per device and round and hands the
-outboxes over in memory: no serialization happens while timing. It reuses one engine for
-the sequential device calls, passing each device's previous state explicitly. Resetting
-the network creates a fresh engine; state and outboxes remain double-buffered snapshots.
+outboxes over in memory, whatever the profile: no serialization happens while timing. It
+reuses one engine, a `MutableEngine` on the paths of the profile, for the sequential device
+calls, passing each device's previous state explicitly. Resetting the network creates a
+fresh engine; state and outboxes remain double-buffered snapshots.
 
 | Probe | CPython | MicroPython |
 |---|---|---|
@@ -68,10 +83,13 @@ the network creates a fresh engine; state and outboxes remain double-buffered sn
   network size.
 
 `comm` reports the sizes of the Phyelds binary codec (`encode(outbox, binary=True)`) on
-compact alignment paths, wire format `phyelds-binary-compact`. The codec carries no sender
-id: addressing is left to the host. A device broadcasts a single message, so `bytes_to`
-repeats its size for every neighbor and `broadcastable` is always true. `entries` and
-`max_depth` come from a second network whose paths are tuples of readable segments.
+the paths of the profile: `phyelds-binary-compact` writes each key as a 4-byte integer,
+`phyelds-binary-debug` as a length-prefixed UTF-8 string, so its messages grow with the
+depth of the paths (with `call_depth`, D = 64, a message takes 481 bytes instead of 10).
+The codec carries no sender id: addressing is left to the host. A device broadcasts a
+single message, so `bytes_to` repeats its size for every neighbor and `broadcastable` is
+always true. `entries` and `max_depth`, the same for every profile, come from a second
+network whose paths are tuples of readable segments.
 
 ## Deviations
 
