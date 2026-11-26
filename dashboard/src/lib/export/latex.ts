@@ -2,6 +2,7 @@
 import type { Comparison, CompareRow } from '../compare';
 import type { MetricDefinition } from '../metrics';
 import type { PointInfo } from '../points';
+import { profileLabel } from '../targets';
 import { commonScale, formatInScale, formatRatio, type UnitScale } from '../units';
 
 const LATEX_REPLACEMENTS: Readonly<Record<string, string>> = {
@@ -55,21 +56,22 @@ export function comparisonToLatex({ comparison, metric, point }: LatexInput): st
   const scale = commonScale(values, metric.unit);
   const withSpread = comparison.rows.some((r) => r.reading.kind === 'value' && r.reading.spread);
   const unit = scale.symbol === '' ? '' : ` (${escapeLatex(scale.symbol)})`;
-  const header = [
-    'Language',
-    'Runtime',
-    `Median${unit}`,
-    ...(withSpread ? [`IQR${unit}`] : []),
-    'Slowdown',
-  ];
+  const withProfile = comparison.rows.some((r) => r.target.profile !== null);
+  const labels = ['Language', 'Runtime', ...(withProfile ? ['Profile'] : [])];
+  const header = [...labels, `Median${unit}`, ...(withSpread ? [`IQR${unit}`] : []), 'Slowdown'];
   const baseline = comparison.baseline?.target.displayName ?? 'the best target';
   const caption =
     `${metric.label} (${metric.unitLabel}) on ${point.label.replaceAll(' · ', ', ')}: ` +
     `median over repetitions${withSpread ? ', interquartile range' : ''} and slowdown relative to ${baseline}.`;
+  const profileCell = (row: CompareRow): string[] => {
+    if (!withProfile) return [];
+    return [row.target.profile ? escapeLatex(profileLabel(row.target.profile)) : NO_VALUE];
+  };
   const body = comparison.rows.map((row) =>
     [
       escapeLatex(row.target.languageName),
       escapeLatex(row.target.runtimeName),
+      ...profileCell(row),
       ...valueCells(row, scale, withSpread),
     ].join(' & '),
   );
@@ -79,7 +81,7 @@ export function comparisonToLatex({ comparison, metric, point }: LatexInput): st
     '  \\centering',
     `  \\caption{${escapeLatex(caption)}}`,
     `  \\label{tab:aggbench-${metric.id}-${labelPart(point.experiment.benchmark)}}`,
-    `  \\begin{tabular}{ll${'r'.repeat(header.length - 2)}}`,
+    `  \\begin{tabular}{${'l'.repeat(labels.length)}${'r'.repeat(header.length - labels.length)}}`,
     `${INDENT}\\toprule`,
     `${INDENT}${header.join(' & ')} \\\\`,
     `${INDENT}\\midrule`,

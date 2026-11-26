@@ -116,7 +116,7 @@
                   <th class="num">
                     <span class="backend"
                       ><SeriesKey style={seriesStyle(row.target, theme.mode)} />{row.target
-                        .runtimeName}</span
+                        .shortName}</span
                     >
                   </th>
                 {/each}

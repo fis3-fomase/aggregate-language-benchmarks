@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { fixtureContext } from '../../test/context';
+import { profileRecords } from '../../test/fixtures';
 import { compareTargets } from '../compare';
 import { getMetric, type MetricId } from '../metrics';
+import { indexRecords } from '../points';
+import { buildCatalogue } from '../targets';
 import { comparisonToLatex, escapeLatex } from './latex';
 
 const { catalogue, index, point, allTargets } = fixtureContext();
@@ -60,5 +63,38 @@ describe('comparisonToLatex', () => {
     expect(latex('wall', 'collektive/js-node')).toContain(
       'relative to Collektive (Kotlin/JS Node 22)',
     );
+  });
+});
+
+describe('comparisonToLatex with performance profiles', () => {
+  const records = profileRecords();
+  const catalogue = buildCatalogue(records);
+  const index = indexRecords(records);
+  const [at] = index.pointsOf('gradient');
+  const table = at
+    ? comparisonToLatex({
+        comparison: compareTargets({
+          index,
+          catalogue,
+          pointKey: at.key,
+          metric: 'wall',
+          targetIds: new Set(catalogue.targets.map((t) => t.id)),
+          baselineId: null,
+        }),
+        metric: getMetric('wall'),
+        point: at,
+      })
+    : '';
+
+  it('adds a profile column, marking the default profile', () => {
+    expect(table).toContain('\\begin{tabular}{lllrrr}');
+    expect(table).toContain('Language & Runtime & Profile & Median');
+    expect(table).toContain('Collektive & JVM 21 & Low memory, fast hash & ');
+    expect(table).toContain('Collektive & JVM 21 & Simulation (default) & ');
+    expect(table).toMatch(/FCPP & C\+\+17 GCC -O3 & -- & /);
+  });
+
+  it('leaves the column out when no target has profiles', () => {
+    expect(latex('wall')).not.toContain('Profile');
   });
 });

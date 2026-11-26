@@ -109,7 +109,7 @@
           {@const q = spread(row)}
           <tr>
             <td><code>{row.target.id}</code></td>
-            <td>{row.target.runtimeName}</td>
+            <td>{row.target.shortName}</td>
             {#if row.reading.kind === 'value'}
               <td class="num">{formatReading(row.reading, metric)}</td>
               <td class="num">{q ? formatValue(q.q1, metric.unit) : '—'}</td>

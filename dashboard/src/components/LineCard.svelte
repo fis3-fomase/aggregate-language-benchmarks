@@ -128,7 +128,7 @@
           <div class="facet-key">
             {#each scaling.series.filter((s) => language.targetIds.includes(s.target.id) && !hidden.has(s.target.id)) as s (s.target.id)}
               <span
-                ><SeriesKey style={seriesStyle(s.target, theme.mode)} />{s.target.runtimeName}</span
+                ><SeriesKey style={seriesStyle(s.target, theme.mode)} />{s.target.shortName}</span
               >
             {/each}
           </div>

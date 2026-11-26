@@ -6,6 +6,7 @@
   import { METRICS, formatReading, getMetric, readMetric, valueOf } from '../lib/metrics';
   import type { MeasurementRecord } from '../lib/record';
   import { searchRecords, sortBy, type SortDirection, type SortValue } from '../lib/table';
+  import { profileLabel, seriesId } from '../lib/targets';
   import { useApp } from '../state/context';
 
   interface Column {
@@ -17,6 +18,12 @@
   }
 
   const PAGE_SIZE = 200;
+  const PROFILE_COLUMN = 'profile';
+  const app = useApp();
+  const profileName = (r: MeasurementRecord) => {
+    const profile = app.catalogue.byId.get(seriesId(r.target))?.profile;
+    return profile ? profileLabel(profile) : '';
+  };
   const params = (r: MeasurementRecord) =>
     Object.entries(r.experiment.params)
       .map(([k, v]) => `${k}=${v}`)
@@ -35,6 +42,7 @@
   });
   const COLUMNS: readonly Column[] = [
     text('target', 'Target', (r) => r.target.id),
+    text(PROFILE_COLUMN, 'Profile', profileName),
     text('axis', 'Axis', (r) => r.experiment.axis),
     text('benchmark', 'Benchmark', (r) => r.experiment.benchmark),
     text('params', 'Params', params),
@@ -50,15 +58,20 @@
     text('run', 'Run', (r) => r.run_id),
   ];
 
-  const app = useApp();
   let sortColumn = $state('target');
   let direction = $state<SortDirection>('asc');
   let limit = $state(PAGE_SIZE);
   let copied = $state(false);
 
+  /** The profile column only when some loaded record has a profile. */
+  const columns = $derived(
+    app.catalogue.targets.some((t) => t.profile)
+      ? COLUMNS
+      : COLUMNS.filter((c) => c.id !== PROFILE_COLUMN),
+  );
   const found = $derived(searchRecords(app.active.records, app.url.query));
   const sorted = $derived.by(() => {
-    const column = COLUMNS.find((c) => c.id === sortColumn) ?? COLUMNS[0];
+    const column = columns.find((c) => c.id === sortColumn) ?? columns[0];
     return column ? sortBy(found, column.sortValue, direction) : found;
   });
   const point = $derived(
@@ -123,7 +136,7 @@
       <table class="data">
         <thead>
           <tr>
-            {#each COLUMNS as column (column.id)}
+            {#each columns as column (column.id)}
               <th
                 class:num={column.numeric}
                 aria-sort={sortColumn === column.id
@@ -146,7 +159,7 @@
         <tbody>
           {#each sorted.slice(0, limit) as record, i (i)}
             <tr>
-              {#each COLUMNS as column (column.id)}
+              {#each columns as column (column.id)}
                 {@const value = column.text(record)}
                 {@const missing = value.startsWith('n/a')}
                 <td

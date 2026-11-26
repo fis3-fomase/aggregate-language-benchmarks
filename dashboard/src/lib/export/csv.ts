@@ -28,6 +28,8 @@ export const CSV_COLUMNS: readonly Column[] = [
   { name: 'backend', value: (r) => r.target.backend },
   { name: 'runtime', value: (r) => r.target.runtime },
   { name: 'display_name', value: (r) => r.target.display_name },
+  { name: 'profile', value: (r) => r.target.profile?.id ?? null },
+  { name: 'profile_default', value: (r) => r.target.profile?.default.toString() ?? null },
   { name: 'axis', value: (r) => r.experiment.axis },
   { name: 'benchmark', value: (r) => r.experiment.benchmark },
   {
