@@ -52,6 +52,12 @@ export interface UrlState {
   /** Backend whose profiles the sweep chart follows; null = the language's first backend. */
   readonly profileBackend: string | null;
   readonly profileColumns: ProfileColumns;
+  /** Profile the ratios refer to; null = the default profile. */
+  readonly profileReference: string | null;
+  /** Context (network, other parameters) of the profile sweep; null = the longest sweep. */
+  readonly profileContext: string | null;
+  /** Context of the Scaling sweep; null = the longest sweep. */
+  readonly scalingContext: string | null;
   readonly query: string;
 }
 
@@ -84,6 +90,9 @@ export const DEFAULT_STATE: UrlState = {
   profileSweep: null,
   profileBackend: null,
   profileColumns: 'sweep',
+  profileReference: null,
+  profileContext: null,
+  scalingContext: null,
   query: '',
 };
 
@@ -148,6 +157,9 @@ const FIELDS: {
   profileSweep: ['prs', optionalText],
   profileBackend: ['prb', optionalText],
   profileColumns: ['prc', oneOf(PROFILE_COLUMNS)],
+  profileReference: ['prr', optionalText],
+  profileContext: ['prx', optionalText],
+  scalingContext: ['sx', optionalText],
   query: ['q', text],
 };
 

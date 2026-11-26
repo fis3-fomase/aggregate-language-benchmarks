@@ -1,23 +1,23 @@
 import { describe, expect, it } from 'vitest';
 import { makeRecord } from '../test/builders';
-import { axisLabel, axisVariable, pointKey, pointLabel } from './experiment';
+import { axisLabel, axisVariable, pointKey, pointLabel, sweepContext } from './experiment';
 
-const depth = (d: number) =>
+const depth = (d: number, n = 64) =>
   makeRecord({
     experiment: {
       axis: 'call_depth',
       benchmark: 'call_depth',
       params: { depth: d },
-      topology: { id: 'kreg_n64_k8_s1', nodes: 64, nominal_degree: 8 },
+      topology: { id: `kreg_n${n}_k8_s1`, nodes: n, nominal_degree: 8 },
     },
   }).experiment;
-const degree = (k: number) =>
+const degree = (k: number, n = 128) =>
   makeRecord({
     experiment: {
       axis: 'neighborhood_degree',
       benchmark: 'gradient',
       params: {},
-      topology: { id: `kreg_n128_k${k}_s1`, nodes: 128, nominal_degree: k },
+      topology: { id: `kreg_n${n}_k${k}_s1`, nodes: n, nominal_degree: k },
     },
   }).experiment;
 const nodes = (n: number) =>
@@ -64,9 +64,37 @@ describe('axisVariable', () => {
     expect(axisVariable([point(1), point(2)])?.label).toBe('fan out');
   });
 
+  it('picks the variable of the longest sweep when suites with other networks are mixed', () => {
+    const smoke = [degree(4, 64), degree(8, 64)];
+    const full = [degree(0), degree(2), degree(8), degree(32)];
+    expect(axisVariable([...smoke, ...full])?.label).toBe('Neighborhood degree k');
+    expect(axisVariable([depth(1, 128), depth(4, 128), depth(1), depth(8)])?.label).toBe(
+      'Call depth D',
+    );
+  });
+
   it('returns null when nothing varies, as for the canonical workloads', () => {
     expect(axisVariable([depth(1)])).toBeNull();
     expect(axisVariable([])).toBeNull();
+  });
+});
+
+describe('sweepContext', () => {
+  it('names what stays fixed along the sweep of a variable', () => {
+    const calls = axisVariable([depth(1), depth(4)]);
+    const sizes = axisVariable([nodes(32), nodes(512)]);
+    if (!calls || !sizes) throw new Error('expected swept variables');
+    expect(sweepContext(depth(4, 256), calls).label).toBe('N=256, k=8');
+    expect(sweepContext(nodes(32), sizes).label).toBe('k=8');
+    const width = makeRecord({ experiment: { params: { width: 4, depth: 2 } } }).experiment;
+    expect(sweepContext(width, calls).label).toMatch(/^width=4 · N=\d+, k=\d+$/);
+  });
+
+  it('is shared by the points of one sweep only', () => {
+    const calls = axisVariable([depth(1), depth(4)]);
+    if (!calls) throw new Error('expected a swept variable');
+    expect(sweepContext(depth(1), calls).key).toBe(sweepContext(depth(16), calls).key);
+    expect(sweepContext(depth(1), calls).key).not.toBe(sweepContext(depth(1, 128), calls).key);
   });
 });
 

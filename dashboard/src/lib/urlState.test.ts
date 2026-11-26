@@ -28,6 +28,9 @@ describe('url state', () => {
       profileAxis: 'call_depth',
       profileBackend: 'collektive/jvm',
       profileColumns: 'workloads',
+      profileReference: 'deployment-fast',
+      profileContext: 'k_regular|N=128, k=8',
+      scalingContext: 'k_regular|N=256, k=8',
     };
     expect(decodeState(`#${encodeState(state)}`)).toEqual(state);
   });

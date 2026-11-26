@@ -1,8 +1,43 @@
 import { describe, expect, it } from 'vitest';
+import { makeRecord } from '../test/builders';
 import { fixtureContext } from '../test/context';
-import { benchmarksOn, scalingAxes, scalingSeries, sweepColumns } from './scaling';
+import { indexRecords } from './points';
+import {
+  benchmarksOn,
+  scalingAxes,
+  scalingSeries,
+  sweepColumns,
+  sweepContexts,
+  sweepOf,
+} from './scaling';
+import { buildCatalogue } from './targets';
 
 const { catalogue, index, allTargets } = fixtureContext();
+
+/** A smoke run (N=128) and a full run (N=256) of the call_depth sweep, loaded together. */
+function mixedSuites() {
+  const depth = (d: number, nodes: number) =>
+    makeRecord({
+      run_id: `run-n${nodes}`,
+      experiment: {
+        axis: 'call_depth',
+        benchmark: 'call_depth',
+        params: { depth: d },
+        topology: { id: `kreg_n${nodes}_k8_s1`, nodes, nominal_degree: 8 },
+      },
+    });
+  /** Another target, measured on the smaller network only. */
+  const clang = (d: number) => {
+    const record = depth(d, 128);
+    return { ...record, target: { ...record.target, id: 'fcpp/cpp-clang', backend: 'cpp-clang' } };
+  };
+  const records = [
+    ...[1, 4].map((d) => depth(d, 128)),
+    ...[1, 2, 4, 8].map((d) => depth(d, 256)),
+    ...[1, 4].map(clang),
+  ];
+  return { index: indexRecords(records), catalogue: buildCatalogue(records) };
+}
 
 describe('scalingAxes', () => {
   it('lists the axes that sweep a variable', () => {
@@ -20,6 +55,58 @@ describe('sweepColumns', () => {
       '32',
     ]);
     expect(sweepColumns(index, 'workloads', 'gradient')).toEqual([]);
+  });
+});
+
+describe('sweeps of suites on different networks', () => {
+  const mixed = mixedSuites();
+
+  it('are told apart by what they keep fixed, the longest first', () => {
+    expect(sweepContexts(mixed.index, 'call_depth', 'call_depth').map((c) => c.label)).toEqual([
+      'N=256, k=8',
+      'N=128, k=8',
+    ]);
+  });
+
+  it('never mix: a sweep follows one network, the longest unless another is chosen', () => {
+    expect(sweepOf(mixed.index, 'call_depth', 'call_depth').points.map((p) => p.x)).toEqual([
+      1, 2, 4, 8,
+    ]);
+    const [, smoke] = sweepContexts(mixed.index, 'call_depth', 'call_depth');
+    const chosen = sweepOf(mixed.index, 'call_depth', 'call_depth', smoke?.key);
+    expect(chosen.context?.label).toBe('N=128, k=8');
+    expect(chosen.points.map((p) => p.x)).toEqual([1, 4]);
+  });
+
+  it('give distinct columns and x values', () => {
+    expect(sweepColumns(mixed.index, 'call_depth', 'call_depth').map((c) => c.label)).toEqual([
+      '1',
+      '2',
+      '4',
+      '8',
+    ]);
+    const scaling = scalingSeries({
+      ...mixed,
+      axis: 'call_depth',
+      benchmark: 'call_depth',
+      metric: 'wall',
+      targetIds: new Set(mixed.catalogue.targets.map((t) => t.id)),
+    });
+    expect(scaling.xs).toEqual([1, 2, 4, 8]);
+    expect(scaling.context?.label).toBe('N=256, k=8');
+  });
+
+  it('come first where the given series have the most measurements', () => {
+    const clang = new Set(['fcpp/cpp-clang']);
+    expect(
+      sweepContexts(mixed.index, 'call_depth', 'call_depth', clang).map((c) => c.label),
+    ).toEqual(['N=128, k=8', 'N=256, k=8']);
+  });
+
+  it('fall back to the longest one when the chosen context is unknown', () => {
+    expect(sweepOf(mixed.index, 'call_depth', 'call_depth', 'nowhere').context?.label).toBe(
+      'N=256, k=8',
+    );
   });
 });
 

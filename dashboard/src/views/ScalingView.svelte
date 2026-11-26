@@ -4,7 +4,7 @@
   import SelectField from '../components/SelectField.svelte';
   import { axisLabel } from '../lib/experiment';
   import { getMetric } from '../lib/metrics';
-  import { benchmarksOn, scalingAxes, scalingSeries } from '../lib/scaling';
+  import { benchmarksOn, scalingAxes, scalingSeries, sweepContexts } from '../lib/scaling';
   import { useApp } from '../state/context';
   import { METRIC_OPTIONS, SCALE_OPTIONS } from './options';
 
@@ -14,12 +14,18 @@
   const benchmarks = $derived(benchmarksOn(app.index, axis));
   const benchmark = $derived(benchmarks.find((b) => b === app.url.sweep) ?? benchmarks[0] ?? '');
   const metric = $derived(getMetric(app.url.scalingMetric));
+  /** Suites may sweep the axis on different networks: one at a time, where the selection is. */
+  const contexts = $derived(sweepContexts(app.index, axis, benchmark, app.selection));
+  const context = $derived(
+    contexts.find((c) => c.key === app.url.scalingContext) ?? contexts[0] ?? null,
+  );
   const scaling = $derived(
     scalingSeries({
       index: app.index,
       catalogue: app.catalogue,
       axis,
       benchmark,
+      context: context?.key ?? null,
       metric: metric.id,
       targetIds: app.selection,
     }),
@@ -48,14 +54,22 @@
       label="Axis"
       value={axis}
       options={axes.map((a) => ({ value: a, label: axisLabel(a) }))}
-      onchange={(a) => app.update({ axis: a, sweep: null })}
+      onchange={(a) => app.update({ axis: a, sweep: null, scalingContext: null })}
     />
     <SelectField
       label="Benchmark"
       value={benchmark}
       options={benchmarks.map((b) => ({ value: b, label: b }))}
-      onchange={(b) => app.update({ sweep: b })}
+      onchange={(b) => app.update({ sweep: b, scalingContext: null })}
     />
+    {#if contexts.length > 1}
+      <SelectField
+        label="Fixed at"
+        value={scaling.context?.key ?? ''}
+        options={contexts.map((c) => ({ value: c.key, label: c.label }))}
+        onchange={(key) => app.update({ scalingContext: key })}
+      />
+    {/if}
     <SelectField
       label="Metric"
       value={metric.id}
@@ -102,7 +116,9 @@
       title="{metric.label} vs {scaling.variable?.label ?? axis} · {benchmark}{languageName
         ? ` · ${languageName}`
         : ''}"
-      subtitle="{metric.description}; {profiled
+      subtitle="{metric.description}{scaling.context?.label
+        ? ` at ${scaling.context.label}`
+        : ''}; {profiled
         ? 'markers identify backends, dashes and hollow markers the profiles other than the default'
         : 'markers and dashes identify backends'}. Whiskers span the interquartile range. Click a legend entry to hide its series."
       {scaling}

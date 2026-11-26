@@ -24,10 +24,20 @@ export interface AxisVariable {
   readonly valueOf: (experiment: Experiment) => number;
 }
 
+/** What stays fixed along a sweep: the other parameters and the network. */
+export interface SweepContext {
+  readonly key: string;
+  /** E.g. `N=256, k=8`; empty when nothing else is set. */
+  readonly label: string;
+}
+
+const NODES_VARIABLE = 'topology:nodes';
+const DEGREE_VARIABLE = 'topology:degree';
+
 const TOPOLOGY_VARIABLES: readonly AxisVariable[] = [
-  { id: 'topology:nodes', label: 'Network size N', valueOf: (e) => e.topology.nodes },
+  { id: NODES_VARIABLE, label: 'Network size N', valueOf: (e) => e.topology.nodes },
   {
-    id: 'topology:degree',
+    id: DEGREE_VARIABLE,
     label: 'Neighborhood degree k',
     valueOf: (e) => e.topology.nominal_degree,
   },
@@ -64,9 +74,35 @@ function paramVariable(name: string): AxisVariable {
   };
 }
 
-/** The numeric variable that varies across `points`, or null when none does. */
+/** The parameters and network of `experiment` that a sweep of `variable` keeps fixed. */
+export function sweepContext(experiment: Experiment, variable: AxisVariable): SweepContext {
+  const { kind, nodes, nominal_degree } = experiment.topology;
+  const params = sortedParams(experiment)
+    .filter(([name]) => variable.id !== paramVariable(name).id)
+    .map(([name, value]) => `${name}=${value}`);
+  const network = [
+    variable.id === NODES_VARIABLE ? null : `N=${nodes}`,
+    variable.id === DEGREE_VARIABLE ? null : `k=${nominal_degree}`,
+  ].filter((part): part is string => part !== null);
+  const parts = [...params, ...(network.length > 0 ? [network.join(', ')] : [])];
+  return { key: [kind, ...parts].join('|'), label: parts.join(' · ') };
+}
+
+/** How many values `variable` takes in the longest sweep among `points`. */
+function longestSweep(points: readonly Experiment[], variable: AxisVariable): number {
+  const sweeps = Map.groupBy(points, (point) => sweepContext(point, variable).key);
+  return Math.max(0, ...[...sweeps.values()].map((s) => new Set(s.map(variable.valueOf)).size));
+}
+
+/**
+ * The numeric variable that varies across `points`, or null when none does. Suites may sweep an
+ * axis on different networks (e.g. a smoke and a full run loaded together): the variable is the
+ * one with the longest sweep, not just any value that differs between suites.
+ */
 export function axisVariable(points: readonly Experiment[]): AxisVariable | null {
   const paramNames = [...new Set(points.flatMap((p) => Object.keys(p.params)))].sort();
   const candidates = [...paramNames.map(paramVariable), ...TOPOLOGY_VARIABLES];
-  return candidates.find((variable) => new Set(points.map(variable.valueOf)).size > 1) ?? null;
+  const lengths = candidates.map((variable) => longestSweep(points, variable));
+  const longest = Math.max(1, ...lengths);
+  return longest > 1 ? (candidates[lengths.indexOf(longest)] ?? null) : null;
 }
