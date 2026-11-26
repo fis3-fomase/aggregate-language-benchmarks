@@ -35,6 +35,8 @@
       ? ALL_LANGUAGES
       : (languages.find((l) => l.id === app.url.scalingLanguage)?.id ?? languages[0]?.id ?? ''),
   );
+  /** Whether dashes encode profiles: some series belongs to a language with several profiles. */
+  const profiled = $derived(scaling.series.some((s) => s.target.profileIndex !== null));
   const languageName = $derived(
     app.url.facet ? (languages.find((l) => l.id === language)?.name ?? '') : '',
   );
@@ -100,7 +102,9 @@
       title="{metric.label} vs {scaling.variable?.label ?? axis} · {benchmark}{languageName
         ? ` · ${languageName}`
         : ''}"
-      subtitle="{metric.description}; markers and dashes identify backends. Whiskers span the interquartile range. Click a legend entry to hide its series."
+      subtitle="{metric.description}; {profiled
+        ? 'markers identify backends, dashes and hollow markers the profiles other than the default'
+        : 'markers and dashes identify backends'}. Whiskers span the interquartile range. Click a legend entry to hide its series."
       {scaling}
       {metric}
       xScale={app.url.xScale}
