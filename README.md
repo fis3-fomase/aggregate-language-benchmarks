@@ -46,19 +46,26 @@ without automatic merging; rerun them on the reference machine before merging an
 
 ## Targets
 
-| Language | Calculus | Targets |
-|---|---|---|
-| Phyelds | XC | `cpython`, `cpython-ft` (3.14t), `micropython` |
-| Collektive | XC | `jvm`, `js-node`, `native` |
-| ScaFi 2 | HOFC | `jvm-scala2`, `jvm-scala3`, `js-scala2`, `js-scala3` |
-| ScaFi 3 | XC | `jvm`, `js-node`, `native` |
-| FCPP | XC | `cpp-gcc`, `cpp-clang` |
-| YAAIR | FC | `rust-native`, `wasm-wasi` |
-| Protelis | HOFC | `jvm` |
+| Language | Calculus | Targets | Performance profiles (default first) |
+|---|---|---|---|
+| Phyelds | XC | `cpython`, `cpython-ft` (3.14t), `micropython` | `compact`, `debug` |
+| Collektive | XC | `jvm`, `js-node`, `native` | `simulation`, `deployment-crypto`, `deployment-fast`, `low-memory-fast`, `low-memory-js` |
+| ScaFi 2 | HOFC | `jvm-scala2`, `jvm-scala3`, `js-scala2`, `js-scala3` | — |
+| ScaFi 3 | XC | `jvm`, `js-node`, `native` | — |
+| FCPP | XC | `cpp-gcc`, `cpp-clang` | — |
+| YAAIR | FC | `rust-native`, `wasm-wasi` | — |
+| Protelis | HOFC | `jvm` | — |
 
 The registry with command lines and runtime categories is [`targets.toml`](targets.toml).
 Framework versions are pinned in each runner's native manifest and reported in every
 record.
+
+**Performance profiles** are implementation choices a framework offers to its users through
+its public API, such as how alignment paths are represented and hashed
+([runner contract §1.1](docs/runner-contract.md#11-performance-profiles)). Every target runs
+once per profile; cross-language views use each language's default profile, and the dashboard's
+Profiles view compares the profiles of one language. `--profiles default` keeps only the default
+ones, `--profiles <id>...` the named ones (on `run` and `verify`).
 
 ## Workloads
 
@@ -88,6 +95,7 @@ branching and payload size — see [`suites/`](suites) and the protocol.
 cd orchestrator && uv sync && uv run pytest          # orchestrator
 runners/<language>/build.sh build/<language>         # build a runner locally
 uv run --project orchestrator aggbench verify --languages yaair
+uv run --project orchestrator aggbench verify --languages collektive --profiles default
 ```
 
 Runtime executables are found on `PATH` or through `AGGBENCH_<NAME>` variables
