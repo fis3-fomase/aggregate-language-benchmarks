@@ -7,14 +7,13 @@ from typing import Any
 from phyelds.vm.internal import MutableEngine
 from phyelds.vm.rounds import run_round
 
-COMPACT_PATHS = "compact"
-"""Production encoding of the alignment paths: one small integer per path."""
-
 
 class Network:
     """
     Every device runs ``program`` once per ``step``, in ascending order, on the messages its
-    neighbors sent in the previous step; its own previous values come from its state.
+    neighbors sent in the previous step; its own previous values come from its state. Their
+    states and messages are keyed by alignment paths encoded as ``paths`` (see
+    ``MutableEngine``).
     """
 
     def __init__(
@@ -22,7 +21,7 @@ class Network:
         program: Callable[[], float],
         neighbors: Sequence[Sequence[int]],
         sensors: Sequence[dict[str, object]],
-        paths: Any = COMPACT_PATHS,
+        paths: Any,
     ) -> None:
         self._program = program
         self._neighbors = neighbors

@@ -7,6 +7,7 @@ from dataclasses import dataclass
 from aggbench_phyelds.experiment import Rounds
 from aggbench_phyelds.flags import PREFIX, UsageError, parse_flags
 from aggbench_phyelds.params import Params, params_from_json
+from aggbench_phyelds.profiles import DEFAULT, PROFILES, Profile
 
 TOPOLOGY = "topology"
 BENCHMARK = "benchmark"
@@ -15,13 +16,14 @@ WARMUP_ROUNDS = "warmup-rounds"
 MEASURE_ROUNDS = "measure-rounds"
 REPETITIONS = "repetitions"
 MODE = "mode"
-NAMES = (TOPOLOGY, BENCHMARK, PARAMS, WARMUP_ROUNDS, MEASURE_ROUNDS, REPETITIONS, MODE)
-DEFAULTS = {PARAMS: "{}"}
+PROFILE = "profile"
+NAMES = (TOPOLOGY, BENCHMARK, PARAMS, WARMUP_ROUNDS, MEASURE_ROUNDS, REPETITIONS, MODE, PROFILE)
+DEFAULTS = {PARAMS: "{}", PROFILE: DEFAULT}
 
 USAGE = (
     "usage: aggbench_phyelds --topology <file.json> --benchmark <name> --params <json-object>"
     " --warmup-rounds <W> --measure-rounds <R> --repetitions <M>"
-    " --mode <verify|timing|memory|comm>"
+    " --mode <verify|timing|memory|comm> [--profile <compact|debug>]"
 )
 
 
@@ -32,6 +34,7 @@ class Options:
     params: Params
     rounds: Rounds
     mode: str
+    profile: Profile
 
 
 def parse_options(argv: list[str], benchmarks: Collection[str], modes: Collection[str]) -> Options:
@@ -52,6 +55,7 @@ def parse_options(argv: list[str], benchmarks: Collection[str], modes: Collectio
             repetitions=_count(flags, REPETITIONS, minimum=1),
         ),
         mode=_choice(flags, MODE, modes),
+        profile=PROFILES[_choice(flags, PROFILE, PROFILES)],
     )
 
 

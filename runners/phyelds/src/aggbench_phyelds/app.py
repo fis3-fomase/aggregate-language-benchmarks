@@ -25,7 +25,11 @@ def main(argv: list[str]) -> int:
         print(USAGE, file=sys.stderr)
         return USAGE_ERROR
     experiment = Experiment(
-        options.benchmark, load_topology(options.topology), options.params, options.rounds
+        options.benchmark,
+        load_topology(options.topology),
+        options.params,
+        options.rounds,
+        options.profile,
     )
     document = MODES[options.mode](experiment, platform_probes())
     print(json_line(document))

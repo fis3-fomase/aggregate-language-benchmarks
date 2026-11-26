@@ -4,6 +4,7 @@ from aggbench_phyelds.cli import Options, parse_options
 from aggbench_phyelds.experiment import Rounds
 from aggbench_phyelds.flags import UsageError
 from aggbench_phyelds.params import params_from_json
+from aggbench_phyelds.profiles import COMPACT, DEBUG, PROFILES
 
 BENCHMARKS = ("noop", "call_depth")
 MODES = ("verify", "timing")
@@ -15,6 +16,7 @@ FLAGS = {
     "measure-rounds": "5",
     "repetitions": "2",
     "mode": "timing",
+    "profile": "debug",
 }
 
 
@@ -39,11 +41,21 @@ def test_reads_every_option() -> None:
         params=params_from_json({"depth": 16}),
         rounds=Rounds(warmup=3, measure=5, repetitions=2),
         mode="timing",
+        profile=DEBUG,
     )
 
 
 def test_params_default_to_an_empty_object() -> None:
     assert parse(command_line(params=None)).params == params_from_json({})
+
+
+def test_profile_defaults_to_compact_paths() -> None:
+    assert parse(command_line(profile=None)).profile == COMPACT
+
+
+@pytest.mark.parametrize("profile", PROFILES)
+def test_reads_each_profile(profile: str) -> None:
+    assert parse(command_line(profile=profile)).profile == PROFILES[profile]
 
 
 def test_warmup_may_be_empty() -> None:
@@ -62,8 +74,14 @@ def test_warmup_may_be_empty() -> None:
         {"repetitions": "0"},
         {"repetitions": "two"},
         {"topology": None},
+        {"profile": "fast"},
     ],
 )
 def test_rejects_invalid_options(changes: dict[str, str | None]) -> None:
     with pytest.raises(UsageError):
         parse(command_line(**changes))
+
+
+def test_rejects_a_repeated_profile() -> None:
+    with pytest.raises(UsageError, match="--profile given twice"):
+        parse([*command_line(profile="compact"), "--profile", "compact"])

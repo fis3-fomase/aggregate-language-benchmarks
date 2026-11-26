@@ -10,6 +10,7 @@ import pytest
 
 from aggbench_phyelds import comm
 from aggbench_phyelds.experiment import Rounds
+from aggbench_phyelds.profiles import PROFILES
 from tests.builders import ROUNDS, command_line, experiment
 from tests.fakes import FakeProbes
 from tests.spec import CASES, CONFORMANCE_DIR, RUNNER_OUTPUT_SCHEMA, mismatches
@@ -52,8 +53,11 @@ def document_of(bundle: list[str], argv: list[str]) -> dict[str, Any]:
     return document
 
 
+@pytest.mark.parametrize("profile", PROFILES)
 @pytest.mark.parametrize("case", CASES, ids=lambda case: case["id"])
-def test_results_match_the_golden_ones(bundle: list[str], case: dict[str, Any]) -> None:
+def test_results_match_the_golden_ones(
+    bundle: list[str], case: dict[str, Any], profile: str
+) -> None:
     argv = command_line(
         "verify",
         case["benchmark"],
@@ -62,14 +66,15 @@ def test_results_match_the_golden_ones(bundle: list[str], case: dict[str, Any]) 
         rounds=Rounds(warmup=0, measure=case["rounds"], repetitions=1),
     )
 
-    document = document_of(bundle, argv)
+    document = document_of(bundle, [*argv, "--profile", profile])
 
     assert not mismatches(document["results"], case["expected"])
 
 
+@pytest.mark.parametrize("profile", PROFILES)
 @pytest.mark.parametrize("mode", MODES)
-def test_prints_json_valid_for_the_schema(bundle: list[str], mode: str) -> None:
-    document = document_of(bundle, command_line(mode))
+def test_prints_json_valid_for_the_schema(bundle: list[str], mode: str, profile: str) -> None:
+    document = document_of(bundle, [*command_line(mode), "--profile", profile])
 
     jsonschema.validate(document, json.loads(RUNNER_OUTPUT_SCHEMA.read_text()))
 
@@ -87,19 +92,33 @@ def test_measures_retained_and_allocated_bytes(bundle: list[str]) -> None:
     assert document["allocated_bytes"] > 0
 
 
+@pytest.mark.parametrize("profile", PROFILES)
 @pytest.mark.parametrize(("benchmark", "params"), WORKLOADS, ids=[name for name, _ in WORKLOADS])
 def test_sends_the_same_messages_as_cpython(
-    bundle: list[str], benchmark: str, params: dict[str, int]
+    bundle: list[str], benchmark: str, params: dict[str, int], profile: str
 ) -> None:
-    on_micropython = document_of(bundle, command_line("comm", benchmark, params=json.dumps(params)))
+    argv = command_line("comm", benchmark, params=json.dumps(params))
 
-    on_cpython = comm.run(experiment(benchmark, params=params, rounds=ROUNDS), FakeProbes())
+    on_micropython = document_of(bundle, [*argv, "--profile", profile])
+
+    on_cpython = comm.run(
+        experiment(benchmark, params=params, rounds=ROUNDS, profile=PROFILES[profile]),
+        FakeProbes(),
+    )
 
     assert on_micropython == on_cpython
 
 
-def test_usage_errors_exit_with_two(bundle: list[str]) -> None:
-    completed = run(bundle, [*command_line("verify"), "--target-id", "phyelds/micropython"])
+@pytest.mark.parametrize(
+    "argv",
+    [
+        [*command_line("verify"), "--target-id", "phyelds/micropython"],
+        [*command_line("verify"), "--profile", "fast"],
+        [*command_line("verify"), "--profile", "debug", "--profile", "debug"],
+    ],
+)
+def test_usage_errors_exit_with_two(bundle: list[str], argv: list[str]) -> None:
+    completed = run(bundle, argv)
 
     assert completed.returncode == 2
     assert completed.stdout == ""

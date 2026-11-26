@@ -3,8 +3,9 @@
 from dataclasses import dataclass
 from typing import Any
 
-from aggbench_phyelds.network import COMPACT_PATHS, Network
+from aggbench_phyelds.network import Network
 from aggbench_phyelds.params import Params
+from aggbench_phyelds.profiles import Profile
 from aggbench_phyelds.programs import program_for
 from aggbench_phyelds.sensors import node_sensors
 from aggbench_phyelds.topology import Topology
@@ -25,9 +26,14 @@ class Experiment:
     topology: Topology
     params: Params
     rounds: Rounds
+    profile: Profile
 
-    def network(self, paths: Any = COMPACT_PATHS) -> Network:
-        """A fresh network of the workload, with its sensors computed now."""
+    def network(self) -> Network:
+        """A fresh network of the workload on the alignment paths of the profile."""
+        return self.network_on(self.profile.paths)
+
+    def network_on(self, paths: Any) -> Network:
+        """A fresh network of the workload on the path encoding ``paths``, sensors computed now."""
         return Network(
             program_for(self.benchmark, self.params),
             self.topology.neighbors,

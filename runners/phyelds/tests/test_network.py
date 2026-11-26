@@ -1,3 +1,6 @@
+import pytest
+
+from aggbench_phyelds.profiles import PROFILES
 from tests.builders import experiment
 
 NODES = 16
@@ -34,3 +37,11 @@ def test_a_step_does_not_mutate_messages_from_the_previous_round() -> None:
     network.step()
 
     assert messages == snapshots
+
+
+@pytest.mark.parametrize(("profile", "key_type"), [("compact", int), ("debug", str)])
+def test_keys_the_messages_with_the_paths_of_the_profile(profile: str, key_type: type) -> None:
+    network = experiment("gradient", profile=PROFILES[profile]).network()
+    network.step()
+
+    assert {type(path) for path in network.outbox(0)} == {key_type}
