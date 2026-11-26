@@ -57,6 +57,14 @@ const MODE_OF_SECTION: Readonly<Record<Section, MeasurementMode>> = {
   communication: 'comm',
 };
 
+const SECTION_OF_MODE: Readonly<Record<MeasurementMode, Section>> = {
+  timing: 'timing',
+  memory: 'memory',
+  comm: 'communication',
+};
+
+const conjunction = new Intl.ListFormat('en', { type: 'conjunction' });
+
 export const METRICS: readonly MetricDefinition[] = [
   {
     id: 'wall',
@@ -180,11 +188,21 @@ export function getMetric(id: MetricId): MetricDefinition {
 
 export const isMetricId = (value: string): value is MetricId => BY_ID.has(value as MetricId);
 
+/** Why a whole section is null: its mode failed, does not apply to the profile, or was not run. */
 function missingSection(record: MeasurementRecord, section: Section): Reading {
   const mode = MODE_OF_SECTION[section];
   const error = record.errors[mode];
-  const reason = error ? `${mode} failed: ${error}` : `${section} not measured in this run`;
-  return { kind: 'missing', reason };
+  if (error) return { kind: 'missing', reason: `${mode} failed: ${error}` };
+  const { profile } = record.target;
+  if (profile && !profile.modes.includes(mode)) {
+    const measured = conjunction.format(profile.modes.map((m) => SECTION_OF_MODE[m]));
+    const scope = measured === '' ? '' : ` (${measured} only)`;
+    return {
+      kind: 'missing',
+      reason: `not applicable to the ${profile.display_name} profile${scope}`,
+    };
+  }
+  return { kind: 'missing', reason: `${section} not measured in this run` };
 }
 
 /** Reads one metric; a missing value always carries the reason it is missing. */

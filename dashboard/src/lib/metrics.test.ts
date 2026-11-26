@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { makeRecord } from '../test/builders';
-import { fixtureObjects } from '../test/fixtures';
+import { fixtureObjects, profileRecords } from '../test/fixtures';
 import { METRICS, METRIC_IDS, byReading, formatReading, getMetric, readMetric } from './metrics';
 import type { MeasurementRecord } from './record';
 
@@ -69,6 +69,25 @@ describe('readMetric', () => {
     expect(readMetric(failed, 'wall')).toEqual({
       kind: 'missing',
       reason: 'timing failed: runner exited with status 137 (out of memory)',
+    });
+  });
+
+  it('reports a mode that does not apply to the profile, with the modes it measures', () => {
+    const simulation = profileRecords().find(
+      (r) => r.target.profile?.id === 'simulation',
+    ) as MeasurementRecord;
+    expect(readMetric(simulation, 'packet')).toEqual({
+      kind: 'missing',
+      reason: 'not applicable to the Simulation profile (timing and memory only)',
+    });
+    expect(readMetric(simulation, 'wall').kind).toBe('value');
+  });
+
+  it('reports a failed mode even when the profile has other modes', () => {
+    const failed = profileRecords().find((r) => r.errors.memory) as MeasurementRecord;
+    expect(readMetric(failed, 'rss')).toEqual({
+      kind: 'missing',
+      reason: 'memory failed: runner exited with status 1',
     });
   });
 
