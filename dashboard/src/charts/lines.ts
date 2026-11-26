@@ -12,6 +12,7 @@ import {
   Y_TICK_SPACING,
   axisTicks,
   chartStyle,
+  markerPaint,
   scaleOptions,
   tickCount,
   tickFormat,
@@ -89,8 +90,7 @@ function seriesMarks(series: LineSeries, theme: ChartTheme): Plot.Markish[] {
       y: 'y',
       r: DOT_RADIUS,
       symbol,
-      fill: color,
-      stroke: theme.tokens.surface,
+      ...markerPaint(series.style, theme),
       strokeWidth: RING_WIDTH,
     }),
   ];

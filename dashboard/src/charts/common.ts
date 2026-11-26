@@ -1,6 +1,7 @@
 /** Shared chart conventions: typography, sizing, theme hook-up and text measurement. */
 import type { ThemeMode, ThemeTokens } from '../lib/palette';
 import type { ScaleType } from '../lib/scale';
+import type { SeriesStyle } from '../lib/series';
 import { formatRatio, formatValue, logTicks, type Unit } from '../lib/units';
 
 export const FONT_FAMILY = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
@@ -83,3 +84,13 @@ export function axisTicks(
 
 /** Below this width charts move side annotations under their labels. */
 export const NARROW_WIDTH = 560;
+
+/** Fill and ring of a series marker: filled with a surface ring, or hollow with a coloured ring. */
+export function markerPaint(
+  style: SeriesStyle,
+  theme: ChartTheme,
+): { fill: string; stroke: string } {
+  return style.hollow
+    ? { fill: theme.tokens.surface, stroke: style.color }
+    : { fill: style.color, stroke: theme.tokens.surface };
+}

@@ -9,6 +9,7 @@ import {
   MARGIN,
   RING_WIDTH,
   chartStyle,
+  markerPaint,
   scaleOptions,
   Y_TICK_SPACING,
   axisTicks,
@@ -104,18 +105,27 @@ export function scatterChart(spec: ScatterSpec): SVGSVGElement | HTMLElement {
         strokeWidth: 3,
         curve: 'step-after',
       }),
+      // Frontier points are always filled: the accent ring already marks them.
       ...[...spec.points]
         .sort((a, b) => Number(a.onFrontier) - Number(b.onFrontier))
         .map((p) =>
           Plot.dot([p], {
             x: 'x',
             y: 'y',
-            r: p.onFrontier ? DOT_RADIUS + 3 : DOT_RADIUS,
             symbol: p.style.symbol,
-            fill: p.style.color,
-            fillOpacity: p.onFrontier ? 1 : 0.45,
-            stroke: p.onFrontier ? theme.tokens.accent : theme.tokens.surface,
-            strokeWidth: p.onFrontier ? 3 : RING_WIDTH,
+            ...(p.onFrontier
+              ? {
+                  r: DOT_RADIUS + 3,
+                  fill: p.style.color,
+                  stroke: theme.tokens.accent,
+                  strokeWidth: 3,
+                }
+              : {
+                  r: DOT_RADIUS,
+                  ...markerPaint(p.style, theme),
+                  fillOpacity: 0.45,
+                  strokeWidth: RING_WIDTH,
+                }),
           }),
         ),
       Plot.tip(spec.points, Plot.pointer({ x: 'x', y: 'y', title: 'tooltip' })),

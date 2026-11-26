@@ -111,8 +111,10 @@ scripts/        embed-data.ts, screenshots.ts (Node, run directly with type stri
   scales for wide ranges (max/min ≥ 20, symlog when zeros are present). Choosing Log in Compare
   switches to dots; choosing Bars switches back to linear. Ticks fall on round values of the unit
   (1 µs, 10 µs; 1 KiB, 10 KiB).
-- **Identity is hue × shape**: hue by language from a colour-blind-checked palette (fixed order,
-  never regenerated), marker and dash by backend; colours never change when the selection changes.
+- **Identity is hue × shape × dash**: hue by language from a colour-blind-checked palette (fixed
+  order, never regenerated), marker by backend, dash by performance profile in languages measured in
+  several profiles (by backend otherwise), hollow markers for profiles other than the default one;
+  styles never change when the selection changes.
 - **Legends are HTML** and wrap; line-chart legends toggle series. Rows of ranked charts are
   labelled directly, so they need no colour legend.
 - **Labels are measured, not truncated**; 13 px chart text; tooltips on every mark; values never

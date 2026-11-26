@@ -29,7 +29,7 @@ function element<K extends keyof SVGElementTagNameMap>(
 
 function legendKey(entry: LegendEntry, x: number, y: number, theme: ChartTheme): SVGGElement {
   const group = element('g', { transform: `translate(${x},${y})` });
-  const { color, dash, symbol } = entry.style;
+  const { color, dash, symbol, hollow } = entry.style;
   group.append(
     element('line', {
       x1: 0,
@@ -43,8 +43,8 @@ function legendKey(entry: LegendEntry, x: number, y: number, theme: ChartTheme):
     element('path', {
       d: symbolPath(symbol, 5),
       transform: `translate(${(LEGEND_KEY - 6) / 2},0)`,
-      fill: color,
-      stroke: theme.tokens.surface,
+      fill: hollow ? theme.tokens.surface : color,
+      stroke: hollow ? color : theme.tokens.surface,
       'stroke-width': 1.5,
     }),
   );

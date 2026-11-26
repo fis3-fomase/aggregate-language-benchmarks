@@ -2,7 +2,7 @@
   import { symbolPath } from '../charts/symbols';
   import type { SeriesStyle } from '../lib/series';
 
-  let { style, hollow = false }: { style: SeriesStyle; hollow?: boolean } = $props();
+  let { style }: { style: SeriesStyle } = $props();
 
   const WIDTH = 30;
   const HEIGHT = 14;
@@ -22,8 +22,8 @@
   <path
     d={symbolPath(style.symbol, RADIUS)}
     transform="translate({WIDTH / 2},{HEIGHT / 2})"
-    fill={hollow ? 'var(--surface)' : style.color}
-    stroke={hollow ? style.color : 'var(--surface)'}
+    fill={style.hollow ? 'var(--surface)' : style.color}
+    stroke={style.hollow ? style.color : 'var(--surface)'}
     stroke-width="1.5"
   />
 </svg>

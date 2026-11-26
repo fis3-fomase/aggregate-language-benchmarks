@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { makeRecord } from '../test/builders';
+import { profileRecords } from '../test/fixtures';
 import { THEMES } from './palette';
-import { BACKEND_DASHES, BACKEND_SYMBOLS, seriesStyle } from './series';
+import { BACKEND_SYMBOLS, DASHES, seriesStyle } from './series';
 import { buildCatalogue, type Catalogue, type TargetInfo } from './targets';
 
 const ids = [
@@ -30,8 +31,36 @@ describe('seriesStyle', () => {
 
   it('tells backends of one language apart by marker and dash', () => {
     const [first, second] = [style('scafi2/js-scala2'), style('scafi2/jvm-scala2')];
-    expect([first.symbol, first.dash]).toEqual([BACKEND_SYMBOLS[0], BACKEND_DASHES[0]]);
-    expect([second.symbol, second.dash]).toEqual([BACKEND_SYMBOLS[1], BACKEND_DASHES[1]]);
+    expect([first.symbol, first.dash, first.hollow]).toEqual([
+      BACKEND_SYMBOLS[0],
+      DASHES[0],
+      false,
+    ]);
+    expect([second.symbol, second.dash, second.hollow]).toEqual([
+      BACKEND_SYMBOLS[1],
+      DASHES[1],
+      false,
+    ]);
+  });
+
+  it('tells profiles apart by dash and hollow markers, backends by marker', () => {
+    const profiled = buildCatalogue(profileRecords());
+    const profile = (id: string) => seriesStyle(info(profiled, id), 'light');
+    expect(profile('collektive/jvm')).toMatchObject({
+      symbol: BACKEND_SYMBOLS[1],
+      dash: DASHES[0],
+      hollow: false,
+    });
+    expect(profile('collektive/jvm@low-memory-fast')).toMatchObject({
+      color: profile('collektive/jvm').color,
+      symbol: BACKEND_SYMBOLS[1],
+      dash: DASHES[2],
+      hollow: true,
+    });
+    expect(profile('collektive/js-node@low-memory-fast')).toMatchObject({
+      symbol: BACKEND_SYMBOLS[0],
+      dash: DASHES[2],
+    });
   });
 
   it('never generates a hue past the eighth language', () => {
