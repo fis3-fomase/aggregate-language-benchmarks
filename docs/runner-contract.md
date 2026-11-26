@@ -13,11 +13,12 @@ is in [`protocol.md`](protocol.md).
 ```text
 <runner> --topology <file.json> --benchmark <name> --params <json-object>
          --warmup-rounds <W> --measure-rounds <R> --repetitions <M>
-         --mode <verify|timing|memory|comm>
+         --mode <verify|timing|memory|comm> [--profile <id>]
 ```
 
 | Flag | Meaning |
 |---|---|
+| `--profile` | Performance profile of §1.1; only for languages that declare profiles. |
 | `--topology` | Path of a topology file ([schema](../spec/schemas/topology.schema.json)). |
 | `--benchmark` | One of the workloads of §4. |
 | `--params` | JSON object with the workload parameters of §4 (default `{}`). |
@@ -32,6 +33,35 @@ is in [`protocol.md`](protocol.md).
   benchmark or mode, malformed or non-integer `--params`), `1` on any other failure,
   including a missing or malformed topology file.
 - The runner MUST NOT need any other input (no environment variables, no network).
+
+### 1.1 Performance profiles
+
+Some frameworks let the application choose, through their public API, among implementations
+with different trade-offs (e.g. how alignment paths are represented and hashed). A runner
+exposes each such choice as a **profile**, declared for its language in `targets.toml`:
+
+```toml
+[languages.<language>.profiles.<id>]       # id: [a-z0-9-]+, stable across releases
+display_name = "Low memory, fast hash"
+description = "PerformanceProfile.ForDeployment.LowMemory.Fast: one Murmur3 hash per level"
+default = true                             # exactly one profile per language
+modes = ["timing", "memory"]               # optional: measurement modes that apply (default all)
+```
+
+- The orchestrator measures every target of the language once per profile, and passes
+  `--profile <id>` explicitly on every invocation, the default profile included. Languages
+  without profiles never receive the flag.
+- Without `--profile` the runner uses the profile declared `default`; an unknown profile is a
+  usage error (exit code `2`).
+- A profile is a configuration the framework offers to its users, applied in **every** mode,
+  never benchmark-specific tuning. It MUST NOT change the semantics: every profile passes every
+  conformance case.
+- In `timing` and `memory` the profile keeps the cheapest delivery of §3 (in-memory when the
+  API allows it): only the framework internals the profile selects change.
+- In `comm` the messages are serialized with the profile's own representation, and
+  `wire_format` names it when it changes the bytes (e.g. `collektive-cbor-low-memory-fast`).
+  A profile whose messages cannot be serialized leaves `comm` out of its `modes`; asked for
+  `comm` anyway, the runner exits with code `2`.
 
 ## 2. Inputs
 

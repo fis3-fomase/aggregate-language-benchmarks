@@ -38,6 +38,15 @@ Comparing backends of the *same* runner isolates the cost of the platform; compa
 languages on the *same* platform (e.g. the five JVM targets) isolates the cost of the
 language design and implementation.
 
+Some frameworks also offer **performance profiles**: implementation choices exposed by their
+public API, such as Collektive's `PerformanceProfile` (full token paths for simulation,
+cryptographic or fast hashes for deployment, one hash per nesting level for low memory) or
+Phyelds' path encodings (`compact` or readable `debug` paths). Profiles are declared per
+language in `targets.toml` ([runner contract §1.1](runner-contract.md#11-performance-profiles))
+and every target is measured once per profile. Each language marks one profile as its
+**default**: the one used when languages are compared with each other. Comparing the profiles
+of one target isolates the cost of the choices the framework leaves to its users.
+
 ## 4. Execution model
 
 ```text
