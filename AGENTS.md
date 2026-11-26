@@ -43,6 +43,9 @@ Rules for coding agents (and humans) working on this repository. They complement
    `timing_includes_serialization = true` in `targets.toml`.
 8. **Deterministic command lines**: every JVM target uses `-Xms512m -Xmx4g -XX:+UseG1GC`, Node
    targets use `--expose-gc`, Wasmtime runs with `-C cache=n -C parallel-compilation=n`.
+9. **Performance profiles are the framework's own choices** (runner contract §1.1), declared in
+   `targets.toml` and selected with `--profile`: never benchmark-specific tuning. Every profile
+   passes the conformance cases; cross-language comparisons use each language's default profile.
 
 ## Measurements and publication
 
