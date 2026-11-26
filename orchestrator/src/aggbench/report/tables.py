@@ -17,7 +17,7 @@ RESOURCE_WORKLOAD = "gradient"
 
 @dataclass(frozen=True)
 class WorkloadRow:
-    target_id: str
+    configuration_id: str
     calculus: str
     runtime: str
     medians: Mapping[str, float | None]
@@ -27,7 +27,7 @@ class WorkloadRow:
 
 @dataclass(frozen=True)
 class ResourceRow:
-    target_id: str
+    configuration_id: str
     peak_rss_mib: float | None
     retained_bytes_per_node: float | None
     alloc_bytes_per_node_round: float | None
@@ -36,13 +36,20 @@ class ResourceRow:
     wire_format: str | None
 
 
+def _configuration_id(record: Record) -> str:
+    """``<language>/<backend>``, followed by ``@<profile>`` when the target ran in a profile."""
+    target = record["target"]
+    profile = target.get("profile")
+    return target["id"] if profile is None else f"{target['id']}@{profile['id']}"
+
+
 def _workload_records(records: Iterable[Record]) -> dict[str, dict[str, Record]]:
-    by_target: dict[str, dict[str, Record]] = defaultdict(dict)
+    by_configuration: dict[str, dict[str, Record]] = defaultdict(dict)
     for record in records:
         experiment = record["experiment"]
         if experiment["axis"] == WORKLOADS_AXIS:
-            by_target[record["target"]["id"]][experiment["benchmark"]] = record
-    return by_target
+            by_configuration[_configuration_id(record)][experiment["benchmark"]] = record
+    return by_configuration
 
 
 def _wall_median(record: Record | None) -> float | None:
@@ -51,13 +58,13 @@ def _wall_median(record: Record | None) -> float | None:
     return distribution.get("median")
 
 
-def _row(target_id: str, workloads: Mapping[str, Record]) -> WorkloadRow:
+def _row(configuration_id: str, workloads: Mapping[str, Record]) -> WorkloadRow:
     medians = {name: _wall_median(workloads.get(name)) for name in CANONICAL_WORKLOADS}
     present = [value for value in medians.values() if value is not None]
     complete = len(present) == len(CANONICAL_WORKLOADS)
     target = next(iter(workloads.values()))["target"]
     return WorkloadRow(
-        target_id=target_id,
+        configuration_id=configuration_id,
         calculus=target["calculus"],
         runtime=target["runtime"],
         medians=medians,
@@ -67,13 +74,13 @@ def _row(target_id: str, workloads: Mapping[str, Record]) -> WorkloadRow:
 
 
 def _ranking_key(row: WorkloadRow) -> tuple[bool, float, str]:
-    return (row.geomean is None, row.geomean or 0.0, row.target_id)
+    return (row.geomean is None, row.geomean or 0.0, row.configuration_id)
 
 
 def workload_rows(records: Iterable[Record]) -> list[WorkloadRow]:
-    """Targets ranked by the geometric mean of their canonical-workload medians."""
+    """Configurations ranked by the geometric mean of their canonical-workload medians."""
     rows = sorted(
-        (_row(target_id, workloads) for target_id, workloads in _workload_records(records).items()),
+        (_row(key, workloads) for key, workloads in _workload_records(records).items()),
         key=_ranking_key,
     )
     best = rows[0].geomean if rows else None
@@ -84,9 +91,9 @@ def workload_rows(records: Iterable[Record]) -> list[WorkloadRow]:
 
 
 def resource_rows(records: Iterable[Record]) -> list[ResourceRow]:
-    """Memory and communication footprint of each target on the gradient workload."""
+    """Memory and communication footprint of each configuration on the gradient workload."""
     rows = []
-    for target_id, workloads in sorted(_workload_records(records).items()):
+    for configuration_id, workloads in sorted(_workload_records(records).items()):
         record = workloads.get(RESOURCE_WORKLOAD)
         if record is None:
             continue
@@ -94,7 +101,7 @@ def resource_rows(records: Iterable[Record]) -> list[ResourceRow]:
         comm = record.get("communication") or {}
         rows.append(
             ResourceRow(
-                target_id=target_id,
+                configuration_id=configuration_id,
                 peak_rss_mib=memory.get("peak_rss_mib"),
                 retained_bytes_per_node=memory.get("retained_bytes_per_node"),
                 alloc_bytes_per_node_round=memory.get("alloc_bytes_per_node_round"),

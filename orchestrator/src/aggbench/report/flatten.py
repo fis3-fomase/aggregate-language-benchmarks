@@ -9,7 +9,8 @@ from typing import Any
 from aggbench.report.loading import Record
 
 COLUMNS = (
-    "run_id", "target_id", "language", "backend", "calculus", "runtime", "framework_version",
+    "run_id", "target_id", "profile", "language", "backend", "calculus", "runtime",
+    "framework_version",
     "suite", "axis", "benchmark", "params", "topology_id", "nodes", "mean_degree",
     "wall_ns_median", "wall_ns_q1", "wall_ns_q3", "cpu_ns_median", "cold_round_ns",
     "node_rounds_per_second", "peak_rss_mib", "retained_bytes_per_node",
@@ -35,6 +36,7 @@ def flatten(record: Record) -> dict[str, Any]:
     return {
         "run_id": record["run_id"],
         "target_id": target["id"],
+        "profile": (target.get("profile") or {}).get("id"),
         "language": target["language"],
         "backend": target["backend"],
         "calculus": target["calculus"],

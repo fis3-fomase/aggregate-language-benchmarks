@@ -52,7 +52,7 @@ def _markdown_workloads(records: Sequence[Record]) -> list[str]:
     for row in workload_rows(records):
         cells = " | ".join(format_number(row.medians[name]) for name in CANONICAL_WORKLOADS)
         lines.append(
-            f"| `{row.target_id}` | {row.calculus} | {row.runtime} | {cells} | "
+            f"| `{row.configuration_id}` | {row.calculus} | {row.runtime} | {cells} | "
             f"{format_number(row.geomean)} | {_relative(row.relative)} |"
         )
     return lines
@@ -68,7 +68,7 @@ def _markdown_resources(records: Sequence[Record]) -> list[str]:
     ]
     for row in resource_rows(records):
         lines.append(
-            f"| `{row.target_id}` | {format_number(row.peak_rss_mib, 2)} | "
+            f"| `{row.configuration_id}` | {format_number(row.peak_rss_mib, 2)} | "
             f"{format_number(row.retained_bytes_per_node)} | "
             f"{format_number(row.alloc_bytes_per_node_round)} | "
             f"{format_number(row.packet_bytes_per_node_mean)} | "
@@ -108,7 +108,7 @@ def write_latex(records: Sequence[Record], path: Path) -> Path:
             format_number(row.medians[name], grouping=False) for name in CANONICAL_WORKLOADS
         )
         lines.append(
-            rf"\texttt{{{_tex_escape(row.target_id)}}} & {cells} & "
+            rf"\texttt{{{_tex_escape(row.configuration_id)}}} & {cells} & "
             rf"{format_number(row.geomean, grouping=False)} & {_relative(row.relative)} \\"
         )
     lines += [r"\bottomrule", r"\end{tabular}"]

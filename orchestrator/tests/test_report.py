@@ -23,6 +23,16 @@ class TestLoading:
             "yaair/rust-native",
         ]
 
+    def test_reads_records_older_than_profiles(self, tmp_path: Path) -> None:
+        legacy = record("fcpp/cpp-gcc", "noop", 1.0)
+        legacy["schema_version"] = 2
+        del legacy["target"]["profile"]
+        path = tmp_path / "v2.jsonl"
+        path.write_text(json.dumps(legacy) + "\n", "utf-8")
+        (loaded,) = load_records([path])
+        assert flatten(loaded)["profile"] is None
+        assert workload_rows([loaded])[0].configuration_id == "fcpp/cpp-gcc"
+
     def test_rejects_other_schema_versions(self, tmp_path: Path) -> None:
         legacy = tmp_path / "legacy.jsonl"
         legacy.write_text(json.dumps({"schema_version": 1}) + "\n", "utf-8")
@@ -34,10 +44,16 @@ class TestFlatten:
     def test_extracts_key_metrics(self) -> None:
         row = flatten(record("fcpp/cpp-gcc", "call_depth", 50.0, params={"depth": 4}))
         assert row["target_id"] == "fcpp/cpp-gcc"
+        assert row["profile"] is None
         assert row["params"] == '{"depth": 4}'
         assert row["wall_ns_median"] == 50.0
         assert row["cpu_ns_median"] is None
         assert row["packet_bytes_per_node_mean"] == 28.0
+
+    def test_names_the_profile(self) -> None:
+        row = flatten(record("collektive/jvm", "noop", 1.0, profile="low-memory-fast"))
+        assert row["target_id"] == "collektive/jvm"
+        assert row["profile"] == "low-memory-fast"
 
     def test_missing_modes_become_empty_values(self) -> None:
         row = flatten(record("fcpp/cpp-gcc", "noop", None, errors={"timing": "boom"}))
@@ -49,16 +65,25 @@ class TestWorkloadTable:
     def test_ranks_targets_by_geometric_mean(self) -> None:
         records = workload_records("slow/b", 10.0) + workload_records("fast/a", 1.0)
         rows = workload_rows(records)
-        assert [row.target_id for row in rows] == ["fast/a", "slow/b"]
+        assert [row.configuration_id for row in rows] == ["fast/a", "slow/b"]
         assert rows[1].relative == pytest.approx(10.0)
         assert rows[0].medians["gradient"] == 4.0
 
     def test_targets_with_missing_workloads_go_last(self) -> None:
         incomplete = workload_records("gap/c", 0.1)[:-1]
         rows = workload_rows(incomplete + workload_records("fast/a", 1.0))
-        assert [row.target_id for row in rows] == ["fast/a", "gap/c"]
+        assert [row.configuration_id for row in rows] == ["fast/a", "gap/c"]
         assert rows[1].geomean is None
         assert rows[1].medians["channel"] is None
+
+    def test_ranks_each_profile_separately(self) -> None:
+        records = workload_records("collektive/jvm", 2.0, "simulation") + workload_records(
+            "collektive/jvm", 1.0, "low-memory-fast"
+        )
+        assert [row.configuration_id for row in workload_rows(records)] == [
+            "collektive/jvm@low-memory-fast",
+            "collektive/jvm@simulation",
+        ]
 
     def test_only_the_workloads_axis_is_used(self) -> None:
         records = [record("fcpp/cpp-gcc", "gradient", 1.0, axis="network_nodes")]

@@ -1,4 +1,4 @@
-"""Small, hand-made schema v2 records for report tests."""
+"""Small, hand-made schema v3 records for report tests."""
 
 from typing import Any
 
@@ -11,8 +11,15 @@ def record(
     axis: str = "workloads",
     params: dict[str, int] | None = None,
     errors: dict[str, str] | None = None,
+    profile: str | None = None,
 ) -> dict[str, Any]:
     language, backend = target_id.split("/")
+    profile_json = None
+    if profile is not None:
+        profile_json = {
+            "id": profile, "display_name": profile.title(), "description": f"The {profile} profile",
+            "default": False, "modes": ["timing", "memory", "comm"],
+        }  # fmt: skip
     timing = None
     if wall_median is not None:
         wall = {
@@ -28,7 +35,7 @@ def record(
             "checksum": 1.0,
         }
     return {
-        "schema_version": 2,
+        "schema_version": 3,
         "run_id": "smoke-20261111T000000Z",
         "timestamp_utc": "2026-11-11T00:00:00+00:00",
         "suite": "smoke",
@@ -41,6 +48,7 @@ def record(
             "display_name": target_id,
             "framework_version": "1.0",
             "timing_includes_serialization": False,
+            "profile": profile_json,
         },
         "experiment": {
             "axis": axis,
@@ -83,5 +91,10 @@ def record(
 WORKLOADS = ("noop", "state_counter", "nbr_min", "gradient", "channel")
 
 
-def workload_records(target_id: str, scale: float) -> list[dict[str, Any]]:
-    return [record(target_id, name, scale * (i + 1)) for i, name in enumerate(WORKLOADS)]
+def workload_records(
+    target_id: str, scale: float, profile: str | None = None
+) -> list[dict[str, Any]]:
+    return [
+        record(target_id, name, scale * (i + 1), profile=profile)
+        for i, name in enumerate(WORKLOADS)
+    ]
