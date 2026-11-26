@@ -42,6 +42,29 @@ display_name = "Collektive"
 calculus = "XC"
 version = { file = "runners/collektive/gradle/libs.versions.toml", kind = "gradle-catalog", key = "collektive" }
 
+# ForSimulation paths are token lists that never leave the process: no wire format to measure.
+[languages.collektive.profiles.simulation]
+display_name = "Simulation"
+description = "PerformanceProfile.ForSimulation: the full token list as path, collision-free but not serializable"
+default = true
+modes = ["timing", "memory"]
+
+[languages.collektive.profiles.deployment-crypto]
+display_name = "Deployment, cryptographic paths"
+description = "PerformanceProfile.ForDeployment.WithCryptographicPaths: the token list hashed with Keccak-512 at each path request"
+
+[languages.collektive.profiles.deployment-fast]
+display_name = "Deployment, fast hash"
+description = "PerformanceProfile.ForDeployment.Fast: the token list hashed with 32-bit XXHash at each path request"
+
+[languages.collektive.profiles.low-memory-fast]
+display_name = "Low memory, fast hash"
+description = "PerformanceProfile.ForDeployment.LowMemory.Fast: one 128-bit Murmur3 hash per nesting level"
+
+[languages.collektive.profiles.low-memory-js]
+display_name = "Low memory, JS-friendly"
+description = "PerformanceProfile.ForDeployment.LowMemory.JsFriendly: one 32-bit XXHash per nesting level, integer paths"
+
 [languages.scafi2]
 display_name = "ScaFi 2"
 calculus = "HOFC"
