@@ -1,6 +1,7 @@
 """Running a runner in an isolated child process."""
 
 import sys
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
@@ -34,6 +35,12 @@ def test_request_is_rendered_as_contract_flags() -> None:
         "--repetitions", "3",
         "--mode", "timing",
     ]  # fmt: skip
+
+
+def test_profile_is_passed_only_when_requested() -> None:
+    assert "--profile" not in REQUEST.argv()
+    profiled = replace(REQUEST, profile="low-memory-fast")
+    assert profiled.argv()[-2:] == ["--profile", "low-memory-fast"]
 
 
 def test_parses_the_last_stdout_line() -> None:

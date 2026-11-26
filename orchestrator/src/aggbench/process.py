@@ -35,8 +35,10 @@ class RunRequest:
     measure_rounds: int
     repetitions: int
     mode: Mode
+    profile: str | None = None
 
     def argv(self) -> list[str]:
+        profile = [] if self.profile is None else ["--profile", self.profile]
         return [
             "--topology", str(self.topology_path),
             "--benchmark", self.benchmark.value,
@@ -45,6 +47,7 @@ class RunRequest:
             "--measure-rounds", str(self.measure_rounds),
             "--repetitions", str(self.repetitions),
             "--mode", self.mode.value,
+            *profile,
         ]  # fmt: skip
 
 
