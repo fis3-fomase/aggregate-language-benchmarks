@@ -13,6 +13,7 @@ import {
   axisTicks,
   chartStyle,
   markerPaint,
+  needsExplicitAxis,
   scaleOptions,
   tickCount,
   tickFormat,
@@ -114,6 +115,11 @@ export function lineChart(spec: LineSpec): SVGSVGElement | HTMLElement {
     spec.height,
     Y_TICK_SPACING,
   );
+  const xFormat = (x: number) => x.toLocaleString('en-US');
+  const xAxis = { label: spec.xLabel, labelAnchor: 'center', labelArrow: 'none' } as const;
+  const yAxis = { label: spec.yLabel, labelArrow: 'none' } as const;
+  const explicitX = needsExplicitAxis(spec.xScale, xTicks);
+  const explicitY = needsExplicitAxis(spec.yScale, yTicks);
   return Plot.plot({
     width: spec.width,
     height: spec.height,
@@ -124,22 +130,23 @@ export function lineChart(spec: LineSpec): SVGSVGElement | HTMLElement {
     style: chartStyle(theme),
     x: {
       ...scaleOptions(spec.xScale),
-      label: spec.xLabel,
-      labelAnchor: 'center',
-      labelArrow: 'none',
+      ...xAxis,
+      ...(explicitX ? { axis: null } : {}),
       ticks: xTicks,
-      tickFormat: (x: number) => x.toLocaleString('en-US'),
+      tickFormat: xFormat,
     },
     y: {
       ...scaleOptions(spec.yScale),
-      label: spec.yLabel,
-      labelArrow: 'none',
+      ...yAxis,
+      ...(explicitY ? { axis: null } : {}),
       tickFormat: yFormat,
       domain: spec.yDomain ? [...spec.yDomain] : undefined,
       nice: spec.yScale === 'linear',
       ticks: yTicks,
     },
     marks: [
+      explicitX ? Plot.axisX(xTicks, { ...xAxis, text: xFormat }) : null,
+      explicitY ? Plot.axisY(yTicks, { ...yAxis, text: yFormat }) : null,
       Plot.gridY({ stroke: theme.tokens.grid, strokeOpacity: 1, ticks: yTicks }),
       Plot.frame({ anchor: 'bottom', stroke: theme.tokens.axis }),
       ...spec.series.filter((s) => s.context).flatMap((s) => seriesMarks(s, theme)),

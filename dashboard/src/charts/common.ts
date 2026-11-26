@@ -57,6 +57,14 @@ export function scaleOptions(type: ScaleType): { type: ScaleType; constant?: num
   return type === 'symlog' ? { type, constant: 1 } : { type };
 }
 
+/**
+ * Plot formats the ticks of a log scale through d3's log `tickFormat`, which blanks some
+ * mantissas (the 8 between 4 and 16) even when given a format function: an explicit axis mark
+ * with its own text keeps every tick, so log scales with chosen ticks draw one instead.
+ */
+export const needsExplicitAxis = (type: ScaleType, ticks: number | number[]): ticks is number[] =>
+  type === 'log' && Array.isArray(ticks);
+
 /** Pixels between ticks: labels along x are wider than they are tall along y. */
 export const X_TICK_SPACING = 90;
 export const Y_TICK_SPACING = 50;
