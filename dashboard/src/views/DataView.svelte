@@ -6,7 +6,7 @@
   import { METRICS, formatReading, getMetric, readMetric, valueOf } from '../lib/metrics';
   import type { MeasurementRecord } from '../lib/record';
   import { searchRecords, sortBy, type SortDirection, type SortValue } from '../lib/table';
-  import { profileLabel, seriesId } from '../lib/targets';
+  import { profileInfo, profileLabel } from '../lib/targets';
   import { useApp } from '../state/context';
 
   interface Column {
@@ -20,10 +20,9 @@
   const PAGE_SIZE = 200;
   const PROFILE_COLUMN = 'profile';
   const app = useApp();
-  const profileName = (r: MeasurementRecord) => {
-    const profile = app.catalogue.byId.get(seriesId(r.target))?.profile;
-    return profile ? profileLabel(profile) : '';
-  };
+  /** The record's own profile: records that predate profiles have none. */
+  const profileName = ({ target }: MeasurementRecord) =>
+    target.profile ? profileLabel(profileInfo(target.profile)) : '';
   const params = (r: MeasurementRecord) =>
     Object.entries(r.experiment.params)
       .map(([k, v]) => `${k}=${v}`)

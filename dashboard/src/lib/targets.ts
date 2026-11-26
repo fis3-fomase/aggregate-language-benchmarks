@@ -131,7 +131,7 @@ function languageRank(language: string): number {
   return index === -1 ? LANGUAGE_ORDER.length : index;
 }
 
-const profileInfo = (profile: ProfileMeta): ProfileInfo => ({
+export const profileInfo = (profile: ProfileMeta): ProfileInfo => ({
   id: profile.id,
   name: profile.display_name,
   description: profile.description,
