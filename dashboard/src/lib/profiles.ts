@@ -50,11 +50,18 @@ export interface ProfileRow {
 
 export interface ProfileMatrix {
   readonly columns: readonly MatrixColumn[];
-  /** Backends in catalogue order, each with its default profile first. */
+  /** Profiled backends in catalogue order, each with its default profile first. */
   readonly rows: readonly ProfileRow[];
   /** Symmetric bound of the ratio colour scale. */
   readonly span: number;
 }
+
+/**
+ * Backends of a language measured in several profiles: the others (e.g. only measured before
+ * profiles existed) have nothing to compare.
+ */
+export const profiledBackends = (language: LanguageInfo): BackendInfo[] =>
+  language.backends.filter((backend) => backend.targetIds.length > 1);
 
 const seriesOf = (catalogue: Catalogue, backend: BackendInfo): TargetInfo[] =>
   backend.targetIds.flatMap((id) => catalogue.byId.get(id) ?? []);
@@ -62,11 +69,11 @@ const seriesOf = (catalogue: Catalogue, backend: BackendInfo): TargetInfo[] =>
 const referenceOf = (series: readonly TargetInfo[]): TargetInfo | null =>
   series.find(isDefaultProfile) ?? null;
 
-/** Per backend of the language, its profiles ranked at one point against the default one. */
+/** Per profiled backend, its profiles ranked at one point against the default one. */
 export function rankProfiles(
   query: ProfileQuery & { readonly pointKey: string },
 ): BackendRanking[] {
-  return query.language.backends.map((backend) => {
+  return profiledBackends(query.language).map((backend) => {
     const reference = referenceOf(seriesOf(query.catalogue, backend));
     return {
       backend,
@@ -89,7 +96,7 @@ export function profileMatrix(
   const { better } = getMetric(query.metric);
   const read = (target: TargetInfo, column: MatrixColumn): Reading =>
     readAt(query.index, target.id, column.key, query.metric);
-  const rows = query.language.backends.flatMap((backend) => {
+  const rows = profiledBackends(query.language).flatMap((backend) => {
     const series = seriesOf(query.catalogue, backend);
     const reference = referenceOf(series);
     const baselines = query.columns.map((column) =>

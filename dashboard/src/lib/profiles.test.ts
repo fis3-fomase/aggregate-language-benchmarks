@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
+import { makeRecord } from '../test/builders';
 import { profileRecords } from '../test/fixtures';
 import { workloadColumns } from './matrix';
 import type { MetricId } from './metrics';
 import { indexRecords } from './points';
-import { profileMatrix, rankProfiles } from './profiles';
+import { profileMatrix, profiledBackends, rankProfiles } from './profiles';
 import { sweepColumns } from './scaling';
 import { buildCatalogue, type LanguageInfo } from './targets';
 
@@ -88,5 +89,20 @@ describe('profileMatrix', () => {
       columns: workloadColumns(index),
     });
     expect(columns.map((c) => c.label)).toEqual(['noop', 'gradient']);
+  });
+});
+
+describe('profiledBackends', () => {
+  it('leaves out backends measured in a single profile', () => {
+    const older = makeRecord({
+      target: { id: 'collektive/native', display_name: 'Collektive (Kotlin/Native)' },
+    });
+    const mixed = buildCatalogue([...records, older]);
+    const language = mixed.languages.find((l) => l.id === 'collektive') as LanguageInfo;
+    expect(language.backends.map((b) => b.id)).toContain('collektive/native');
+    expect(profiledBackends(language).map((b) => b.id)).toEqual([
+      'collektive/js-node',
+      'collektive/jvm',
+    ]);
   });
 });
