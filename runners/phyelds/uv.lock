@@ -24,7 +24,7 @@ dev = [
 ]
 
 [package.metadata]
-requires-dist = [{ name = "phyelds", specifier = "==10.0.4" }]
+requires-dist = [{ name = "phyelds", specifier = "==10.4.0" }]
 
 [package.metadata.requires-dev]
 dev = [
@@ -294,11 +294,11 @@ wheels = [
 
 [[package]]
 name = "phyelds"
-version = "10.0.4"
+version = "10.4.0"
 source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/69/65/2a21b9a14be79f9c948146ad945d853af01815f31f5f755f270357e80352/phyelds-10.0.4.tar.gz", hash = "sha256:ebadc15bd356eceead70b8e8f4f23329888b5175a4ba0f73300c2ff1a634b017", size = 90437, upload-time = "2026-11-12T14:09:44.106Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/d2/3a/521c7a052972d14925bb22449771df4cbe22d4d57fbd45c9743be86e219f/phyelds-10.4.0.tar.gz", hash = "sha256:056bd714e520f08351ca3190fc1067091b40fb918e03a3a2323703c93cda67db", size = 103440, upload-time = "2026-11-23T11:15:22.386Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/cc/92/339648ae7c2f8e8595d3b98f9e007f81c9cca32d560a84f52db7af7279c9/phyelds-10.0.4-py3-none-any.whl", hash = "sha256:9f4512e04ad81f5acd78c150324b82c55e5f5b18b736822a65e0bf321a6f9e01", size = 113237, upload-time = "2026-11-12T14:09:45.032Z" },
+    { url = "https://files.pythonhosted.org/packages/16/24/a1dbe94d9ca0d25a4016989181b0ef4aa9e9c6968b643cbbc8cea614edc7/phyelds-10.4.0-py3-none-any.whl", hash = "sha256:7b62554817b8379d43ba068ff6b29ea0fb8267d8e714c548e209b3133f7cb624", size = 129816, upload-time = "2026-11-23T11:15:23.477Z" },
 ]
 
 [[package]]
