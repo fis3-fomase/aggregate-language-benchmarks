@@ -91,13 +91,12 @@ def _profile_names(language: Language) -> str:
 
 
 def cmd_targets(args: argparse.Namespace) -> int:
-    print(f"{'TARGET':<22} {'CALCULUS':<8} {'RUNTIME':<12} {'STATUS':<24} PROFILES")
+    print(f"{'TARGET':<22} {'CALCULUS':<8} {'RUNTIME':<12} STATUS")
     for target in _registry(_workspace()).targets.values():
-        status = target.availability().reason
-        print(
-            f"{target.id:<22} {target.language.calculus:<8} {target.runtime:<12} "
-            f"{status:<24} {_profile_names(target.language)}".rstrip()
-        )
+        status = target.availability()
+        print(f"{target.id:<22} {target.language.calculus:<8} {target.runtime:<12} {status.reason}")
+        if target.language.profiles:
+            print(f"{'':<4}profiles: {_profile_names(target.language)}")
     return EXIT_OK
 
 
