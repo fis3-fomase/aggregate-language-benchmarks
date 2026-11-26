@@ -24,6 +24,12 @@ export interface ThemeTokens {
   readonly overflow: string;
   /** One-hue ramp (steps 100–700), light to dark. */
   readonly sequential: readonly string[];
+  /** Midpoint of diverging scales (a ratio of 1): grey, distinct from the no-value fill. */
+  readonly divergingMid: string;
+  /** Diverging arm below the reference (better): the sequential blue ramp, light to dark. */
+  readonly divergingLow: readonly string[];
+  /** Diverging arm above the reference (worse): a red ramp at the same lightness steps. */
+  readonly divergingHigh: readonly string[];
 }
 
 const BLUE_RAMP = [
@@ -41,6 +47,26 @@ const BLUE_RAMP = [
   '#104281',
   '#0d366b',
 ] as const;
+
+/** The categorical red at the OKLCH lightness of each `BLUE_RAMP` step, so both arms match. */
+const RED_RAMP = [
+  '#fad6d2',
+  '#f4c2be',
+  '#f1aea8',
+  '#ea9a93',
+  '#e4857e',
+  '#dd716a',
+  '#d75853',
+  '#c74845',
+  '#b13f3c',
+  '#9e3432',
+  '#892b2a',
+  '#762221',
+  '#621b1a',
+] as const;
+
+/** Ramp steps of each diverging arm, nearest the midpoint first: equal steps per arm. */
+const DIVERGING_STEPS = [1, 3, 5, 7, 9, 11] as const;
 
 const WHITE = '#ffffff';
 const NEAR_BLACK = '#0b0b0b';
@@ -69,6 +95,9 @@ export const THEMES: Readonly<Record<ThemeMode, ThemeTokens>> = {
     ],
     overflow: '#898781',
     sequential: BLUE_RAMP,
+    divergingMid: '#d9d9d9',
+    divergingLow: BLUE_RAMP,
+    divergingHigh: RED_RAMP,
   },
   dark: {
     surface: '#191919',
@@ -93,6 +122,9 @@ export const THEMES: Readonly<Record<ThemeMode, ThemeTokens>> = {
     ],
     overflow: '#898781',
     sequential: BLUE_RAMP,
+    divergingMid: '#3d3d3d',
+    divergingLow: BLUE_RAMP,
+    divergingHigh: RED_RAMP,
   },
 };
 
@@ -134,4 +166,19 @@ export function sequentialColor(position: number, mode: ThemeMode): string {
   const ramp = mode === 'light' ? THEMES.light.sequential : [...THEMES.dark.sequential].reverse();
   const clamped = Math.min(1, Math.max(0, position));
   return ramp[Math.round(clamped * (ramp.length - 1))] ?? THEMES[mode].neutral;
+}
+
+/**
+ * Quantised diverging colour for a position in [-1, 1]: blue below 0, red above, grey around 0.
+ * Like `sequentialColor`, the arms recede into the surface near the midpoint in both modes.
+ */
+export function divergingColor(position: number, mode: ThemeMode): string {
+  const theme = THEMES[mode];
+  const clamped = Math.min(1, Math.max(-1, position));
+  const step = Math.round(Math.abs(clamped) * DIVERGING_STEPS.length);
+  const ramp = clamped < 0 ? theme.divergingLow : theme.divergingHigh;
+  const ordered = mode === 'light' ? ramp : [...ramp].reverse();
+  return step === 0
+    ? theme.divergingMid
+    : (ordered[DIVERGING_STEPS[step - 1] ?? 0] ?? theme.divergingMid);
 }
