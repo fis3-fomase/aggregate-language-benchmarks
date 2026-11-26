@@ -28,20 +28,39 @@ plugin is tied to the Kotlin version: upgrade them together.
 
 `src/commonMain/kotlin/aggbench/collektive/`: `cli` (Clikt command, mode dispatch), `topology`,
 `workload` (benchmarks, parameters, scenarios), `sensors`, `programs` (the aggregate programs),
-`network` (synchronous double-buffered network and message delivery), `modes`, `probes`, `output`
-(kotlinx.serialization JSON). Platform source sets only hold the probes.
+`alignment` (performance profiles), `network` (synchronous double-buffered network and message
+delivery), `modes`, `probes`, `output` (kotlinx.serialization JSON). Platform source sets only hold the
+probes.
+
+## Performance profiles
+
+Collektive requires every round to choose a `PerformanceProfile`, which decides how alignment paths are
+represented and hashed. The runner exposes the profiles of the Collektive API through `--profile <id>`
+(runner contract, §1.1); without the flag it uses `simulation`.
+
+| `--profile` | Collektive API | Paths | `comm` |
+|---|---|---|---|
+| `simulation` (default) | `PerformanceProfile.ForSimulation` | token lists, not serializable | no (exit code 2) |
+| `deployment-crypto` | `PerformanceProfile.ForDeployment.WithCryptographicPaths()` | Keccak-512 of the token list | `collektive-cbor-deployment-crypto` |
+| `deployment-fast` | `PerformanceProfile.ForDeployment.Fast()` | XXHash32 of the token list | `collektive-cbor-deployment-fast` |
+| `low-memory-fast` | `PerformanceProfile.ForDeployment.LowMemory.Fast` | one Murmur3-128 hash per nesting level | `collektive-cbor-low-memory-fast` |
+| `low-memory-js` | `PerformanceProfile.ForDeployment.LowMemory.JsFriendly` | one XXHash32 hash per nesting level (`IntPath`) | `collektive-cbor-low-memory-js` |
+
+Every profile passes every conformance case, in memory and over the wire, on the three platforms.
 
 ## Messaging
 
-- `verify`, `timing`, `memory`: in-memory delivery (`inMemory = true`, `InMemoryMessageFactory`,
-  `PerformanceProfile.ForSimulation`): values and paths are shared by reference, nothing is serialized.
-- `comm`: the production wire format, `collektive-cbor-digest`: `SerializedMessageFactory` with CBOR
-  values, Keccak-512 paths (`PerformanceProfile.ForDeployment.WithCryptographicPaths`), and the
-  `SerializedMessage` envelope (sender included) CBOR-encoded per neighbor. Messages, paths included, are
-  really decoded on reception. Collektive messages can differ per neighbor, so `bytes_to` holds one size
-  per neighbor and `broadcastable` compares the bytes. `max_depth` counts the alignment tokens: a
-  `PerformanceProfile` decorator wraps every alignment `Stack` and records the depth of each path it hands
-  out, without changing the path.
+- `verify`, `timing`, `memory`: in-memory delivery (`inMemory = true`, `InMemoryMessageFactory`) with the
+  stacks of the selected profile: values and paths are shared by reference, nothing is serialized. Only
+  the path representation changes from one profile to another.
+- `comm`: the production wire format, `collektive-cbor-<profile>`: `SerializedMessageFactory` with CBOR
+  values, the serializable paths of the selected profile, and the `SerializedMessage` envelope (sender
+  included) CBOR-encoded per neighbor. Messages, paths included, are really decoded on reception.
+  Collektive messages can differ per neighbor, so `bytes_to` holds one size per neighbor and
+  `broadcastable` compares the bytes. `max_depth` counts the alignment tokens, hence it is the same for
+  every profile: a `PerformanceProfile` decorator wraps every alignment `Stack` of the profile and
+  records the depth of each path it hands out, without changing the path (the decorator only runs in
+  `comm`, which measures bytes, not time).
 
 ## Probes
 
@@ -62,6 +81,10 @@ allocations.
 
 - Node.js must run with `--expose-gc`: without it the runner fails (exit 1) rather than skip the
   collections the contract requires.
+- `--mode comm` needs a profile with serializable paths: with `simulation`, the default, the runner exits
+  with code 2.
+- `collektive-cbor-deployment-crypto` replaces the `collektive-cbor-digest` format of Collektive 28: the
+  same Keccak-512 paths, now encoded with a one-character type tag (one more byte per path).
 - In `comm`, with `--warmup-rounds 0` nothing has been sent yet: every node reports 0 entries, depth 0,
   and 0 bytes per neighbor.
 - Kotlin/JS prints integral doubles without a fractional part (`1` rather than `1.0`).
