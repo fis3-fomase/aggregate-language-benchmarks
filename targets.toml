@@ -9,6 +9,11 @@
 # executable; `timing_includes_serialization` flags runners whose framework API forces
 # message serialization inside the timed round.
 #
+# Languages may declare performance profiles (docs/runner-contract.md, section 1.1) under
+# [languages.<name>.profiles.<id>]: every target of the language is measured once per
+# profile, which the orchestrator passes as `--profile <id>`. Exactly one is the `default`,
+# used to compare languages; `modes` restricts the measurement modes that apply.
+#
 # Every JVM target uses the same heap bounds and an explicit G1 collector: the JVM would
 # otherwise pick SerialGC when the container is pinned to a single CPU. Node.js targets
 # need --expose-gc so that runners can collect garbage between repetitions.
@@ -22,6 +27,15 @@
 display_name = "Phyelds"
 calculus = "XC"
 version = { file = "runners/phyelds/pyproject.toml", kind = "pep508", key = "phyelds" }
+
+[languages.phyelds.profiles.compact]
+display_name = "Compact paths"
+description = 'MutableEngine(paths="compact"): each alignment path is a 30-bit integer, hashed segment by segment'
+default = true
+
+[languages.phyelds.profiles.debug]
+display_name = "Readable paths"
+description = 'MutableEngine(paths="debug"): each alignment path is the readable string of its name@counter segments'
 
 [languages.collektive]
 display_name = "Collektive"
