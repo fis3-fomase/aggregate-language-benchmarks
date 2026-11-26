@@ -9,7 +9,7 @@ export type RankedStyle = (typeof RANKED_STYLES)[number];
 
 export interface UrlState {
   readonly view: ViewId;
-  /** Selected targets; null = all loaded targets. */
+  /** Selected series (targets in a profile); null = every target in its default profile. */
   readonly targets: readonly string[] | null;
   /** Active runs; null = all loaded runs. */
   readonly runs: readonly string[] | null;
@@ -119,9 +119,9 @@ const FIELDS: {
 
 const fieldNames = Object.keys(FIELDS) as (keyof UrlState)[];
 
-/** Keeps `/` and `,` readable; everything else is percent-encoded. */
+/** Keeps `/`, `,` and `@` (series ids) readable; everything else is percent-encoded. */
 const encodeComponent = (value: string): string =>
-  encodeURIComponent(value).replaceAll('%2F', '/').replaceAll('%2C', ',');
+  encodeURIComponent(value).replaceAll('%2F', '/').replaceAll('%2C', ',').replaceAll('%40', '@');
 
 export function encodeState(state: UrlState): string {
   return fieldNames

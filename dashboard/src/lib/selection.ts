@@ -1,10 +1,16 @@
-/** Global target selection: per-target and per-language toggles, and quick presets. */
+/**
+ * Global selection of series (targets in a profile): per-series and per-language toggles, quick
+ * presets, and switching the selected targets between their default profile and every profile.
+ * Presets pick targets in their default profile, the one languages are compared in.
+ */
 import { workloadMatrix } from './matrix';
 import type { RecordIndex } from './points';
-import type { Catalogue, LanguageInfo, TargetInfo } from './targets';
+import { isDefaultProfile, type Catalogue, type LanguageInfo, type TargetInfo } from './targets';
 
 export type Selection = ReadonlySet<string>;
 export type LanguageState = 'all' | 'some' | 'none';
+/** Which profiles of the selected targets to keep: the default one, or every one. */
+export type ProfileScope = 'default' | 'all';
 
 export interface Preset {
   readonly id: string;
@@ -13,20 +19,26 @@ export interface Preset {
 }
 
 const ids = (targets: readonly TargetInfo[]): string[] => targets.map((t) => t.id);
+const defaults = (catalogue: Catalogue): TargetInfo[] => catalogue.targets.filter(isDefaultProfile);
 const where =
   (predicate: (target: TargetInfo) => boolean) =>
   (catalogue: Catalogue): string[] =>
-    ids(catalogue.targets.filter(predicate));
+    ids(defaults(catalogue).filter(predicate));
 
 /** Per language, the backend with the best geometric-mean wall time (else its first backend). */
 function fastestPerLanguage(catalogue: Catalogue, index: RecordIndex): string[] {
-  const allIds = new Set(ids(catalogue.targets));
-  const ranking = workloadMatrix({ index, catalogue, metric: 'wall', targetIds: allIds }).rows;
-  return catalogue.languages.map((language) => {
-    const fastest = ranking.find(
-      (row) => row.target.language === language.id && row.geomean.kind === 'value',
-    );
-    return fastest?.target.id ?? (language.targetIds[0] as string);
+  const candidates = defaults(catalogue);
+  const ranking = workloadMatrix({
+    index,
+    catalogue,
+    metric: 'wall',
+    targetIds: new Set(ids(candidates)),
+  }).rows;
+  return catalogue.languages.flatMap((language) => {
+    const fastest =
+      ranking.find((row) => row.target.language === language.id && row.geomean.kind === 'value')
+        ?.target ?? candidates.find((t) => t.language === language.id);
+    return fastest ? [fastest.id] : [];
   });
 }
 
@@ -55,6 +67,23 @@ export function availablePresets(catalogue: Catalogue, index: RecordIndex): Pres
   return PRESETS.filter((p) => p.id === 'none' || p.select(catalogue, index).length > 0);
 }
 
+/** The targets of the selection in their default profile only, or in every profile. */
+export function selectProfiles(
+  selection: Selection,
+  catalogue: Catalogue,
+  scope: ProfileScope,
+): Set<string> {
+  const chosen = catalogue.targets.filter((t) => selection.has(t.id));
+  const platforms = new Set(chosen.map((t) => t.platformId));
+  return new Set(
+    ids(
+      catalogue.targets.filter(
+        (t) => platforms.has(t.platformId) && (scope === 'all' || isDefaultProfile(t)),
+      ),
+    ),
+  );
+}
+
 export function toggleTarget(selection: Selection, id: string): Set<string> {
   const next = new Set(selection);
   if (!next.delete(id)) next.add(id);
@@ -80,16 +109,18 @@ export function languageState(selection: Selection, language: LanguageInfo): Lan
   return selected === language.targetIds.length ? 'all' : 'some';
 }
 
-/** The selection a URL describes: `null` means every target. */
+/** The selection a URL describes: `null` means every target in its default profile. */
 export function resolveSelection(
   targets: readonly string[] | null,
   catalogue: Catalogue,
 ): Set<string> {
-  return new Set(targets ?? ids(catalogue.targets));
+  return new Set(targets ?? ids(defaults(catalogue)));
 }
 
-/** The URL form of a selection, in catalogue order; `null` when every target is selected. */
+/** The URL form of a selection, in catalogue order; `null` for the default selection. */
 export function encodeSelection(selection: Selection, catalogue: Catalogue): string[] | null {
-  const all = ids(catalogue.targets);
-  return all.every((id) => selection.has(id)) ? null : all.filter((id) => selection.has(id));
+  const chosen = ids(catalogue.targets).filter((id) => selection.has(id));
+  const fallback = ids(defaults(catalogue));
+  const isFallback = chosen.length === fallback.length && fallback.every((id) => selection.has(id));
+  return isFallback ? null : chosen;
 }

@@ -2,6 +2,7 @@
   import DataPanel from './components/DataPanel.svelte';
   import Header from './components/Header.svelte';
   import TargetPicker from './components/TargetPicker.svelte';
+  import { profiledLanguages } from './lib/targets';
   import type { ViewId } from './lib/urlState';
   import { AppStore } from './state/app.svelte';
   import { provideStores } from './state/context';
@@ -120,7 +121,8 @@
       </div>
       {#if app.catalogue.targets.length > 0}
         <span class="selection-count"
-          >{app.selection.size} / {app.catalogue.targets.length} targets</span
+          >{app.selection.size} / {app.catalogue.targets.length}
+          {profiledLanguages(app.catalogue).length > 0 ? 'series' : 'targets'}</span
         >
       {/if}
     </div>

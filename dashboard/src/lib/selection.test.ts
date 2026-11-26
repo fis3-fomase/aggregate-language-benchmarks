@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { makeRecord } from '../test/builders';
 import { fixtureContext } from '../test/context';
+import { profileRecords } from '../test/fixtures';
 import { indexRecords } from './points';
 import {
   availablePresets,
@@ -8,6 +9,7 @@ import {
   languageState,
   presetSelection,
   resolveSelection,
+  selectProfiles,
   setLanguage,
   toggleTarget,
 } from './selection';
@@ -96,5 +98,55 @@ describe('selection codec', () => {
       'phyelds/cpython',
       'fcpp/cpp-gcc',
     ]);
+  });
+});
+
+describe('with performance profiles', () => {
+  const records = profileRecords();
+  const profiled = buildCatalogue(records);
+  const profiledIndex = indexRecords(records);
+  const pick = (id: string) => [...presetSelection(id, profiled, profiledIndex)];
+  const defaults = ['phyelds/cpython', 'collektive/js-node', 'collektive/jvm', 'fcpp/cpp-gcc'];
+
+  it('selects every target in its default profile by default', () => {
+    expect([...resolveSelection(null, profiled)]).toEqual(defaults);
+    expect(encodeSelection(new Set(defaults), profiled)).toBeNull();
+  });
+
+  it('keeps any other selection explicit, all profiles included', () => {
+    const everything = new Set(profiled.targets.map((t) => t.id));
+    expect(encodeSelection(everything, profiled)).toHaveLength(9);
+    const one = encodeSelection(new Set(['collektive/jvm@low-memory-fast']), profiled);
+    expect(one).toEqual(['collektive/jvm@low-memory-fast']);
+    expect([...resolveSelection(one, profiled)]).toEqual(one);
+  });
+
+  it('presets pick targets in their default profile', () => {
+    expect(pick('all')).toEqual(defaults);
+    expect(pick('jvm')).toEqual(['collektive/jvm']);
+    expect(pick('fastest')).toEqual(['phyelds/cpython', 'collektive/jvm', 'fcpp/cpp-gcc']);
+  });
+
+  it('switch the selected targets between their default profile and every profile', () => {
+    const jvm = new Set(['collektive/jvm@deployment-fast', 'fcpp/cpp-gcc']);
+    expect([...selectProfiles(jvm, profiled, 'all')]).toEqual([
+      'collektive/jvm',
+      'collektive/jvm@deployment-fast',
+      'collektive/jvm@low-memory-fast',
+      'fcpp/cpp-gcc',
+    ]);
+    expect([...selectProfiles(jvm, profiled, 'default')]).toEqual([
+      'collektive/jvm',
+      'fcpp/cpp-gcc',
+    ]);
+  });
+
+  it('language toggles cover every profile of the language', () => {
+    const phyelds = profiled.languages[0] as LanguageInfo;
+    expect([...setLanguage(new Set(), phyelds, true)]).toEqual([
+      'phyelds/cpython',
+      'phyelds/cpython@debug',
+    ]);
+    expect(languageState(new Set(['phyelds/cpython']), phyelds)).toBe('some');
   });
 });

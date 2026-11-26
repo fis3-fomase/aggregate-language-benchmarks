@@ -33,6 +33,15 @@ describe('url state', () => {
     );
   });
 
+  it('keeps series ids of profiles readable', () => {
+    const state = {
+      ...DEFAULT_STATE,
+      targets: ['collektive/jvm', 'collektive/jvm@low-memory-fast'],
+    };
+    expect(encodeState(state)).toBe('t=collektive/jvm,collektive/jvm@low-memory-fast');
+    expect(decodeState(encodeState(state))).toEqual(state);
+  });
+
   it('distinguishes an empty selection from all targets', () => {
     const none = decodeState(encodeState({ ...DEFAULT_STATE, targets: [] }));
     expect(none.targets).toEqual([]);
