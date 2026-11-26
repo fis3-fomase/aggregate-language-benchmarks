@@ -34,13 +34,14 @@ plugin is tied to the Kotlin version: upgrade them together.
 ## Messaging
 
 - `verify`, `timing`, `memory`: in-memory delivery (`inMemory = true`, `InMemoryMessageFactory`,
-  `FullPathFactory`): values are shared by reference, nothing is serialized.
+  `PerformanceProfile.ForSimulation`): values and paths are shared by reference, nothing is serialized.
 - `comm`: the production wire format, `collektive-cbor-digest`: `SerializedMessageFactory` with CBOR
-  values, Keccak-512 digest paths (`DigestHashingFactory`), and the `SerializedMessage` envelope (sender
-  included) CBOR-encoded per neighbor. Messages are really decoded on reception. Collektive messages can
-  differ per neighbor, so `bytes_to` holds one size per neighbor and `broadcastable` compares the bytes.
-  `max_depth` counts the alignment tokens: a `PathFactory` decorator records the token list of every
-  path before it is hashed.
+  values, Keccak-512 paths (`PerformanceProfile.ForDeployment.WithCryptographicPaths`), and the
+  `SerializedMessage` envelope (sender included) CBOR-encoded per neighbor. Messages, paths included, are
+  really decoded on reception. Collektive messages can differ per neighbor, so `bytes_to` holds one size
+  per neighbor and `broadcastable` compares the bytes. `max_depth` counts the alignment tokens: a
+  `PerformanceProfile` decorator wraps every alignment `Stack` and records the depth of each path it hands
+  out, without changing the path.
 
 ## Probes
 

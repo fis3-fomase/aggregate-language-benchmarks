@@ -1,6 +1,7 @@
 package aggbench.collektive.modes
 
 import aggbench.collektive.Fixture
+import aggbench.collektive.alignment.DepthRecordingProfile
 import aggbench.collektive.network.CborMessaging
 import aggbench.collektive.network.Network
 import aggbench.collektive.output.NodeTraffic
@@ -8,6 +9,7 @@ import aggbench.collektive.programs.Program
 import aggbench.collektive.sensors.sensors
 import aggbench.collektive.workload.Benchmark
 import aggbench.collektive.workload.Params
+import it.unibo.collektive.aggregate.alignment.PerformanceProfile
 import it.unibo.collektive.aggregate.api.exchange
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -80,9 +82,10 @@ class CommTest {
             exchange(localId.toDouble()) { field -> field.map { (neighbor, _) -> neighbor.toDouble() } }.local.value
         }
         val wire = CborMessaging()
-        val network = Network(topology, identifierOfEachNeighbor, topology.sensors(1), wire)
+        val alignment = DepthRecordingProfile(PerformanceProfile.ForDeployment.Fast())
+        val network = Network(topology, identifierOfEachNeighbor, topology.sensors(1), wire, alignment)
         repeat(warmupRounds) { network.step() }
-        val nodes = network.traffic(wire).nodes
+        val nodes = network.traffic(wire, alignment)
         assertTrue(nodes.filter { it.bytesTo.size > 1 }.none { it.broadcastable })
     }
 }

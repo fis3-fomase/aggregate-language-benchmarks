@@ -7,6 +7,7 @@ import aggbench.collektive.workload.Benchmark
 import aggbench.collektive.workload.Params
 import aggbench.collektive.workload.Scenario
 import aggbench.collektive.workload.Workload
+import it.unibo.collektive.aggregate.alignment.PerformanceProfile
 import kotlin.test.Test
 import kotlin.test.assertTrue
 import kotlin.test.fail
@@ -66,7 +67,7 @@ class ConformanceTest {
     }
 
     private fun Scenario.overTheWire(rounds: Int): List<Double?> {
-        val network = network(CborMessaging())
+        val network = network(CborMessaging(), PerformanceProfile.ForDeployment.WithCryptographicPaths())
         repeat(rounds) { network.step() }
         return network.results.map { it.takeIf(Double::isFinite) }
     }

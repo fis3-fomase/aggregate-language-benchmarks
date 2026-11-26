@@ -1,20 +1,16 @@
 package aggbench.collektive.network
 
+import it.unibo.collektive.aggregate.alignment.Path
 import it.unibo.collektive.aggregate.api.DataSharingMethod
 import it.unibo.collektive.networking.InMemoryMessageFactory
 import it.unibo.collektive.networking.NeighborsData
 import it.unibo.collektive.networking.OutboundEnvelope
-import it.unibo.collektive.path.FullPathFactory
-import it.unibo.collektive.path.Path
-import it.unibo.collektive.path.PathFactory
 
-/** Cheapest delivery offered by Collektive: values are shared by reference, paths are token lists. */
+/** Cheapest delivery offered by Collektive: values and paths are shared by reference. */
 object InMemoryMessaging : Messaging<Any?> {
     private val messageFactory = InMemoryMessageFactory<Int>()
 
     override val inMemory = true
-
-    override val pathFactory: PathFactory = FullPathFactory
 
     override fun prepare(
         envelope: OutboundEnvelope<Int>,

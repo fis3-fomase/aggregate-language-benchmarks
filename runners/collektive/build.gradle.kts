@@ -78,7 +78,7 @@ kotlin {
       linkerOpts("-Wl,--as-needed")
       @OptIn(KotlinNativeCacheApi::class)
       disableNativeCache(
-        DisableCacheInKotlinVersion.`2_4_10`,
+        DisableCacheInKotlinVersion.`2_4_21`,
         "the cached Clikt and Clikt-Mordant libraries define the same symbol and fail to link",
       )
     }
