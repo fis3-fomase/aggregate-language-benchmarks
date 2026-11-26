@@ -52,8 +52,19 @@ implementation and `scripts/embed-data.ts` uses it.
 The page also loads `.jsonl` files (or JSON arrays) chosen with **Load .jsonl…** or dropped anywhere on
 the page; several files merge. The **Runs** panel lists the loaded runs with their source, lets you
 switch runs on and off, remove one or clear everything. When several active runs measured the same
-target at the same experiment point, the newest measurement is used and the panel says how many were
-hidden. Lines that fail validation are skipped and listed with file and line number.
+target in the same profile at the same experiment point, the newest measurement is used and the panel
+says how many were hidden. Lines that fail validation are skipped and listed with file and line number.
+
+## Performance profiles
+
+Schema 3 records name the performance profile a target was measured in (`target.profile`, `null`
+for languages without profiles; schema 2 records predate profiles and read as `null`). Each measured
+configuration is a **series**: the target id (`collektive/jvm`) for the default profile or no
+profile, `<target>@<profile>` (`collektive/jvm@low-memory-fast`) for any other profile. The default
+profile thus keeps the id, the URLs and the baselines of the measurements that predate profiles, and
+a newer run in the default profile supersedes them. Names show the profile, the default one marked
+`(default)`. A mode the profile leaves out (`modes`) reads
+`n/a — not applicable to the <profile> profile (<modes> only)`.
 
 ## Views
 
@@ -69,6 +80,11 @@ hidden. Lines that fail validation are skipped and listed with file and line num
   languages as small multiples on a shared y scale, or the layout can show every target on one chart.
 - **Platforms**: per language, its backends side by side: cold vs. warm dumbbell on a shared time axis
   and a metric × backend table.
+- **Profiles**: for one language measured in several profiles, whatever the target selection: the
+  profiles of each backend ranked at one point with their ratio to the backend's default profile, a
+  line chart of every profile of one backend along a sweep (call depth by default), and a heatmap of
+  the ratio to the default profile per backend × profile over the points of that sweep or the
+  canonical workloads (diverging scale centred on 1×, blue better, red worse, log scale).
 - **Memory & communication**: RSS, allocation, retained memory, packet and delivered bytes, export
   entries; packet size vs. call depth and vs. payload length.
 - **Data**: searchable, sortable table of every measurement; CSV download; LaTeX (booktabs) table of
@@ -76,7 +92,10 @@ hidden. Lines that fail validation are skipped and listed with file and line num
 
 The target selection (per target, per language, presets such as JVM, native or the fastest backend
 per language), the active runs and every view setting live in the URL hash, so a link reproduces
-the view.
+the view. By default every target is selected in its default profile, so languages are compared as
+before profiles existed; the picker lists the profiles of each backend under it, and **Default
+profiles** / **All profiles** switch the selected targets between their default profile and every
+profile. Presets select targets in their default profile.
 
 ## Architecture
 
@@ -87,11 +106,12 @@ src/lib/        pure TypeScript, test-first, no DOM: the data layer
   embed.ts        the injection contract above
   dataset.ts      merging runs, sources, newest-measurement-wins
   experiment.ts   experiment points and the variable each axis sweeps
-  points.ts       index of records by point and target
+  targets.ts      catalogue of targets, profiles and series ids
+  points.ts       index of records by point and series
   metrics.ts      metric catalogue: accessor, unit, direction, reason when missing
   units.ts        formatting, common column units, round log-scale ticks
   stats.ts        geometric mean, slowdown, Pareto frontier
-  compare.ts, matrix.ts, scaling.ts, platforms.ts, pareto.ts, kpis.ts   one view model per view
+  compare.ts, matrix.ts, scaling.ts, platforms.ts, profiles.ts, pareto.ts, kpis.ts   one view model per view
   selection.ts    presets and toggles; urlState.ts  hash codec
   palette.ts, series.ts, heat.ts, scale.ts   colour tokens, series identity, scale choice
   export/         CSV and LaTeX
