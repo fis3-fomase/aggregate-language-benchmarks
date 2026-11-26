@@ -1,7 +1,7 @@
 import type { Experiment, MeasurementRecord, TargetMeta } from '../lib/record';
-import { fixtureObjects } from './fixtures';
+import { fixtureRecords } from './fixtures';
 
-const TEMPLATE = fixtureObjects()[0] as unknown as MeasurementRecord;
+const TEMPLATE = fixtureRecords()[0] as MeasurementRecord;
 
 export interface RecordOverrides {
   readonly run_id?: string;

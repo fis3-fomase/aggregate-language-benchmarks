@@ -44,7 +44,7 @@ The built page contains exactly one element
 ```
 
 To publish results, the orchestrator replaces the element's text (`[]`) with a JSON array of
-measurement records (schema v2, `spec/schemas/measurement-record.schema.json`, i.e. the lines of the
+measurement records (schema v2 or v3, `spec/schemas/measurement-record.schema.json`, i.e. the lines of the
 `.jsonl` files), serialised with every `</` written as `<\/` so that no string can close the element.
 Nothing else in the page changes. `src/lib/embed.ts` (`injectRecords`) is the reference
 implementation and `scripts/embed-data.ts` uses it.
@@ -82,7 +82,7 @@ the view.
 
 ```
 src/lib/        pure TypeScript, test-first, no DOM: the data layer
-  record.ts       schema v2 validation (valibot); tests check it requires what the JSON schema requires
+  record.ts       schema v2 and v3 validation (valibot); tests check it requires what the JSON schema requires
   load.ts         JSONL / embedded-array parsing with per-line issues
   embed.ts        the injection contract above
   dataset.ts      merging runs, sources, newest-measurement-wins
