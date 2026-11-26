@@ -6,7 +6,7 @@ the offending field, instead of silently producing wrong numbers.
 
 from __future__ import annotations
 
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from enum import StrEnum
 from typing import Any, Literal, overload
@@ -17,6 +17,18 @@ class Mode(StrEnum):
     TIMING = "timing"
     MEMORY = "memory"
     COMM = "comm"
+
+
+MEASUREMENT_MODES = (Mode.TIMING, Mode.MEMORY, Mode.COMM)
+
+
+def measurement_modes(raw: Sequence[str]) -> tuple[Mode, ...]:
+    """Parse measurement mode names; ``verify`` and unknown names are errors."""
+    modes = tuple(Mode(mode) for mode in raw)
+    invalid = [mode for mode in modes if mode not in MEASUREMENT_MODES]
+    if invalid:
+        raise ValueError(f"{invalid[0].value!r} is not a measurement mode")
+    return modes
 
 
 class RunnerOutputError(ValueError):

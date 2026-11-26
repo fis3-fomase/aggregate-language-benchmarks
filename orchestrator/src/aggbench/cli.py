@@ -23,8 +23,8 @@ from aggbench.records import RunInfo
 from aggbench.report.dashboard import write_dashboard
 from aggbench.report.generate import generate_report
 from aggbench.report.loading import load_records
-from aggbench.runner_output import Mode
-from aggbench.suites import MEASUREMENT_MODES, Suite, load_suite
+from aggbench.runner_output import MEASUREMENT_MODES, Mode
+from aggbench.suites import Suite, load_suite
 from aggbench.targets import Registry, Target, load_registry, placeholders_from_env
 from aggbench.verification import verify
 from aggbench.versions import framework_version

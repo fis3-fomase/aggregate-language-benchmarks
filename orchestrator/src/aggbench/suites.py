@@ -11,10 +11,8 @@ from pathlib import Path
 from typing import Any
 
 from aggbench.benchmarks import Benchmark, Params
-from aggbench.runner_output import Mode
+from aggbench.runner_output import MEASUREMENT_MODES, Mode, measurement_modes
 from aggbench.topology import TopologyKind
-
-MEASUREMENT_MODES = (Mode.TIMING, Mode.MEMORY, Mode.COMM)
 
 
 def _require_positive(owner: str, **values: int) -> None:
@@ -116,15 +114,7 @@ class Suite:
         return replace(self, protocol=replace(self.protocol, timing=timing))
 
     def with_modes(self, modes: Sequence[Mode]) -> Suite:
-        return replace(self, modes=_measurement_modes(modes))
-
-
-def _measurement_modes(raw: Sequence[str]) -> tuple[Mode, ...]:
-    modes = tuple(Mode(mode) for mode in raw)
-    invalid = [mode for mode in modes if mode not in MEASUREMENT_MODES]
-    if invalid:
-        raise ValueError(f"{invalid[0].value!r} is not a measurement mode")
-    return modes
+        return replace(self, modes=measurement_modes(modes))
 
 
 def _validate_parameter_names(params: Mapping[str, Sequence[int]]) -> None:
@@ -151,7 +141,7 @@ def load_suite(path: Path) -> Suite:
         name=document["name"],
         description=document.get("description", ""),
         seed=document["seed"],
-        modes=_measurement_modes(document.get("modes", [mode.value for mode in MEASUREMENT_MODES])),
+        modes=measurement_modes(document.get("modes", [mode.value for mode in MEASUREMENT_MODES])),
         protocol=Protocol(
             timing=TimingProtocol(**protocol["timing"]),
             memory=MemoryProtocol(**protocol["memory"]),
