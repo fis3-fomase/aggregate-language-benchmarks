@@ -5,13 +5,13 @@
   "type": "object",
   "required": ["schema_version", "run_id", "timestamp_utc", "suite", "target", "experiment", "protocol", "timing", "memory", "communication", "errors", "environment"],
   "properties": {
-    "schema_version": { "const": 2 },
+    "schema_version": { "const": 3 },
     "run_id": { "type": "string" },
     "timestamp_utc": { "type": "string", "format": "date-time" },
     "suite": { "type": "string" },
     "target": {
       "type": "object",
-      "required": ["id", "language", "backend", "calculus", "runtime", "display_name", "framework_version", "timing_includes_serialization"],
+      "required": ["id", "language", "backend", "calculus", "runtime", "display_name", "framework_version", "timing_includes_serialization", "profile"],
       "properties": {
         "id": { "type": "string", "pattern": "^[a-z0-9]+/[a-z0-9-]+$" },
         "language": { "type": "string" },
@@ -20,7 +20,29 @@
         "runtime": { "enum": ["native-aot", "managed-jit", "wasm", "interpreted"] },
         "display_name": { "type": "string" },
         "framework_version": { "type": "string" },
-        "timing_includes_serialization": { "type": "boolean" }
+        "timing_includes_serialization": { "type": "boolean" },
+        "profile": {
+          "description": "Performance profile the target ran in (docs/runner-contract.md, section 1.1); null when its language declares none.",
+          "oneOf": [
+            { "type": "null" },
+            {
+              "type": "object",
+              "required": ["id", "display_name", "description", "default", "modes"],
+              "properties": {
+                "id": { "type": "string", "pattern": "^[a-z0-9-]+$" },
+                "display_name": { "type": "string" },
+                "description": { "type": "string" },
+                "default": { "type": "boolean" },
+                "modes": {
+                  "description": "Measurement modes that apply to the profile; the others are null without an error.",
+                  "type": "array",
+                  "items": { "enum": ["timing", "memory", "comm"] },
+                  "uniqueItems": true
+                }
+              }
+            }
+          ]
+        }
       }
     },
     "experiment": {

@@ -1,4 +1,4 @@
-"""Assemble measurement records (schema v2), one JSON object per experiment point."""
+"""Assemble measurement records (schema v3), one JSON object per experiment point."""
 
 from __future__ import annotations
 
@@ -9,10 +9,10 @@ from typing import Any
 
 from aggbench.measurement import PointMeasurement, PointSpec
 from aggbench.suites import protocol_json
-from aggbench.targets import Target
+from aggbench.targets import Configuration, Profile
 from aggbench.topology import Topology
 
-SCHEMA_VERSION = 2
+SCHEMA_VERSION = 3
 
 
 @dataclass(frozen=True)
@@ -28,7 +28,20 @@ class RunInfo:
         return cls(f"{suite}-{now:%Y%m%dT%H%M%SZ}", suite, environment)
 
 
-def _target_json(target: Target, framework_version: str) -> dict[str, Any]:
+def _profile_json(profile: Profile | None) -> dict[str, Any] | None:
+    if profile is None:
+        return None
+    return {
+        "id": profile.id,
+        "display_name": profile.display_name,
+        "description": profile.description,
+        "default": profile.default,
+        "modes": [mode.value for mode in profile.modes],
+    }
+
+
+def _target_json(configuration: Configuration, framework_version: str) -> dict[str, Any]:
+    target = configuration.target
     return {
         "id": target.id,
         "language": target.language.name,
@@ -38,6 +51,7 @@ def _target_json(target: Target, framework_version: str) -> dict[str, Any]:
         "display_name": target.display_name,
         "framework_version": framework_version,
         "timing_includes_serialization": target.timing_includes_serialization,
+        "profile": _profile_json(configuration.profile),
     }
 
 
@@ -55,7 +69,7 @@ def _topology_json(topology: Topology) -> dict[str, Any]:
 def build_record(
     run: RunInfo,
     *,
-    target: Target,
+    configuration: Configuration,
     framework_version: str,
     axis: str,
     point: PointSpec,
@@ -68,7 +82,7 @@ def build_record(
         "run_id": run.run_id,
         "timestamp_utc": timestamp.isoformat(),
         "suite": run.suite,
-        "target": _target_json(target, framework_version),
+        "target": _target_json(configuration, framework_version),
         "experiment": {
             "axis": axis,
             "benchmark": point.benchmark.value,

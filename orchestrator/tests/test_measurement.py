@@ -10,8 +10,9 @@ from aggbench.benchmarks import Benchmark
 from aggbench.measurement import PointSpec, measure_point
 from aggbench.runner_output import Mode
 from aggbench.suites import CommProtocol, MemoryProtocol, Protocol, TimingProtocol
-from aggbench.targets import Target
+from aggbench.targets import Configuration, Target
 from aggbench.topology import k_regular
+from tests.reference import IN_MEMORY, PLAIN
 
 PROTOCOL = Protocol(
     timing=TimingProtocol(warmup_rounds=2, measure_rounds=3, repetitions=4),
@@ -28,8 +29,13 @@ def point(tmp_path: Path) -> PointSpec:
     return PointSpec(topology, path, Benchmark.GRADIENT, {}, PROTOCOL)
 
 
-def test_measures_every_requested_mode(reference_target: Target, point: PointSpec) -> None:
-    measured = measure_point(reference_target, point, (Mode.TIMING, Mode.MEMORY, Mode.COMM))
+ALL_MODES = (Mode.TIMING, Mode.MEMORY, Mode.COMM)
+
+
+def test_measures_every_requested_mode(
+    reference_configuration: Configuration, point: PointSpec
+) -> None:
+    measured = measure_point(reference_configuration, point, ALL_MODES)
     assert measured.errors == {}
     assert measured.timing is not None
     assert len(measured.timing.wall_ns_per_node_round.samples) == 4
@@ -40,8 +46,10 @@ def test_measures_every_requested_mode(reference_target: Target, point: PointSpe
     assert measured.comm.wire_format == "reference-json"
 
 
-def test_skips_modes_not_requested(reference_target: Target, point: PointSpec) -> None:
-    measured = measure_point(reference_target, point, (Mode.COMM,))
+def test_skips_modes_not_requested(
+    reference_configuration: Configuration, point: PointSpec
+) -> None:
+    measured = measure_point(reference_configuration, point, (Mode.COMM,))
     assert measured.timing is None
     assert measured.memory is None
     assert measured.comm is not None
@@ -51,7 +59,21 @@ def test_a_failing_mode_does_not_hide_the_others(
     reference_target: Target, point: PointSpec
 ) -> None:
     broken_memory = replace(reference_target, memory_command=("/nonexistent/memory-runner",))
-    measured = measure_point(broken_memory, point, (Mode.TIMING, Mode.MEMORY))
+    measured = measure_point(Configuration(broken_memory), point, (Mode.TIMING, Mode.MEMORY))
     assert measured.timing is not None
     assert measured.memory is None
     assert "cannot start" in measured.errors[Mode.MEMORY]
+
+
+def test_passes_the_profile_to_the_runner(profiled_target: Target, point: PointSpec) -> None:
+    measured = measure_point(Configuration(profiled_target, PLAIN), point, (Mode.COMM,))
+    assert measured.comm is not None
+    assert measured.comm.wire_format == "reference-json-plain"
+
+
+def test_skips_modes_the_profile_excludes(profiled_target: Target, point: PointSpec) -> None:
+    measured = measure_point(Configuration(profiled_target, IN_MEMORY), point, ALL_MODES)
+    assert measured.errors == {}
+    assert measured.timing is not None
+    assert measured.memory is not None
+    assert measured.comm is None

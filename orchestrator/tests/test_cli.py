@@ -149,3 +149,61 @@ def test_conformance_check_detects_stale_fixtures(
     assert "cases.json" in capsys.readouterr().err
     assert main(["conformance"]) == 0
     assert main(["conformance", "--check"]) == 0
+
+
+PROFILES = """
+[languages.reference.profiles.plain]
+display_name = "Plain"
+description = "Every mode applies"
+default = true
+
+[languages.reference.profiles.in-memory]
+display_name = "In memory"
+description = "No wire format"
+modes = ["timing", "memory"]
+"""
+
+
+@pytest.fixture
+def profiled_workspace(workspace: Path) -> Path:
+    targets = workspace / "targets.toml"
+    targets.write_text(targets.read_text(encoding="utf-8") + PROFILES, encoding="utf-8")
+    return workspace
+
+
+def test_targets_lists_profiles(
+    profiled_workspace: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    assert main(["targets"]) == 0
+    assert "plain (default), in-memory" in capsys.readouterr().out
+
+
+def test_verify_checks_every_profile(
+    profiled_workspace: Path, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("FAKE_RUNNER_BREAK", "channel")
+    assert main(["verify", "--targets", "reference/python", "--jobs", "8"]) == 1
+    output = capsys.readouterr().out
+    assert "FAIL reference/python@in-memory kreg_n16_k4_s7/channel" in output
+    assert "104/112 checks passed across 2 configuration(s)" in output
+
+
+def test_run_measures_the_selected_profiles(profiled_workspace: Path) -> None:
+    output = profiled_workspace / "results" / "profiles.jsonl"
+    args = ["run", "--suite", "tiny", "--targets", "reference/python", "--no-report"]
+    assert main([*args, "--output", str(output)]) == 0
+    records = [json.loads(line) for line in output.read_text(encoding="utf-8").splitlines()]
+    assert len(records) == 10
+    assert {r["target"]["profile"]["id"] for r in records} == {"plain", "in-memory"}
+
+    assert main([*args, "--profiles", "default", "--output", str(output)]) == 0
+    records = [json.loads(line) for line in output.read_text(encoding="utf-8").splitlines()]
+    assert {r["target"]["profile"]["id"] for r in records} == {"plain"}
+
+
+def test_unknown_profile_is_a_usage_error(
+    profiled_workspace: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    args = ["verify", "--targets", "reference/python", "--profiles", "turbo"]
+    assert main(args) == 2
+    assert "turbo" in capsys.readouterr().err

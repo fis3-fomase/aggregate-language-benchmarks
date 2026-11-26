@@ -25,7 +25,16 @@ from aggbench.report.generate import generate_report
 from aggbench.report.loading import load_records
 from aggbench.runner_output import MEASUREMENT_MODES, Mode
 from aggbench.suites import Suite, load_suite
-from aggbench.targets import Registry, Target, load_registry, placeholders_from_env
+from aggbench.targets import (
+    DEFAULT_PROFILES,
+    Configuration,
+    Language,
+    Registry,
+    Target,
+    configurations,
+    load_registry,
+    placeholders_from_env,
+)
 from aggbench.verification import verify
 from aggbench.versions import framework_version
 from aggbench.workspace import Workspace
@@ -66,23 +75,41 @@ def _runnable_targets(workspace: Workspace, args: argparse.Namespace) -> list[Ta
     return ready
 
 
+def _runnable_configurations(workspace: Workspace, args: argparse.Namespace) -> list[Configuration]:
+    """Runnable targets, once per profile kept by ``--profiles`` (all by default)."""
+    selected = configurations(_runnable_targets(workspace, args), args.profiles)
+    if not selected:
+        raise UsageError("no profile of the selected targets matches --profiles")
+    return selected
+
+
+def _profile_names(language: Language) -> str:
+    return ", ".join(
+        f"{profile.id} (default)" if profile.default else profile.id
+        for profile in language.profiles
+    )
+
+
 def cmd_targets(args: argparse.Namespace) -> int:
-    print(f"{'TARGET':<22} {'CALCULUS':<8} {'RUNTIME':<12} STATUS")
+    print(f"{'TARGET':<22} {'CALCULUS':<8} {'RUNTIME':<12} {'STATUS':<24} PROFILES")
     for target in _registry(_workspace()).targets.values():
-        status = target.availability()
-        print(f"{target.id:<22} {target.language.calculus:<8} {target.runtime:<12} {status.reason}")
+        status = target.availability().reason
+        print(
+            f"{target.id:<22} {target.language.calculus:<8} {target.runtime:<12} "
+            f"{status:<24} {_profile_names(target.language)}".rstrip()
+        )
     return EXIT_OK
 
 
 def cmd_verify(args: argparse.Namespace) -> int:
     workspace = _workspace()
-    targets = _runnable_targets(workspace, args)
-    outcomes = verify(targets, load_cases(workspace.conformance_cases), jobs=args.jobs)
+    selected = _runnable_configurations(workspace, args)
+    outcomes = verify(selected, load_cases(workspace.conformance_cases), jobs=args.jobs)
     for outcome in outcomes:
         if not outcome.passed:
-            print(f"FAIL {outcome.target_id} {outcome.case_id}: {outcome.detail}")
+            print(f"FAIL {outcome.configuration_id} {outcome.case_id}: {outcome.detail}")
     passed = sum(outcome.passed for outcome in outcomes)
-    print(f"{passed}/{len(outcomes)} checks passed across {len(targets)} target(s)")
+    print(f"{passed}/{len(outcomes)} checks passed across {len(selected)} configuration(s)")
     return EXIT_OK if passed == len(outcomes) else EXIT_FAILURE
 
 
@@ -99,7 +126,7 @@ def _suite_with_overrides(suite: Suite, args: argparse.Namespace) -> Suite:
 def _print_progress(progress: Progress) -> None:
     point = progress.point
     _err(
-        f"[{progress.done}/{progress.total}] {progress.target_id} | {point.axis} | "
+        f"[{progress.done}/{progress.total}] {progress.configuration_id} | {point.axis} | "
         f"{point.benchmark} N={point.nodes} k={point.degree} {dict(point.params) or ''}"
     )
     for mode, message in progress.errors.items():
@@ -108,11 +135,12 @@ def _print_progress(progress: Progress) -> None:
 
 def cmd_run(args: argparse.Namespace) -> int:
     workspace = _workspace()
-    targets = _runnable_targets(workspace, args)
+    selected = _runnable_configurations(workspace, args)
     suite = _suite_with_overrides(load_suite(workspace.suite_path(args.suite)), args)
+    languages = {configuration.target.language for configuration in selected}
     versions = {
-        target.language.name: framework_version(workspace.root, target.language.version_source)
-        for target in targets
+        language.name: framework_version(workspace.root, language.version_source)
+        for language in languages
     }
     run = RunInfo.start(
         suite.name, host_environment(workspace.root, os.environ), dt.datetime.now(dt.UTC)
@@ -121,7 +149,7 @@ def cmd_run(args: argparse.Namespace) -> int:
     with tempfile.TemporaryDirectory(prefix="aggbench-") as work_dir:
         written = run_campaign(
             suite,
-            targets,
+            selected,
             versions=versions,
             run=run,
             output=output,
@@ -201,6 +229,13 @@ def _add_selection(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--targets", nargs="+", metavar="ID", help="target ids to include")
     parser.add_argument("--languages", nargs="+", metavar="NAME", help="languages to include")
     parser.add_argument("--strict", action="store_true", help="fail if a target is not built")
+    parser.add_argument(
+        "--profiles",
+        nargs="+",
+        metavar="ID",
+        help=f"profiles to include, {DEFAULT_PROFILES!r} for each language's default "
+        "(default: every profile)",
+    )
 
 
 def build_parser() -> argparse.ArgumentParser:

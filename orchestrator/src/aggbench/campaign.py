@@ -1,4 +1,4 @@
-"""Run a suite across targets, appending one JSON record per (point, target)."""
+"""Run a suite across configurations, appending one JSON record per (point, configuration)."""
 
 from __future__ import annotations
 
@@ -12,7 +12,7 @@ from pathlib import Path
 from aggbench.measurement import PointSpec, measure_point
 from aggbench.records import RunInfo, build_record
 from aggbench.suites import ExperimentPoint, Suite
-from aggbench.targets import Target
+from aggbench.targets import Configuration
 from aggbench.topology import Topology, TopologyKind, generate
 
 
@@ -20,7 +20,7 @@ from aggbench.topology import Topology, TopologyKind, generate
 class Progress:
     done: int
     total: int
-    target_id: str
+    configuration_id: str
     point: ExperimentPoint
     errors: Mapping[str, str]
 
@@ -58,7 +58,7 @@ def _point_specs(
 
 def run_campaign(
     suite: Suite,
-    targets: Sequence[Target],
+    configurations: Sequence[Configuration],
     *,
     versions: Mapping[str, str],
     run: RunInfo,
@@ -67,24 +67,25 @@ def run_campaign(
     on_progress: Callable[[Progress], None] = lambda _: None,
     clock: Callable[[], dt.datetime] = _utc_now,
 ) -> int:
-    """Measure every suite point on every target; records are flushed one by one."""
+    """Measure every suite point on every configuration; records are flushed one by one."""
     topologies = TopologyCache(work_dir / "topologies", suite.seed)
-    total = len(suite.points()) * len(targets)
+    total = len(suite.points()) * len(configurations)
     output.parent.mkdir(parents=True, exist_ok=True)
     done = 0
     with output.open("w", encoding="utf-8") as sink:
-        for (point, spec), target in itertools.product(_point_specs(suite, topologies), targets):
+        points = _point_specs(suite, topologies)
+        for (point, spec), configuration in itertools.product(points, configurations):
             record = build_record(
                 run,
-                target=target,
-                framework_version=versions[target.language.name],
+                configuration=configuration,
+                framework_version=versions[configuration.target.language.name],
                 axis=point.axis,
                 point=spec,
-                measurement=measure_point(target, spec, suite.modes),
+                measurement=measure_point(configuration, spec, suite.modes),
                 timestamp=clock(),
             )
             sink.write(json.dumps(record, separators=(",", ":")) + "\n")
             sink.flush()
             done += 1
-            on_progress(Progress(done, total, target.id, point, record["errors"]))
+            on_progress(Progress(done, total, configuration.id, point, record["errors"]))
     return done

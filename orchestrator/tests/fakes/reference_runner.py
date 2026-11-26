@@ -1,7 +1,8 @@
 """Minimal runner honouring docs/runner-contract.md, backed by the reference oracle.
 
 Used by the orchestrator's end-to-end tests. Set ``FAKE_RUNNER_BREAK=<benchmark>`` to make
-it return wrong results for that benchmark.
+it return wrong results for that benchmark. Its profiles change nothing but the wire format
+name; ``in-memory`` has no wire format at all.
 """
 
 import argparse
@@ -17,6 +18,9 @@ from aggbench.benchmarks import Benchmark, Params
 from aggbench.oracle import simulate
 from aggbench.topology import Topology
 
+PROFILES = ("plain", "in-memory")
+USAGE_ERROR = 2
+
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser()
@@ -27,6 +31,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--measure-rounds", type=int, required=True)
     parser.add_argument("--repetitions", type=int, required=True)
     parser.add_argument("--mode", choices=["verify", "timing", "memory", "comm"], required=True)
+    parser.add_argument("--profile", choices=PROFILES)
     return parser.parse_args()
 
 
@@ -65,11 +70,14 @@ def main() -> None:
             "peak_rss_kib": peak_rss_kib(),
         }
     else:
+        if args.profile == "in-memory":
+            sys.exit(USAGE_ERROR)
         nodes = [
             {"entries": 1, "max_depth": 1, "bytes_to": [16] * len(n), "broadcastable": True}
             for n in topology.neighbors
         ]
-        output = {"mode": "comm", "wire_format": "reference-json", "nodes": nodes}
+        wire_format = "-".join(filter(None, ("reference-json", args.profile)))
+        output = {"mode": "comm", "wire_format": wire_format, "nodes": nodes}
     sys.stdout.write(json.dumps(output) + "\n")
 
 

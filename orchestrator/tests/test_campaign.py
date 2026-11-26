@@ -9,7 +9,7 @@ import jsonschema
 from aggbench.campaign import Progress, TopologyCache, run_campaign
 from aggbench.records import RunInfo
 from aggbench.suites import load_suite
-from aggbench.targets import Target
+from aggbench.targets import Configuration, Target, configurations
 from aggbench.topology import TopologyKind
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -61,7 +61,7 @@ def test_campaign_writes_one_valid_record_per_point_and_target(
 
     written = run_campaign(
         suite,
-        [reference_target],
+        [Configuration(reference_target)],
         versions={"reference": "1.0.0"},
         run=run,
         output=output,
@@ -82,3 +82,33 @@ def test_campaign_writes_one_valid_record_per_point_and_target(
             "os": "Linux", "arch": "x86_64", "commit": "c", "in_container": False,
         }  # fmt: skip
         jsonschema.validate(record, schema)
+
+
+def test_campaign_measures_every_profile(profiled_target: Target, tmp_path: Path) -> None:
+    suite_file = tmp_path / "tiny.toml"
+    suite_file.write_text(SUITE, encoding="utf-8")
+    output = tmp_path / "tiny.jsonl"
+    progress: list[Progress] = []
+
+    written = run_campaign(
+        load_suite(suite_file),
+        configurations([profiled_target]),
+        versions={"reference": "1.0.0"},
+        run=RunInfo.start("tiny", {"cpu": "x"}, dt.datetime.now(dt.UTC)),
+        output=output,
+        work_dir=tmp_path / "work",
+        on_progress=progress.append,
+    )
+
+    records = [json.loads(line) for line in output.read_text(encoding="utf-8").splitlines()]
+    assert written == 8
+    assert [p.configuration_id for p in progress[:2]] == [
+        "reference/python@plain",
+        "reference/python@in-memory",
+    ]
+    plain, in_memory = records[:2]
+    assert plain["communication"]["wire_format"] == "reference-json-plain"
+    assert in_memory["target"]["profile"]["id"] == "in-memory"
+    assert in_memory["communication"] is None
+    assert in_memory["timing"] is not None
+    assert in_memory["errors"] == {}

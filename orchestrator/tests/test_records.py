@@ -1,4 +1,4 @@
-"""Measurement records (schema v2) written as JSON lines."""
+"""Measurement records (schema v3) written as JSON lines."""
 
 import datetime as dt
 import json
@@ -13,8 +13,9 @@ from aggbench.runner_output import Mode
 from aggbench.stats import Distribution
 from aggbench.suites import CommProtocol, MemoryProtocol, Protocol, TimingProtocol
 from aggbench.summaries import MemorySummary, TimingSummary
-from aggbench.targets import Target
+from aggbench.targets import Configuration, Target
 from aggbench.topology import k_regular
+from tests.reference import IN_MEMORY
 
 SCHEMA = json.loads(
     (Path(__file__).resolve().parents[2] / "spec/schemas/measurement-record.schema.json").read_text(
@@ -49,7 +50,7 @@ def test_run_id_combines_suite_and_start_time() -> None:
 def test_record_matches_schema(reference_target: Target) -> None:
     record = build_record(
         RunInfo.start("smoke", ENVIRONMENT, NOW),
-        target=reference_target,
+        configuration=Configuration(reference_target),
         framework_version="1.0.0",
         axis="call_depth",
         point=POINT,
@@ -62,7 +63,7 @@ def test_record_matches_schema(reference_target: Target) -> None:
 def test_record_content(reference_target: Target) -> None:
     record = build_record(
         RunInfo.start("smoke", ENVIRONMENT, NOW),
-        target=reference_target,
+        configuration=Configuration(reference_target),
         framework_version="1.0.0",
         axis="call_depth",
         point=POINT,
@@ -76,5 +77,27 @@ def test_record_content(reference_target: Target) -> None:
     assert record["experiment"]["topology"]["id"] == "kreg_n16_k4_s1"
     assert record["protocol"]["timing"]["warmup_rounds"] == 4
     assert record["timing"]["wall_ns_per_node_round"]["median"] == 110.0
+    assert record["target"]["profile"] is None
     assert record["communication"] is None
     assert record["errors"] == {"comm": "exit code 1: boom"}
+
+
+def test_record_describes_the_profile(profiled_target: Target) -> None:
+    record = build_record(
+        RunInfo.start("smoke", ENVIRONMENT, NOW),
+        configuration=Configuration(profiled_target, IN_MEMORY),
+        framework_version="1.0.0",
+        axis="call_depth",
+        point=POINT,
+        measurement=PointMeasurement(),
+        timestamp=NOW,
+    )
+    jsonschema.validate(record, SCHEMA)
+    assert record["target"]["id"] == "reference/python"
+    assert record["target"]["profile"] == {
+        "id": "in-memory",
+        "display_name": "In memory",
+        "description": "No wire format",
+        "default": False,
+        "modes": ["timing", "memory"],
+    }

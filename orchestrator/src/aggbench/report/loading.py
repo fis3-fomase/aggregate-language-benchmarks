@@ -10,12 +10,14 @@ from typing import Any
 from aggbench.records import SCHEMA_VERSION
 
 Record = dict[str, Any]
+READABLE_SCHEMA_VERSIONS = (2, SCHEMA_VERSION)
+"""Schema 2 differs only by the missing ``target.profile``: it predates performance profiles."""
 
 
 def _parse(line: str, origin: Path) -> Record:
     record: Record = json.loads(line)
     version = record.get("schema_version")
-    if version != SCHEMA_VERSION:
+    if version not in READABLE_SCHEMA_VERSIONS:
         raise ValueError(f"{origin}: unsupported schema_version {version}")
     return record
 
