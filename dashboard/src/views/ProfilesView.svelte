@@ -112,8 +112,7 @@
     <h3>No performance profiles</h3>
     <p class="secondary">
       None of the loaded languages was measured in more than one performance profile. Load results
-      of schema 3 that measure a framework in each of its profiles (such as Collektive's
-      <code>PerformanceProfile</code> or Phyelds' path encodings) to compare them here.
+      (schema 3) that measure a framework in each of the profiles it offers to compare them here.
     </p>
   </section>
 {:else}
