@@ -4,7 +4,7 @@ import { workloadMatrix } from './matrix';
 import { METRIC_IDS, formatReading, getMetric, readMetric, type MetricId } from './metrics';
 import type { PointInfo, RecordIndex } from './points';
 import type { MeasurementRecord } from './record';
-import type { Catalogue } from './targets';
+import { seriesId, type Catalogue } from './targets';
 
 export interface Kpi {
   readonly label: string;
@@ -39,7 +39,7 @@ function bestAt(query: KpiQuery, metric: MetricId, label: string): Kpi | null {
 
 export function overviewKpis(query: KpiQuery): Kpi[] {
   const [leader] = workloadMatrix({ ...query, metric: 'wall' }).rows;
-  const selected = query.records.filter((r) => query.targetIds.has(r.target.id));
+  const selected = query.records.filter((r) => query.targetIds.has(seriesId(r.target)));
   const unavailable = selected
     .flatMap((r) => METRIC_IDS.map((id) => readMetric(r, id)))
     .filter((r) => r.kind === 'missing');

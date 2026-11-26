@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { targetCount } from '../lib/targets';
   import type { ViewId } from '../lib/urlState';
   import { useApp, useTheme } from '../state/context';
   import { THEME_PREFERENCES, type ThemePreference } from '../state/theme.svelte';
@@ -75,7 +76,7 @@
         </div>
         <div>
           <dt>Targets</dt>
-          <dd>{app.catalogue.targets.length}</dd>
+          <dd>{targetCount(app.catalogue)}</dd>
         </div>
         <div>
           <dt>Languages</dt>

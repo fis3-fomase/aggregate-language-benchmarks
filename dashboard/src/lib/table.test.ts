@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { fixtureRecords } from '../test/fixtures';
+import { fixtureRecords, profileRecords } from '../test/fixtures';
 import { searchRecords, sortBy } from './table';
 
 describe('searchRecords', () => {
@@ -15,6 +15,12 @@ describe('searchRecords', () => {
   it('searches display names, params and axes', () => {
     expect(searchRecords(records, 'kotlin/js depth=16')).toHaveLength(1);
     expect(searchRecords(records, 'call_depth')).toHaveLength(16);
+  });
+
+  it('searches profile ids and names', () => {
+    const profiled = profileRecords();
+    expect(searchRecords(profiled, 'jvm low-memory-fast gradient')).toHaveLength(1);
+    expect(searchRecords(profiled, 'readable paths')).toHaveLength(5);
   });
 
   it('returns everything for an empty query', () => {

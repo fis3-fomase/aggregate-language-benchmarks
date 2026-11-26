@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { makeRecord } from '../test/builders';
-import { fixtureJsonl } from '../test/fixtures';
+import { fixtureJsonl, profilesJsonl } from '../test/fixtures';
 import {
   EMPTY_DATASET,
   activeRecords,
@@ -94,6 +94,27 @@ describe('activeRecords', () => {
       (r) => r.target.id === 'phyelds/cpython' && r.experiment.benchmark === 'noop',
     );
     expect(cpythonNoop.map((r) => r.run_id)).toEqual(['rerun']);
+  });
+
+  it('keeps every profile and lets the default profile supersede older records', () => {
+    const profiled = parseJsonl(profilesJsonl, 'profiles.jsonl');
+    const older = {
+      records: profiled.records
+        .filter((r) => r.target.profile?.default)
+        .map((r) => ({
+          ...r,
+          schema_version: 2 as const,
+          run_id: 'before-profiles',
+          timestamp_utc: '2026-11-01T00:00:00Z',
+          target: { ...r.target, profile: null },
+        })),
+      issues: [],
+    };
+    const mixed = addParsed(addParsed(EMPTY_DATASET, older, 'old.jsonl'), profiled, 'new.jsonl');
+    const { records, shadowed } = activeRecords(mixed, null);
+    expect(records).toHaveLength(profiled.records.length);
+    expect(shadowed).toBe(older.records.length);
+    expect(new Set(records.map((r) => r.run_id))).toEqual(new Set(['smoke-20261126T150000Z']));
   });
 
   it('only considers the chosen runs', () => {

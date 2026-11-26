@@ -1,6 +1,7 @@
-/** Index of the active records by experiment point and target. */
+/** Index of the active records by experiment point and series (target and profile). */
 import { pointKey, pointLabel } from './experiment';
 import type { Experiment, MeasurementRecord } from './record';
+import { seriesId } from './targets';
 
 export const CANONICAL_AXIS = 'workloads';
 export const DEFAULT_BENCHMARK = 'gradient';
@@ -18,7 +19,8 @@ export interface RecordIndex {
   readonly points: readonly PointInfo[];
   pointsOn(axis: string): PointInfo[];
   pointsOf(benchmark: string): PointInfo[];
-  record(targetId: string, key: string): MeasurementRecord | undefined;
+  /** The record of a series (see `targets.ts`) at a point. */
+  record(series: string, key: string): MeasurementRecord | undefined;
 }
 
 /** Sort key within an axis: topology size and degree, then parameter values. */
@@ -42,12 +44,12 @@ export function indexRecords(records: readonly MeasurementRecord[]): RecordIndex
   const axes = [...new Set(records.map((r) => r.experiment.axis))];
   const benchmarks = [...new Set(records.map((r) => r.experiment.benchmark))];
   const byKey = new Map<string, PointInfo>();
-  const byTargetAndPoint = new Map<string, MeasurementRecord>();
+  const bySeriesAndPoint = new Map<string, MeasurementRecord>();
   for (const record of records) {
     const key = pointKey(record.experiment);
     if (!byKey.has(key))
       byKey.set(key, { key, experiment: record.experiment, label: pointLabel(record.experiment) });
-    byTargetAndPoint.set(`${record.target.id}|${key}`, record);
+    bySeriesAndPoint.set(`${seriesId(record.target)}|${key}`, record);
   }
   const points = [...byKey.values()].sort(
     (a, b) =>
@@ -61,7 +63,7 @@ export function indexRecords(records: readonly MeasurementRecord[]): RecordIndex
     points,
     pointsOn: (axis) => points.filter((p) => p.experiment.axis === axis),
     pointsOf: (benchmark) => points.filter((p) => p.experiment.benchmark === benchmark),
-    record: (targetId, key) => byTargetAndPoint.get(`${targetId}|${key}`),
+    record: (id, key) => bySeriesAndPoint.get(`${id}|${key}`),
   };
 }
 

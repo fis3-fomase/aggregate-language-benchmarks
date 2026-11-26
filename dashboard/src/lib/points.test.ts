@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { fixtureRecords } from '../test/fixtures';
+import { fixtureRecords, profileRecords } from '../test/fixtures';
 import { defaultPoint, indexRecords } from './points';
 
 const index = indexRecords(fixtureRecords());
@@ -31,6 +31,15 @@ describe('indexRecords', () => {
     const [point] = index.pointsOf('gradient');
     expect(index.record('fcpp/cpp-gcc', point?.key ?? '')?.experiment.benchmark).toBe('gradient');
     expect(index.record('nobody/none', point?.key ?? '')).toBeUndefined();
+  });
+
+  it('finds the record of each profile by its series id', () => {
+    const profiled = indexRecords(profileRecords());
+    const [point] = profiled.pointsOf('gradient');
+    const profileOf = (id: string) => profiled.record(id, point?.key ?? '')?.target.profile?.id;
+    expect(profileOf('collektive/jvm')).toBe('simulation');
+    expect(profileOf('collektive/jvm@low-memory-fast')).toBe('low-memory-fast');
+    expect(profileOf('collektive/jvm@simulation')).toBeUndefined();
   });
 });
 

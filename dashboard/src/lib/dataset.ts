@@ -2,6 +2,7 @@
 import { pointKey } from './experiment';
 import type { ParseIssue, ParseOutcome } from './load';
 import type { MeasurementRecord } from './record';
+import { seriesId } from './targets';
 
 export interface Dataset {
   readonly records: readonly MeasurementRecord[];
@@ -26,11 +27,12 @@ export interface RunSummary {
 
 export interface ActiveData {
   readonly records: readonly MeasurementRecord[];
-  /** Measurements hidden because a newer run measured the same target and point. */
+  /** Measurements hidden because a newer run measured the same series and point. */
   readonly shadowed: number;
 }
 
-const measurementKey = (r: MeasurementRecord): string => `${r.target.id}|${pointKey(r.experiment)}`;
+const measurementKey = (r: MeasurementRecord): string =>
+  `${seriesId(r.target)}|${pointKey(r.experiment)}`;
 const identityKey = (r: MeasurementRecord): string =>
   `${r.run_id}|${r.timestamp_utc}|${measurementKey(r)}`;
 const byTimestamp = (a: MeasurementRecord, b: MeasurementRecord): number =>
@@ -85,7 +87,10 @@ export function summarizeRuns(dataset: Dataset): RunSummary[] {
     .sort((a, b) => Date.parse(b.startedAt) - Date.parse(a.startedAt));
 }
 
-/** Records of the active runs (`null` = all), keeping the newest per target and point. */
+/**
+ * Records of the active runs (`null` = all), keeping the newest per series and point: a run with
+ * profiles supersedes an older one without them through the default profile.
+ */
 export function activeRecords(
   dataset: Dataset,
   activeRunIds: readonly string[] | null,

@@ -12,6 +12,8 @@ function haystack(record: MeasurementRecord): string {
   return [
     target.id,
     target.display_name,
+    target.profile?.id ?? '',
+    target.profile?.display_name ?? '',
     target.runtime,
     experiment.axis,
     experiment.benchmark,
