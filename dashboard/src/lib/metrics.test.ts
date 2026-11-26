@@ -1,7 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import { makeRecord } from '../test/builders';
 import { fixtureObjects, profileRecords } from '../test/fixtures';
-import { METRICS, METRIC_IDS, byReading, formatReading, getMetric, readMetric } from './metrics';
+import {
+  METRICS,
+  METRIC_IDS,
+  byReading,
+  describeModes,
+  formatReading,
+  getMetric,
+  readMetric,
+} from './metrics';
 import type { MeasurementRecord } from './record';
 
 const fixture = fixtureObjects() as unknown as MeasurementRecord[];
@@ -121,5 +129,12 @@ describe('byReading', () => {
       value(1),
       missing,
     ]);
+  });
+});
+
+describe('describeModes', () => {
+  it('names the sections the modes fill', () => {
+    expect(describeModes(['timing', 'memory', 'comm'])).toBe('timing, memory, and communication');
+    expect(describeModes(['comm'])).toBe('communication');
   });
 });

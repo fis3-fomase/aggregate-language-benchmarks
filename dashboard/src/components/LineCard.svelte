@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { legendEntries, targetTitle } from '../charts/adapters';
+  import { legendEntries, targetTitle, type SeriesLabel } from '../charts/adapters';
   import { lineChart, type LineSeries } from '../charts/lines';
   import { formatReading, type MetricDefinition } from '../lib/metrics';
   import { resolveScale, type ScaleChoice } from '../lib/scale';
@@ -22,6 +22,7 @@
     facet = true,
     language = null,
     height = 420,
+    label,
   }: {
     title: string;
     subtitle: string;
@@ -32,6 +33,8 @@
     facet?: boolean;
     language?: string | null;
     height?: number;
+    /** Legend labels; series ids by default. */
+    label?: SeriesLabel;
   } = $props();
 
   const FACET_HEIGHT = 260;
@@ -113,6 +116,7 @@
   legend={legendEntries(
     scaling.series.filter((s) => !members || members.includes(s.target.id)).map((s) => s.target),
     theme.mode,
+    label,
   )}
   {hidden}
   onToggle={toggle}

@@ -2,10 +2,21 @@
 import { isMetricId, type MetricId } from './metrics';
 import { SCALE_CHOICES, type ScaleChoice } from './scale';
 
-export const VIEW_IDS = ['compare', 'overview', 'scaling', 'platforms', 'memory', 'data'] as const;
+export const VIEW_IDS = [
+  'compare',
+  'overview',
+  'scaling',
+  'platforms',
+  'profiles',
+  'memory',
+  'data',
+] as const;
 export type ViewId = (typeof VIEW_IDS)[number];
 export const RANKED_STYLES = ['bars', 'dots'] as const;
 export type RankedStyle = (typeof RANKED_STYLES)[number];
+/** Columns of the profile heatmap: the points of the chosen sweep, or the canonical workloads. */
+export const PROFILE_COLUMNS = ['sweep', 'workloads'] as const;
+export type ProfileColumns = (typeof PROFILE_COLUMNS)[number];
 
 export interface UrlState {
   readonly view: ViewId;
@@ -32,6 +43,15 @@ export interface UrlState {
   readonly facet: boolean;
   readonly platformPoint: string | null;
   readonly memoryPoint: string | null;
+  /** Language of the Profiles view; null = the first language with profiles. */
+  readonly profileLanguage: string | null;
+  readonly profileMetric: MetricId;
+  readonly profilePoint: string | null;
+  readonly profileAxis: string | null;
+  readonly profileSweep: string | null;
+  /** Backend whose profiles the sweep chart follows; null = the language's first backend. */
+  readonly profileBackend: string | null;
+  readonly profileColumns: ProfileColumns;
   readonly query: string;
 }
 
@@ -57,6 +77,13 @@ export const DEFAULT_STATE: UrlState = {
   facet: true,
   platformPoint: null,
   memoryPoint: null,
+  profileLanguage: null,
+  profileMetric: 'wall',
+  profilePoint: null,
+  profileAxis: null,
+  profileSweep: null,
+  profileBackend: null,
+  profileColumns: 'sweep',
   query: '',
 };
 
@@ -114,6 +141,13 @@ const FIELDS: {
   facet: ['f', flag],
   platformPoint: ['pp', optionalText],
   memoryPoint: ['mp', optionalText],
+  profileLanguage: ['prl', optionalText],
+  profileMetric: ['prm', metric],
+  profilePoint: ['prp', optionalText],
+  profileAxis: ['pra', optionalText],
+  profileSweep: ['prs', optionalText],
+  profileBackend: ['prb', optionalText],
+  profileColumns: ['prc', oneOf(PROFILE_COLUMNS)],
   query: ['q', text],
 };
 

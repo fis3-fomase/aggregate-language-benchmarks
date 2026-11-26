@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { rankedRows } from '../charts/adapters';
+  import { rankedRows, type SeriesLabel } from '../charts/adapters';
   import { rankedChart } from '../charts/ranked';
   import type { CompareRow } from '../lib/compare';
   import { formatReading, valueOf, type MetricDefinition } from '../lib/metrics';
@@ -20,6 +20,7 @@
     relative = false,
     baseline = null,
     ratioLabel = 'best',
+    label,
   }: {
     title: string;
     subtitle: string;
@@ -29,6 +30,8 @@
     relative?: boolean;
     baseline?: CompareRow | null;
     ratioLabel?: string;
+    /** Row labels; series ids by default. */
+    label?: SeriesLabel;
   } = $props();
 
   const app = useApp();
@@ -36,7 +39,7 @@
   const display = $derived(scale === 'log' ? 'dots' : app.url.rankedStyle);
   const baselineValue = $derived(baseline ? valueOf(baseline.reading) : null);
   const chartRows = $derived(
-    rankedRows(rows, { metric, mode: theme.mode, relative, baselineValue, ratioLabel }),
+    rankedRows(rows, { metric, mode: theme.mode, relative, baselineValue, ratioLabel, label }),
   );
   const values = $derived(
     chartRows.flatMap((r) => [r.value, r.low, r.high]).filter((v): v is number => v != null),

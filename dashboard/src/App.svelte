@@ -12,6 +12,7 @@
   import MemoryView from './views/MemoryView.svelte';
   import OverviewView from './views/OverviewView.svelte';
   import PlatformsView from './views/PlatformsView.svelte';
+  import ProfilesView from './views/ProfilesView.svelte';
   import ScalingView from './views/ScalingView.svelte';
 
   const VIEWS = [
@@ -42,6 +43,13 @@
       title: 'One language, different runtimes',
       description: 'Compare backends side by side, from the first cold round to steady state.',
       component: PlatformsView,
+    },
+    {
+      id: 'profiles',
+      label: 'Profiles',
+      title: 'One framework, different profiles',
+      description: 'Weigh the choices a framework leaves to its users against its default profile.',
+      component: ProfilesView,
     },
     {
       id: 'memory',

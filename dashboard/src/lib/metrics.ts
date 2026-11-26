@@ -65,6 +65,10 @@ const SECTION_OF_MODE: Readonly<Record<MeasurementMode, Section>> = {
 
 const conjunction = new Intl.ListFormat('en', { type: 'conjunction' });
 
+/** The sections measurement modes fill, as prose, e.g. `timing and memory`. */
+export const describeModes = (modes: readonly MeasurementMode[]): string =>
+  conjunction.format(modes.map((mode) => SECTION_OF_MODE[mode]));
+
 export const METRICS: readonly MetricDefinition[] = [
   {
     id: 'wall',
@@ -195,7 +199,7 @@ function missingSection(record: MeasurementRecord, section: Section): Reading {
   if (error) return { kind: 'missing', reason: `${mode} failed: ${error}` };
   const { profile } = record.target;
   if (profile && !profile.modes.includes(mode)) {
-    const measured = conjunction.format(profile.modes.map((m) => SECTION_OF_MODE[m]));
+    const measured = describeModes(profile.modes);
     const scope = measured === '' ? '' : ` (${measured} only)`;
     return {
       kind: 'missing',

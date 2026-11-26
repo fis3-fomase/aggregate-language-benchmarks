@@ -9,11 +9,24 @@ import { formatRatio, formatValue } from '../lib/units';
 import type { LegendEntry } from './exportImage';
 import type { RankedRow } from './ranked';
 
+/** How a chart names a series: its id by default. */
+export type SeriesLabel = (target: TargetInfo) => string;
+const byId: SeriesLabel = (target) => target.id;
+
 /** Legend entries grouped by language in catalogue order, whatever order the chart uses. */
-export const legendEntries = (targets: readonly TargetInfo[], mode: ThemeMode): LegendEntry[] =>
+export const legendEntries = (
+  targets: readonly TargetInfo[],
+  mode: ThemeMode,
+  label: SeriesLabel = byId,
+): LegendEntry[] =>
   [...targets]
-    .sort((a, b) => a.languageIndex - b.languageIndex || a.backendIndex - b.backendIndex)
-    .map((t) => ({ id: t.id, label: t.id, style: seriesStyle(t, mode) }));
+    .sort(
+      (a, b) =>
+        a.languageIndex - b.languageIndex ||
+        a.backendIndex - b.backendIndex ||
+        (a.profileIndex ?? 0) - (b.profileIndex ?? 0),
+    )
+    .map((t) => ({ id: t.id, label: label(t), style: seriesStyle(t, mode) }));
 
 /** Tooltip header shared by every chart: target and runtime class. */
 export const targetTitle = (target: TargetInfo): string =>
@@ -27,6 +40,8 @@ export interface RankedOptions {
   readonly baselineValue: number | null;
   /** Name of what the ratio is relative to, for labels. */
   readonly ratioLabel: string;
+  /** Row label, unique among the rows. */
+  readonly label?: SeriesLabel;
 }
 
 function spreadText(row: CompareRow, metric: MetricDefinition): string[] {
@@ -41,7 +56,7 @@ function spreadText(row: CompareRow, metric: MetricDefinition): string[] {
 }
 
 export function rankedRows(rows: readonly CompareRow[], options: RankedOptions): RankedRow[] {
-  const { metric, mode, relative, baselineValue, ratioLabel } = options;
+  const { metric, mode, relative, baselineValue, ratioLabel, label = byId } = options;
   const relativeOf = (v: number) =>
     baselineValue === null ? null : slowdown(v, baselineValue, metric.better);
   return rows.map((row): RankedRow => {
@@ -49,7 +64,7 @@ export function rankedRows(rows: readonly CompareRow[], options: RankedOptions):
     const { reading } = row;
     if (reading.kind === 'missing') {
       return {
-        id: row.target.id,
+        id: label(row.target),
         value: null,
         style,
         annotation: `n/a — ${reading.reason}`,
@@ -64,7 +79,7 @@ export function rankedRows(rows: readonly CompareRow[], options: RankedOptions):
       ? (quartiles as number[]).sort((a, b) => a - b)
       : [];
     return {
-      id: row.target.id,
+      id: label(row.target),
       value: relative ? row.vsBaseline : reading.value,
       low,
       high,

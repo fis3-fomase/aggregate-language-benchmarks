@@ -23,6 +23,11 @@ describe('url state', () => {
       xScale: 'linear',
       facet: false,
       query: 'gradient & co',
+      profileLanguage: 'collektive',
+      profileMetric: 'packet',
+      profileAxis: 'call_depth',
+      profileBackend: 'collektive/jvm',
+      profileColumns: 'workloads',
     };
     expect(decodeState(`#${encodeState(state)}`)).toEqual(state);
   });
@@ -49,7 +54,9 @@ describe('url state', () => {
   });
 
   it('falls back to defaults for unknown or malformed values', () => {
-    const state = decodeState('#v=nowhere&m=speed&rel=maybe&xs=cubic&rs=pie&pf=maybe&extra=1');
+    const state = decodeState(
+      '#v=nowhere&m=speed&rel=maybe&xs=cubic&rs=pie&pf=maybe&prc=rows&prm=speed&extra=1',
+    );
     expect(state).toEqual(DEFAULT_STATE);
   });
 });
