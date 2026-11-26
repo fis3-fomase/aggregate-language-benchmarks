@@ -32,10 +32,9 @@
 {#snippet option(id: string, nested: boolean)}
   {@const target = app.catalogue.byId.get(id)}
   {#if target}
-    <label
-      class:profile={nested}
-      title={nested ? (target.profile?.description ?? target.displayName) : target.displayName}
-    >
+    <!-- Under its backend heading, a profile is named by itself. -->
+    {@const profile = nested ? target.profile : null}
+    <label class:profile={nested} title={profile?.description ?? target.displayName}>
       <input
         type="checkbox"
         checked={app.selection.has(id)}
@@ -43,8 +42,8 @@
       />
       <SeriesKey style={seriesStyle(target, theme.mode)} />
       <span class="name"
-        >{nested && target.profile ? profileLabel(target.profile) : target.shortName}<span
-          class="id">{id}</span
+        >{profile ? profileLabel(profile) : target.shortName}<span class="id"
+          >{profile?.id ?? id}</span
         ></span
       >
     </label>
