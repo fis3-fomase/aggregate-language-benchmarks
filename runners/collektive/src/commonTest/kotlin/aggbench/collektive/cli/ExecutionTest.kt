@@ -1,6 +1,7 @@
 package aggbench.collektive.cli
 
 import aggbench.collektive.SPEC_DIRECTORY
+import aggbench.collektive.alignment.Profile
 import aggbench.collektive.modes.FakeProbes
 import aggbench.collektive.modes.Mode
 import aggbench.collektive.modes.RoundPlan
@@ -24,9 +25,10 @@ class ExecutionTest {
     private fun run(
         mode: Mode,
         path: String = topologyPath,
+        profile: Profile = Profile.DEPLOYMENT_FAST,
     ): RunnerOutput {
         val plan = RoundPlan(warmupRounds = 2, measureRounds = 3, repetitions = 2)
-        return execute(Invocation(path, Workload(Benchmark.GRADIENT, Params()), plan, mode), probes)
+        return execute(Invocation(path, Workload(Benchmark.GRADIENT, Params()), plan, mode, profile), probes)
     }
 
     @Test
@@ -40,6 +42,12 @@ class ExecutionTest {
         assertIs<TimingOutput>(run(Mode.TIMING))
         assertIs<MemoryOutput>(run(Mode.MEMORY))
         assertIs<CommOutput>(run(Mode.COMM))
+    }
+
+    @Test
+    fun runsWithTheRequestedProfile() {
+        val output = assertIs<CommOutput>(run(Mode.COMM, profile = Profile.LOW_MEMORY_JS))
+        assertEquals("collektive-cbor-low-memory-js", output.wireFormat)
     }
 
     @Test

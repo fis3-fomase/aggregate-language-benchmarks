@@ -16,7 +16,7 @@ fun execute(
     invocation: Invocation,
     probes: Probes = platformProbes,
 ): RunnerOutput {
-    val scenario = Scenario(Topology.load(invocation.topologyPath), invocation.workload)
+    val scenario = Scenario(Topology.load(invocation.topologyPath), invocation.workload, invocation.profile)
     val plan = invocation.plan
     return when (invocation.mode) {
         Mode.VERIFY -> scenario.verify(plan.measureRounds)

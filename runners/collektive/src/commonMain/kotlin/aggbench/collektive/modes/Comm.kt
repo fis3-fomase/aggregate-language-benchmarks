@@ -1,23 +1,30 @@
 package aggbench.collektive.modes
 
 import aggbench.collektive.alignment.DepthRecordingProfile
+import aggbench.collektive.alignment.Profile
 import aggbench.collektive.network.CborMessaging
 import aggbench.collektive.network.Network
 import aggbench.collektive.output.CommOutput
 import aggbench.collektive.output.NodeTraffic
 import aggbench.collektive.workload.Scenario
-import it.unibo.collektive.aggregate.alignment.PerformanceProfile
 
-private const val WIRE_FORMAT = "collektive-cbor-digest"
-
-/** Runs [warmupRounds] rounds over the production wire format and describes the messages of the last one. */
+/**
+ * Runs [warmupRounds] rounds over the production wire format, with the paths of the scenario's profile,
+ * and describes the messages of the last one.
+ *
+ * @throws IllegalArgumentException if the profile cannot serialize its paths.
+ */
 fun Scenario.comm(warmupRounds: Int): CommOutput {
-    val alignment = DepthRecordingProfile(PerformanceProfile.ForDeployment.WithCryptographicPaths())
+    require(profile.serializable) { "the ${profile.id} profile cannot serialize its messages" }
+    val alignment = DepthRecordingProfile(profile.performanceProfile)
     val wire = CborMessaging()
     val network = network(wire, alignment)
     repeat(warmupRounds) { network.step() }
-    return CommOutput(WIRE_FORMAT, network.traffic(wire, alignment))
+    return CommOutput(profile.wireFormat, network.traffic(wire, alignment))
 }
+
+/** Paths are part of the bytes on the wire, so every profile has its own wire format. */
+private val Profile.wireFormat: String get() = "collektive-cbor-$id"
 
 /**
  * Messages produced by every device in the last step of this network, serialized by [wire],

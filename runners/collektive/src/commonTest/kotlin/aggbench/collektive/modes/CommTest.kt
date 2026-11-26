@@ -2,6 +2,7 @@ package aggbench.collektive.modes
 
 import aggbench.collektive.Fixture
 import aggbench.collektive.alignment.DepthRecordingProfile
+import aggbench.collektive.alignment.Profile
 import aggbench.collektive.network.CborMessaging
 import aggbench.collektive.network.Network
 import aggbench.collektive.output.NodeTraffic
@@ -9,26 +10,53 @@ import aggbench.collektive.programs.Program
 import aggbench.collektive.sensors.sensors
 import aggbench.collektive.workload.Benchmark
 import aggbench.collektive.workload.Params
-import it.unibo.collektive.aggregate.alignment.PerformanceProfile
 import it.unibo.collektive.aggregate.api.exchange
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
 
 class CommTest {
     private val warmupRounds = 3
+    private val serializableProfiles = Profile.entries.filter(Profile::serializable)
 
     private fun traffic(
         fixture: Fixture,
         benchmark: Benchmark,
         params: Params = Params(),
         rounds: Int = warmupRounds,
-    ): List<NodeTraffic> = fixture.scenario(benchmark, params).comm(rounds).nodes
+        profile: Profile = Profile.DEPLOYMENT_CRYPTO,
+    ): List<NodeTraffic> = fixture.scenario(benchmark, params, profile).comm(rounds).nodes
 
     @Test
-    fun namesTheWireFormat() {
-        val output = Fixture.LINE.scenario(Benchmark.NBR_MIN).comm(warmupRounds)
-        assertEquals("collektive-cbor-digest", output.wireFormat)
+    fun namesTheWireFormatAfterTheProfile() {
+        val scenarios = serializableProfiles.map { profile -> Fixture.LINE.scenario(Benchmark.NBR_MIN, profile = profile) }
+        val formats = scenarios.map { scenario -> scenario.comm(warmupRounds).wireFormat }
+        assertEquals(serializableProfiles.map { "collektive-cbor-${it.id}" }, formats)
+    }
+
+    @Test
+    fun serializesTheMessagesOfEveryProfile() {
+        val profilesSendingEmptyMessages =
+            serializableProfiles.filterNot { profile ->
+                traffic(Fixture.K_REGULAR, Benchmark.CHANNEL, profile = profile).all { node -> node.bytesTo.all { it > 0 } }
+            }
+        assertEquals(emptyList(), profilesSendingEmptyMessages)
+    }
+
+    @Test
+    fun measuresTheSameStructureWithEveryProfile() {
+        val structures =
+            serializableProfiles.map { profile ->
+                traffic(Fixture.LINE, Benchmark.CALL_DEPTH, Params(depth = 5), profile = profile).map { it.entries to it.maxDepth }
+            }
+        assertTrue(structures.all { it == structures.first() }, "$structures")
+    }
+
+    @Test
+    fun refusesProfilesThatCannotSerializeTheirMessages() {
+        val scenario = Fixture.LINE.scenario(Benchmark.NBR_MIN, profile = Profile.SIMULATION)
+        assertFailsWith<IllegalArgumentException> { scenario.comm(warmupRounds) }
     }
 
     @Test
@@ -82,7 +110,7 @@ class CommTest {
             exchange(localId.toDouble()) { field -> field.map { (neighbor, _) -> neighbor.toDouble() } }.local.value
         }
         val wire = CborMessaging()
-        val alignment = DepthRecordingProfile(PerformanceProfile.ForDeployment.Fast())
+        val alignment = DepthRecordingProfile(Profile.DEPLOYMENT_FAST.performanceProfile)
         val network = Network(topology, identifierOfEachNeighbor, topology.sensors(1), wire, alignment)
         repeat(warmupRounds) { network.step() }
         val nodes = network.traffic(wire, alignment)

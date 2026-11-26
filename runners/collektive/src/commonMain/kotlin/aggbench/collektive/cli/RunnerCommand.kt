@@ -1,5 +1,6 @@
 package aggbench.collektive.cli
 
+import aggbench.collektive.alignment.Profile
 import aggbench.collektive.modes.Mode
 import aggbench.collektive.modes.RoundPlan
 import aggbench.collektive.output.RunnerOutput
@@ -16,6 +17,7 @@ import com.github.ajalt.clikt.parameters.options.convert
 import com.github.ajalt.clikt.parameters.options.default
 import com.github.ajalt.clikt.parameters.options.option
 import com.github.ajalt.clikt.parameters.options.required
+import com.github.ajalt.clikt.parameters.options.validate
 import com.github.ajalt.clikt.parameters.types.choice
 import com.github.ajalt.clikt.parameters.types.int
 import com.github.ajalt.clikt.parameters.types.restrictTo
@@ -48,6 +50,12 @@ class RunnerCommand(
     private val mode by option("--mode", help = "Measurement protocol")
         .choice(Mode.entries.associateBy(Mode::id))
         .required()
+    private val profile by option("--profile", help = "Performance profile")
+        .choice(Profile.entries.associateBy(Profile::id))
+        .default(Profile.DEFAULT)
+        .validate { profile ->
+            require(mode != Mode.COMM || profile.serializable) { "the ${profile.id} profile cannot serialize messages for --mode comm" }
+        }
 
     override fun run() {
         val invocation =
@@ -56,6 +64,7 @@ class RunnerCommand(
                 workload = Workload(benchmark, params),
                 plan = RoundPlan(warmupRounds, measureRounds, repetitions),
                 mode = mode,
+                profile = profile,
             )
         val output =
             try {

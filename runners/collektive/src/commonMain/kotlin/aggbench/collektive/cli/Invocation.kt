@@ -1,5 +1,6 @@
 package aggbench.collektive.cli
 
+import aggbench.collektive.alignment.Profile
 import aggbench.collektive.modes.Mode
 import aggbench.collektive.modes.RoundPlan
 import aggbench.collektive.workload.Workload
@@ -10,4 +11,5 @@ data class Invocation(
     val workload: Workload,
     val plan: RoundPlan,
     val mode: Mode,
+    val profile: Profile,
 )

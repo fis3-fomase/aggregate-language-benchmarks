@@ -1,5 +1,6 @@
 package aggbench.collektive.cli
 
+import aggbench.collektive.alignment.Profile
 import aggbench.collektive.modes.Mode
 import aggbench.collektive.modes.RoundPlan
 import aggbench.collektive.output.RunnerOutput
@@ -27,6 +28,7 @@ class RunnerCommandTest {
             "--measure-rounds" to "5",
             "--repetitions" to "4",
             "--mode" to "timing",
+            "--profile" to "low-memory-fast",
         )
 
     private var received: Invocation? = null
@@ -52,6 +54,7 @@ class RunnerCommandTest {
                 workload = Workload(Benchmark.CALL_DEPTH, Params(depth = 3)),
                 plan = RoundPlan(warmupRounds = 2, measureRounds = 5, repetitions = 4),
                 mode = Mode.TIMING,
+                profile = Profile.LOW_MEMORY_FAST,
             )
         assertEquals(expected, received)
     }
@@ -74,6 +77,38 @@ class RunnerCommandTest {
         run(validArguments + ("--params" to """{"depth": 0, "width": -3}"""))
         assertEquals(Params(depth = 1, width = 1), received?.workload?.params)
     }
+
+    @Test
+    fun defaultsToTheSimulationProfile() {
+        run(validArguments - "--profile")
+        assertEquals(Profile.SIMULATION, received?.profile)
+    }
+
+    @Test
+    fun parsesEveryProfile() {
+        val parsed =
+            Profile.entries.map { profile ->
+                run(validArguments + ("--profile" to profile.id))
+                received?.profile
+            }
+        assertEquals(Profile.entries, parsed)
+    }
+
+    @Test
+    fun measuresCommunicationWithSerializableProfiles() {
+        run(validArguments + ("--mode" to "comm") + ("--profile" to "low-memory-js"))
+        assertEquals(Mode.COMM, received?.mode)
+    }
+
+    @Test
+    fun rejectsUnknownProfiles() = assertUsageError(validArguments + ("--profile" to "turbo"))
+
+    @Test
+    fun rejectsCommunicationWithTheSimulationProfile() =
+        assertUsageError(validArguments + ("--mode" to "comm") + ("--profile" to "simulation"))
+
+    @Test
+    fun rejectsCommunicationWithTheDefaultProfile() = assertUsageError(validArguments + ("--mode" to "comm") - "--profile")
 
     @Test
     fun rejectsUnknownFlags() = assertUsageError(validArguments + ("--target-id" to "x"))

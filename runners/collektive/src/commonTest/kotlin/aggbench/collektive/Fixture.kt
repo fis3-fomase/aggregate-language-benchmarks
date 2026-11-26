@@ -1,5 +1,6 @@
 package aggbench.collektive
 
+import aggbench.collektive.alignment.Profile
 import aggbench.collektive.topology.Topology
 import aggbench.collektive.workload.Benchmark
 import aggbench.collektive.workload.Params
@@ -20,5 +21,6 @@ enum class Fixture(
     fun scenario(
         benchmark: Benchmark,
         params: Params = Params(),
-    ): Scenario = Scenario(topology, Workload(benchmark, params))
+        profile: Profile = Profile.DEFAULT,
+    ): Scenario = Scenario(topology, Workload(benchmark, params), profile)
 }
