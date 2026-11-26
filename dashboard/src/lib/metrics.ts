@@ -63,6 +63,10 @@ const SECTION_OF_MODE: Readonly<Record<MeasurementMode, Section>> = {
   comm: 'communication',
 };
 
+/** The measurement mode that fills the section of a metric. */
+export const modeOf = (metric: MetricDefinition): MeasurementMode =>
+  MODE_OF_SECTION[metric.section];
+
 const conjunction = new Intl.ListFormat('en', { type: 'conjunction' });
 
 /** The sections measurement modes fill, as prose, e.g. `timing and memory`. */

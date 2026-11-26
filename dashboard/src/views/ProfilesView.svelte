@@ -14,9 +14,16 @@
     profileMatrix,
     profiledBackends,
     rankProfiles,
+    referenceProfile,
   } from '../lib/profiles';
   import { MEASUREMENT_MODES } from '../lib/record';
-  import { benchmarksOn, scalingAxes, scalingSeries, sweepColumns } from '../lib/scaling';
+  import {
+    benchmarksOn,
+    scalingAxes,
+    scalingSeries,
+    sweepColumns,
+    sweepContexts,
+  } from '../lib/scaling';
   import { seriesStyle } from '../lib/series';
   import { profileLabel, profiledLanguages, type TargetInfo } from '../lib/targets';
   import type { ProfileColumns } from '../lib/urlState';
@@ -25,14 +32,37 @@
 
   const app = useApp();
   const theme = useTheme();
+  const DEFAULT_REFERENCE = '';
+  /** Records that predate profiles measured the default configuration of their target. */
+  const PREDATES_PROFILES = 'default, no profile recorded';
   const byProfile = (target: TargetInfo) =>
-    target.profile ? profileLabel(target.profile) : target.shortName;
+    target.profile ? profileLabel(target.profile) : PREDATES_PROFILES;
+  const rowLabel = (target: TargetInfo) =>
+    target.profile ? target.shortName : `${target.shortName} · ${PREDATES_PROFILES}`;
 
   const languages = $derived(profiledLanguages(app.catalogue));
   const language = $derived(
     languages.find((l) => l.id === app.url.profileLanguage) ?? languages[0],
   );
   const metric = $derived(getMetric(app.url.profileMetric));
+  const choice = $derived(
+    language ? referenceProfile(language, metric.id, app.url.profileReference) : null,
+  );
+  const reference = $derived(choice?.profile ?? null);
+  const referenceName = $derived(
+    !reference || reference.isDefault
+      ? `the default profile${reference ? ` (${reference.name})` : ''}`
+      : reference.name,
+  );
+  /**
+   * The reference the picker shows when none was chosen: the profile actually used, unless it only
+   * stands in for a default profile that does not measure the metric (a note says so).
+   */
+  const shownReference = $derived(
+    choice && !choice.profile.isDefault && !choice.replaced ? choice.profile.id : DEFAULT_REFERENCE,
+  );
+  /** Short name of the reference in ranked rows, e.g. `1.2× vs default`. */
+  const referenceShort = $derived(!reference || reference.isDefault ? 'default' : reference.id);
   const point = $derived(
     app.index.points.find((p) => p.key === app.url.profilePoint) ?? app.headlinePoint,
   );
@@ -44,6 +74,7 @@
           language,
           metric: metric.id,
           pointKey: point.key,
+          reference,
         })
       : [],
   );
@@ -69,6 +100,13 @@
     benchmarks.find((b) => b === app.url.profileSweep) ?? benchmarks[0] ?? '',
   );
   const backends = $derived(language ? profiledBackends(language) : []);
+  /** Suites may sweep the axis on different networks: one at a time, where the profiles are. */
+  const contexts = $derived(
+    sweepContexts(app.index, axis, benchmark, new Set(backends.flatMap((b) => b.targetIds))),
+  );
+  const context = $derived(
+    contexts.find((c) => c.key === app.url.profileContext) ?? contexts[0] ?? null,
+  );
   /** Backends measured in one profile only, named so that they are not silently dropped. */
   const unprofiled = $derived(
     (language?.backends ?? []).filter((b) => !backends.includes(b)).map((b) => b.runtimeName),
@@ -81,6 +119,7 @@
           catalogue: app.catalogue,
           axis,
           benchmark,
+          context: context?.key ?? null,
           metric: metric.id,
           targetIds: new Set(backend.targetIds),
         })
@@ -94,7 +133,10 @@
           catalogue: app.catalogue,
           language,
           metric: metric.id,
-          columns: onSweep ? sweepColumns(app.index, axis, benchmark) : workloadColumns(app.index),
+          reference,
+          columns: onSweep
+            ? sweepColumns(app.index, axis, benchmark, context?.key ?? null)
+            : workloadColumns(app.index),
         })
       : null,
   );
@@ -102,8 +144,11 @@
     { value: 'sweep', label: `${axisLabel(axis)} sweep` },
     { value: 'workloads', label: 'Canonical workloads' },
   ]);
+  const atContext = $derived(context?.label ? ` at ${context.label}` : '');
   const columnsLabel = $derived(
-    onSweep ? (evolution?.variable?.label ?? axisLabel(axis)) : 'canonical workloads',
+    onSweep
+      ? `${evolution?.variable?.label ?? axisLabel(axis)}${atContext}`
+      : 'canonical workloads',
   );
 </script>
 
@@ -130,7 +175,25 @@
         options={METRIC_OPTIONS}
         onchange={(id) => app.update({ profileMetric: id })}
       />
+      <SelectField
+        label="Reference"
+        value={app.url.profileReference ?? shownReference}
+        options={[
+          { value: DEFAULT_REFERENCE, label: 'Default profile' },
+          ...language.profiles
+            .filter((p) => !p.isDefault)
+            .map((p) => ({ value: p.id, label: p.name })),
+        ]}
+        onchange={(id) => app.update({ profileReference: id === DEFAULT_REFERENCE ? null : id })}
+      />
     </div>
+    {#if choice?.replaced}
+      <p class="card stand-in">
+        {choice.replaced.name} does not measure {metric.label.toLowerCase()} ({describeModes(
+          choice.replaced.modes,
+        )} only): ratios refer to {choice.profile.name} instead.
+      </p>
+    {/if}
 
     <section class="card" aria-labelledby="profiles-heading">
       <h3 id="profiles-heading">Profiles of {language.name}</h3>
@@ -162,16 +225,16 @@
     {#if point}
       <div class="grid-2">
         {#each rankings as ranking (ranking.backend.id)}
-          {@const missingDefault = ranking.reference !== null && !ranking.comparison.baseline}
+          {@const missingReference = ranking.reference !== null && !ranking.comparison.baseline}
           <RankedCard
             title={ranking.backend.runtimeName}
-            subtitle="{metric.label} on {point.label}, {metric.better} is better. Each row reads value · ratio to the default profile of this backend.{missingDefault
-              ? ' The default profile has no value here, so no ratio is shown.'
+            subtitle="{metric.label} on {point.label}, {metric.better} is better. Each row reads value · ratio to {referenceName} on this backend.{missingReference
+              ? ' The reference has no value at this point, so no ratio is shown.'
               : ''}"
             rows={ranking.comparison.rows}
             {metric}
             baseline={ranking.comparison.baseline}
-            ratioLabel={ranking.reference ? 'default' : 'best'}
+            ratioLabel={ranking.reference ? referenceShort : 'best'}
             label={byProfile}
           />
         {/each}
@@ -184,14 +247,22 @@
           label="Sweep axis"
           value={axis}
           options={axes.map((a) => ({ value: a, label: axisLabel(a) }))}
-          onchange={(a) => app.update({ profileAxis: a, profileSweep: null })}
+          onchange={(a) => app.update({ profileAxis: a, profileSweep: null, profileContext: null })}
         />
         <SelectField
           label="Benchmark"
           value={benchmark}
           options={benchmarks.map((b) => ({ value: b, label: b }))}
-          onchange={(b) => app.update({ profileSweep: b })}
+          onchange={(b) => app.update({ profileSweep: b, profileContext: null })}
         />
+        {#if contexts.length > 1}
+          <SelectField
+            label="Fixed at"
+            value={context?.key ?? ''}
+            options={contexts.map((c) => ({ value: c.key, label: c.label }))}
+            onchange={(key) => app.update({ profileContext: key })}
+          />
+        {/if}
         <SelectField
           label="Backend"
           value={backend?.id ?? ''}
@@ -215,7 +286,7 @@
         <LineCard
           title="{metric.label} vs {evolution.variable?.label ??
             axisLabel(axis)} · {backend.runtimeName}"
-          subtitle="{metric.description} of every {language.name} profile on {backend.runtimeName}, along {benchmark}; dashes and hollow markers identify the profiles, solid lines the default one. Whiskers span the interquartile range. Click a legend entry to hide its series."
+          subtitle="{metric.description} of every {language.name} profile on {backend.runtimeName}, along {benchmark}{atContext}; dashes and hollow markers identify the profiles, solid lines the default one. Whiskers span the interquartile range. Click a legend entry to hide its series."
           scaling={evolution}
           {metric}
           xScale={app.url.xScale}
@@ -228,7 +299,7 @@
     {/if}
 
     {#if matrix}
-      <ProfileHeatmapCard {matrix} {metric} {columnsLabel}>
+      <ProfileHeatmapCard {matrix} {metric} {columnsLabel} {referenceName} {rowLabel}>
         {#snippet controls()}
           {#if axes.length > 0}
             <Segmented
@@ -285,6 +356,11 @@
   .note {
     margin-top: 12px;
     font-size: 0.85rem;
+  }
+
+  .stand-in {
+    border-color: var(--accent);
+    font-size: 0.9rem;
   }
 
   .empty {

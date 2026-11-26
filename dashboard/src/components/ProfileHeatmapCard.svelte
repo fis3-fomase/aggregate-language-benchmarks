@@ -15,12 +15,18 @@
     matrix,
     metric,
     columnsLabel,
+    referenceName,
+    rowLabel,
     controls,
   }: {
     matrix: ProfileMatrix;
     metric: MetricDefinition;
-    /** What the columns are, e.g. `Call depth D`. */
+    /** What the columns are, e.g. `Call depth D at N=256, k=8`. */
     columnsLabel: string;
+    /** The profile ratios refer to, e.g. `the default profile (Simulation)`. */
+    referenceName: string;
+    /** Row label of a series: backend and profile, unique within the matrix. */
+    rowLabel: (target: TargetInfo) => string;
     controls?: Snippet;
   } = $props();
 
@@ -33,14 +39,14 @@
     target: TargetInfo,
     column: string,
     reading: Reading,
-    vsDefault: number | null,
+    vsReference: number | null,
   ): HeatCell {
-    const { fill, ink } = ratioFill(vsDefault, matrix.span, theme.mode);
-    const ratio = vsDefault === null ? '' : formatRatio(vsDefault);
+    const { fill, ink } = ratioFill(vsReference, matrix.span, theme.mode);
+    const ratio = vsReference === null ? '' : formatRatio(vsReference);
     const value = reading.kind === 'value' ? formatReading(reading, metric) : 'n/a';
-    const detail = reading.kind === 'value' ? (ratio ? `\n${ratio} vs default` : '') : '';
+    const detail = reading.kind === 'value' ? (ratio ? `\n${ratio} vs ${referenceName}` : '') : '';
     return {
-      row: target.shortName,
+      row: rowLabel(target),
       column,
       fill,
       ink,
@@ -54,7 +60,7 @@
     const { fill, ink } = ratioFill(geomean, matrix.span, theme.mode);
     const value = geomean === null ? 'n/a' : formatRatio(geomean);
     return {
-      row: target.shortName,
+      row: rowLabel(target),
       column: GEOMEAN,
       fill,
       ink,
@@ -65,10 +71,10 @@
   }
 
   const columns = $derived([...matrix.columns.map((c) => c.label), GEOMEAN]);
-  const rows = $derived(matrix.rows.map((r) => r.target.shortName));
+  const rows = $derived(matrix.rows.map((r) => rowLabel(r.target)));
   const cells = $derived(
     matrix.rows.flatMap((row) => [
-      ...row.cells.map((c) => cell(row.target, c.column.label, c.reading, c.vsDefault)),
+      ...row.cells.map((c) => cell(row.target, c.column.label, c.reading, c.vsReference)),
       meanCell(row.target, row.geomean),
     ]),
   );
@@ -83,12 +89,12 @@
 </script>
 
 <ChartCard
-  title="{metric.label} against the default profile"
-  subtitle="Each cell prints the median ({metric.unitLabel}) and its ratio to the default profile of the same backend; above 1× is worse, whether {metric.better} values are better or not. Blue cells beat the default and red ones fall behind, on a log scale. Columns: {columnsLabel}; the last one is the geometric mean of the ratios."
+  title="{metric.label} against {referenceName}"
+  subtitle="Each cell prints the median ({metric.unitLabel}) and its ratio to {referenceName} on the same backend; above 1× is worse, whether {metric.better} values are better or not. Blue cells beat the reference and red ones fall behind, on a log scale. Columns: {columnsLabel}; the last one is the geometric mean of the ratios."
   {controls}
 >
   <div class="scale" aria-label="Colour scale">
-    <span class="secondary">Ratio to default:</span>
+    <span class="secondary">Ratio to the reference:</span>
     {#each steps as step (step.ratio)}
       <span class="step"><i style:background={step.fill}></i>{formatRatio(step.ratio)}</span>
     {/each}
@@ -99,7 +105,7 @@
     <PlotHost
       {render}
       minWidth={heatmapMinWidth(rows, columns)}
-      label="Heatmap of the {metric.label} ratio of each profile to the default profile"
+      label="Heatmap of the {metric.label} ratio of each profile to {referenceName}"
     />
   {:else}
     <p class="muted">No measurement of these profiles on the chosen columns.</p>

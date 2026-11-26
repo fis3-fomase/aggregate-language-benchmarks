@@ -4,7 +4,7 @@ import { profileRecords } from '../test/fixtures';
 import { workloadColumns } from './matrix';
 import type { MetricId } from './metrics';
 import { indexRecords } from './points';
-import { profileMatrix, profiledBackends, rankProfiles } from './profiles';
+import { profileMatrix, profiledBackends, rankProfiles, referenceProfile } from './profiles';
 import { sweepColumns } from './scaling';
 import { buildCatalogue, type LanguageInfo } from './targets';
 
@@ -18,6 +18,29 @@ const rank = (metric: MetricId) =>
 const depthColumns = sweepColumns(index, 'call_depth', 'call_depth');
 const matrix = (metric: MetricId) =>
   profileMatrix({ index, catalogue, language: collektive, metric, columns: depthColumns });
+
+describe('referenceProfile', () => {
+  it('is the default profile unless another one is chosen', () => {
+    expect(referenceProfile(collektive, 'wall', null)).toMatchObject({
+      profile: { id: 'simulation' },
+      replaced: null,
+    });
+    expect(referenceProfile(collektive, 'wall', 'low-memory-fast')?.profile.id).toBe(
+      'low-memory-fast',
+    );
+  });
+
+  it('stands in with the first profile measuring the metric when the chosen one does not', () => {
+    expect(referenceProfile(collektive, 'packet', null)).toMatchObject({
+      profile: { id: 'deployment-fast' },
+      replaced: { id: 'simulation' },
+    });
+  });
+
+  it('falls back to the default profile when the chosen one is unknown', () => {
+    expect(referenceProfile(collektive, 'wall', 'turbo')?.profile.id).toBe('simulation');
+  });
+});
 
 describe('rankProfiles', () => {
   it('ranks the profiles of each backend against its default profile', () => {
@@ -44,6 +67,37 @@ describe('rankProfiles', () => {
   });
 });
 
+describe('a reference other than the default profile', () => {
+  const deploymentFast = referenceProfile(collektive, 'packet', null)?.profile ?? null;
+
+  it('gives the ratios of the ranking', () => {
+    const [, jvm] = rankProfiles({
+      index,
+      catalogue,
+      language: collektive,
+      metric: 'packet',
+      pointKey: gradient,
+      reference: deploymentFast,
+    });
+    expect(jvm?.reference?.id).toBe('collektive/jvm@deployment-fast');
+    expect(jvm?.comparison.baseline?.target.id).toBe('collektive/jvm@deployment-fast');
+  });
+
+  it('gives the ratios of the matrix', () => {
+    const { rows } = profileMatrix({
+      index,
+      catalogue,
+      language: collektive,
+      metric: 'wall',
+      columns: depthColumns,
+      reference: deploymentFast,
+    });
+    const reference = rows.find((r) => r.target.id === 'collektive/jvm@deployment-fast');
+    expect(reference?.cells.every((c) => c.vsReference === 1)).toBe(true);
+    expect(rows.find((r) => r.target.id === 'collektive/jvm')?.cells[0]?.vsReference).not.toBe(1);
+  });
+});
+
 describe('profileMatrix', () => {
   it('has a row per backend and profile, default first, and a column per point', () => {
     const { rows, columns } = matrix('wall');
@@ -62,9 +116,9 @@ describe('profileMatrix', () => {
     const { rows, span } = matrix('wall');
     const lowMemory = rows.find((r) => r.target.id === 'collektive/jvm@low-memory-fast');
     const ratios = [406 / 555, 424 / 720, 496 / 1380];
-    lowMemory?.cells.forEach((cell, i) => expect(cell.vsDefault).toBeCloseTo(ratios[i] ?? 0));
+    lowMemory?.cells.forEach((cell, i) => expect(cell.vsReference).toBeCloseTo(ratios[i] ?? 0));
     expect(lowMemory?.geomean).toBeCloseTo(Math.cbrt(ratios.reduce((a, b) => a * b, 1)));
-    expect(rows[0]?.cells.every((c) => c.vsDefault === 1)).toBe(true);
+    expect(rows[0]?.cells.every((c) => c.vsReference === 1)).toBe(true);
     expect(span).toBeCloseTo(1380 / 496);
   });
 
@@ -76,7 +130,7 @@ describe('profileMatrix', () => {
       kind: 'missing',
       reason: 'memory failed: runner exited with status 1',
     });
-    expect(failed?.cells[2]?.vsDefault).toBeNull();
+    expect(failed?.cells[2]?.vsReference).toBeNull();
     expect(failed?.geomean).toBeNull();
   });
 
