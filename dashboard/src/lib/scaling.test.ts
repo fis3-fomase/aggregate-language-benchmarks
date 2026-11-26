@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { fixtureContext } from '../test/context';
-import { benchmarksOn, scalingAxes, scalingSeries } from './scaling';
+import { benchmarksOn, scalingAxes, scalingSeries, sweepColumns } from './scaling';
 
 const { catalogue, index, allTargets } = fixtureContext();
 
@@ -8,6 +8,18 @@ describe('scalingAxes', () => {
   it('lists the axes that sweep a variable', () => {
     expect(scalingAxes(index)).toEqual(['call_depth']);
     expect(benchmarksOn(index, 'call_depth')).toEqual(['call_depth']);
+  });
+});
+
+describe('sweepColumns', () => {
+  it('labels the points of a sweep by the swept value, in order', () => {
+    expect(sweepColumns(index, 'call_depth', 'call_depth').map((c) => c.label)).toEqual([
+      '1',
+      '4',
+      '16',
+      '32',
+    ]);
+    expect(sweepColumns(index, 'workloads', 'gradient')).toEqual([]);
   });
 });
 

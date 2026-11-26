@@ -1,6 +1,7 @@
 /** The Scaling view: a metric along the variable an axis sweeps, one series per target. */
 import { readAt } from './compare';
 import { axisVariable, type AxisVariable } from './experiment';
+import type { MatrixColumn } from './matrix';
 import type { MetricId, Reading } from './metrics';
 import type { PointInfo, RecordIndex } from './points';
 import type { Catalogue, TargetInfo } from './targets';
@@ -25,6 +26,12 @@ export interface Scaling {
   readonly unmeasured: readonly TargetInfo[];
 }
 
+/** The points of one sweep, ordered by the value of the variable it sweeps. */
+export interface Sweep {
+  readonly variable: AxisVariable | null;
+  readonly points: readonly { readonly x: number; readonly point: PointInfo }[];
+}
+
 export interface ScalingQuery {
   readonly index: RecordIndex;
   readonly catalogue: Catalogue;
@@ -38,24 +45,38 @@ const pointsOfSweep = (index: RecordIndex, axis: string, benchmark: string): Poi
   index.pointsOn(axis).filter((p) => p.experiment.benchmark === benchmark);
 
 export function benchmarksOn(index: RecordIndex, axis: string): string[] {
-  return index.benchmarks.filter(
-    (benchmark) =>
-      axisVariable(pointsOfSweep(index, axis, benchmark).map((p) => p.experiment)) !== null,
-  );
+  return index.benchmarks.filter((benchmark) => sweepOf(index, axis, benchmark).variable !== null);
 }
 
 export function scalingAxes(index: RecordIndex): string[] {
   return index.axes.filter((axis) => benchmarksOn(index, axis).length > 0);
 }
 
-export function scalingSeries(query: ScalingQuery): Scaling {
-  const points = pointsOfSweep(query.index, query.axis, query.benchmark);
+/** The points of a benchmark on an axis, ordered by the swept value; none when nothing varies. */
+export function sweepOf(index: RecordIndex, axis: string, benchmark: string): Sweep {
+  const points = pointsOfSweep(index, axis, benchmark);
   const variable = axisVariable(points.map((p) => p.experiment));
+  if (!variable) return { variable, points: [] };
+  return {
+    variable,
+    points: points
+      .map((point) => ({ x: variable.valueOf(point.experiment), point }))
+      .sort((a, b) => a.x - b.x),
+  };
+}
+
+/** One column per point of a sweep, labelled by the swept value. */
+export const sweepColumns = (index: RecordIndex, axis: string, benchmark: string): MatrixColumn[] =>
+  sweepOf(index, axis, benchmark).points.map(({ x, point }) => ({
+    key: point.key,
+    label: x.toLocaleString('en-US'),
+  }));
+
+export function scalingSeries(query: ScalingQuery): Scaling {
+  const { variable, points: sweep } = sweepOf(query.index, query.axis, query.benchmark);
   if (!variable) return { variable, xs: [], series: [], unmeasured: [] };
-  const sweep = points
-    .map((point) => ({ x: variable.valueOf(point.experiment), point }))
-    .sort((a, b) => a.x - b.x);
-  const measured = (target: TargetInfo) => points.some((p) => query.index.record(target.id, p.key));
+  const measured = (target: TargetInfo) =>
+    sweep.some(({ point }) => query.index.record(target.id, point.key));
   const selected = query.catalogue.targets.filter((target) => query.targetIds.has(target.id));
   const series = selected.filter(measured).map((target) => ({
     target,

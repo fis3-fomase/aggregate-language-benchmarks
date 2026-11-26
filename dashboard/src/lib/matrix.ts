@@ -61,11 +61,13 @@ function slowdowns(readings: readonly Reading[], better: Direction): (number | n
   });
 }
 
+/** One column per canonical workload, labelled by its benchmark. */
+export const workloadColumns = (index: RecordIndex): MatrixColumn[] =>
+  index.pointsOn(CANONICAL_AXIS).map((p) => ({ key: p.key, label: p.experiment.benchmark }));
+
 export function workloadMatrix(query: MatrixQuery): WorkloadMatrix {
   const { better } = getMetric(query.metric);
-  const columns = query.index
-    .pointsOn(CANONICAL_AXIS)
-    .map((p) => ({ key: p.key, label: p.experiment.benchmark }));
+  const columns = workloadColumns(query.index);
   const targets = query.catalogue.targets.filter((t) => query.targetIds.has(t.id));
   const grid = targets.map((t) =>
     columns.map((c) => readAt(query.index, t.id, c.key, query.metric)),
