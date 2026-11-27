@@ -3,7 +3,7 @@
   import { lineChart, type LineSeries } from '../charts/lines';
   import { formatReading, type MetricDefinition } from '../lib/metrics';
   import { resolveScale, type ScaleChoice } from '../lib/scale';
-  import type { Scaling } from '../lib/scaling';
+  import { hasValues, type Scaling } from '../lib/scaling';
   import { seriesStyle } from '../lib/series';
   import { SvelteSet } from 'svelte/reactivity';
   import { useApp, useTheme } from '../state/context';
@@ -85,8 +85,13 @@
       return [{ id: s.target.id, reason: `${reasons.join('; ')}${where}` }];
     }),
   ]);
+  /** Series with something to draw: the others are only listed among the gaps. */
+  const drawable = $derived(new Set(scaling.series.filter(hasValues).map((s) => s.target.id)));
+  /** One facet per language with a value to draw; an empty facet would be a bare frame. */
   const languages = $derived(
-    app.catalogue.languages.filter((l) => visible.some((s) => l.targetIds.includes(s.id))),
+    app.catalogue.languages.filter((l) =>
+      visible.some((s) => drawable.has(s.id) && l.targetIds.includes(s.id)),
+    ),
   );
   const chartTheme = $derived({ mode: theme.mode, tokens: theme.tokens });
 

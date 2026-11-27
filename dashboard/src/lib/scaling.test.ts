@@ -4,6 +4,7 @@ import { fixtureContext } from '../test/context';
 import { indexRecords } from './points';
 import {
   benchmarksOn,
+  hasValues,
   scalingAxes,
   scalingSeries,
   sweepColumns,
@@ -139,6 +140,19 @@ describe('scalingSeries', () => {
 
   it('lists selected targets without any measurement on the axis', () => {
     expect(scaling.unmeasured.map((t) => t.id)).toEqual(['phyelds/micropython']);
+  });
+
+  it('tells series with a value apart from series missing everywhere', () => {
+    const missingEverywhere = scalingSeries({
+      index,
+      catalogue,
+      axis: 'call_depth',
+      benchmark: 'call_depth',
+      metric: 'alloc',
+      targetIds: new Set(['collektive/js-node']),
+    });
+    expect(scaling.series.filter(hasValues).map((s) => s.target.id)).toContain('phyelds/cpython');
+    expect(missingEverywhere.series.filter(hasValues)).toEqual([]);
   });
 
   it('keeps missing readings with their reason', () => {

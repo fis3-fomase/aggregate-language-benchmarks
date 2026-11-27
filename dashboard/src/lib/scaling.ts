@@ -134,6 +134,10 @@ export const sweepColumns = (
     label: x.toLocaleString('en-US'),
   }));
 
+/** Whether a series has at least one value: one missing everywhere has nothing to draw. */
+export const hasValues = (series: ScalingSeries): boolean =>
+  series.points.some((point) => point.reading.kind === 'value');
+
 export function scalingSeries(query: ScalingQuery): Scaling {
   const {
     variable,
