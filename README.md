@@ -49,7 +49,7 @@ without automatic merging; rerun them on the reference machine before merging an
 | Language | Calculus | Targets | Performance profiles (default first) |
 |---|---|---|---|
 | Phyelds | XC | `cpython`, `cpython-ft` (3.14t), `micropython` | `compact`, `debug` |
-| Collektive | XC | `jvm`, `js-node`, `native` | `simulation`, `deployment-crypto`, `deployment-fast`, `low-memory-fast`, `low-memory-js` |
+| Collektive | XC | `jvm`, `js-node`, `native` | `deployment-crypto`, `simulation`, `deployment-fast`, `low-memory-fast`, `low-memory-js` |
 | ScaFi 2 | HOFC | `jvm-scala2`, `jvm-scala3`, `js-scala2`, `js-scala3` | — |
 | ScaFi 3 | XC | `jvm`, `js-node`, `native` | — |
 | FCPP | XC | `cpp-gcc`, `cpp-clang` | — |

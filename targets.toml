@@ -42,16 +42,18 @@ display_name = "Collektive"
 calculus = "XC"
 version = { file = "runners/collektive/gradle/libs.versions.toml", kind = "gradle-catalog", key = "collektive" }
 
+# The default compares Collektive with the other languages on paths it can send over a real
+# network, so that every mode (communication included) measures the same configuration.
+[languages.collektive.profiles.deployment-crypto]
+display_name = "Deployment, cryptographic paths"
+description = "PerformanceProfile.ForDeployment.WithCryptographicPaths: the token list hashed with Keccak-512 at each path request"
+default = true
+
 # ForSimulation paths are token lists that never leave the process: no wire format to measure.
 [languages.collektive.profiles.simulation]
 display_name = "Simulation"
 description = "PerformanceProfile.ForSimulation: the full token list as path, collision-free but not serializable"
-default = true
 modes = ["timing", "memory"]
-
-[languages.collektive.profiles.deployment-crypto]
-display_name = "Deployment, cryptographic paths"
-description = "PerformanceProfile.ForDeployment.WithCryptographicPaths: the token list hashed with Keccak-512 at each path request"
 
 [languages.collektive.profiles.deployment-fast]
 display_name = "Deployment, fast hash"
