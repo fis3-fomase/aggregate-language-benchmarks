@@ -36,12 +36,12 @@ probes.
 
 Collektive requires every round to choose a `PerformanceProfile`, which decides how alignment paths are
 represented and hashed. The runner exposes the profiles of the Collektive API through `--profile <id>`
-(runner contract, §1.1); without the flag it uses `simulation`.
+(runner contract, §1.1); without the flag it uses `deployment-crypto`, the default declared in `targets.toml`.
 
 | `--profile` | Collektive API | Paths | `comm` |
 |---|---|---|---|
-| `simulation` (default) | `PerformanceProfile.ForSimulation` | token lists, not serializable | no (exit code 2) |
-| `deployment-crypto` | `PerformanceProfile.ForDeployment.WithCryptographicPaths()` | Keccak-512 of the token list | `collektive-cbor-deployment-crypto` |
+| `simulation` | `PerformanceProfile.ForSimulation` | token lists, not serializable | no (exit code 2) |
+| `deployment-crypto` (default) | `PerformanceProfile.ForDeployment.WithCryptographicPaths()` | Keccak-512 of the token list | `collektive-cbor-deployment-crypto` |
 | `deployment-fast` | `PerformanceProfile.ForDeployment.Fast()` | XXHash32 of the token list | `collektive-cbor-deployment-fast` |
 | `low-memory-fast` | `PerformanceProfile.ForDeployment.LowMemory.Fast` | one Murmur3-128 hash per nesting level | `collektive-cbor-low-memory-fast` |
 | `low-memory-js` | `PerformanceProfile.ForDeployment.LowMemory.JsFriendly` | one XXHash32 hash per nesting level (`IntPath`) | `collektive-cbor-low-memory-js` |
@@ -81,8 +81,7 @@ allocations.
 
 - Node.js must run with `--expose-gc`: without it the runner fails (exit 1) rather than skip the
   collections the contract requires.
-- `--mode comm` needs a profile with serializable paths: with `simulation`, the default, the runner exits
-  with code 2.
+- `--mode comm` needs a profile with serializable paths: with `simulation` the runner exits with code 2.
 - `collektive-cbor-deployment-crypto` replaces the `collektive-cbor-digest` format of Collektive 28: the
   same Keccak-512 paths, now encoded with a one-character type tag (one more byte per path).
 - In `comm`, with `--warmup-rounds 0` nothing has been sent yet: every node reports 0 entries, depth 0,

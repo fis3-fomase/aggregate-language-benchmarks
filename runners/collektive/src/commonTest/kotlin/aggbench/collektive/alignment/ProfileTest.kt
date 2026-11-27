@@ -11,7 +11,7 @@ class ProfileTest {
     }
 
     @Test
-    fun defaultsToTheSimulationProfile() = assertEquals(Profile.SIMULATION, Profile.DEFAULT)
+    fun defaultsToTheCryptographicDeploymentProfile() = assertEquals(Profile.DEPLOYMENT_CRYPTO, Profile.DEFAULT)
 
     @Test
     fun serializesTheMessagesOfEveryDeploymentProfile() {

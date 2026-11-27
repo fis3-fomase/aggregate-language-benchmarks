@@ -32,7 +32,10 @@ enum class Profile(
     val id: String get() = name.lowercase().replace('_', '-')
 
     companion object {
-        /** The profile used when none is requested. */
-        val DEFAULT = SIMULATION
+        /**
+         * The profile used when none is requested, declared `default` in `targets.toml`: languages are compared on
+         * the paths Collektive deploys over a real network, which every mode (communication included) can measure.
+         */
+        val DEFAULT = DEPLOYMENT_CRYPTO
     }
 }

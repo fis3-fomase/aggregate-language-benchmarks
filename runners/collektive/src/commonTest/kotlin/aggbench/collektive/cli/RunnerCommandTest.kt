@@ -79,9 +79,9 @@ class RunnerCommandTest {
     }
 
     @Test
-    fun defaultsToTheSimulationProfile() {
+    fun defaultsToTheCryptographicDeploymentProfile() {
         run(validArguments - "--profile")
-        assertEquals(Profile.SIMULATION, received?.profile)
+        assertEquals(Profile.DEPLOYMENT_CRYPTO, received?.profile)
     }
 
     @Test
@@ -108,7 +108,11 @@ class RunnerCommandTest {
         assertUsageError(validArguments + ("--mode" to "comm") + ("--profile" to "simulation"))
 
     @Test
-    fun rejectsCommunicationWithTheDefaultProfile() = assertUsageError(validArguments + ("--mode" to "comm") - "--profile")
+    fun measuresCommunicationWithTheDefaultProfile() {
+        run(validArguments + ("--mode" to "comm") - "--profile")
+        assertEquals(Mode.COMM, received?.mode)
+        assertEquals(Profile.DEPLOYMENT_CRYPTO, received?.profile)
+    }
 
     @Test
     fun rejectsUnknownFlags() = assertUsageError(validArguments + ("--target-id" to "x"))
