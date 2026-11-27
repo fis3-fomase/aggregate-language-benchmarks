@@ -3,23 +3,38 @@
 \toprule
 Target & \texttt{noop} & \texttt{state\_counter} & \texttt{nbr\_min} & \texttt{gradient} & \texttt{channel} & Geo-mean & Rel. \\
 \midrule
-\texttt{fcpp/cpp-gcc} & 217.7 & 262.3 & 417.9 & 443.9 & 850.3 & 389.8 & 1.00x \\
-\texttt{fcpp/cpp-clang} & 219.8 & 271.8 & 438.5 & 453.8 & 816.3 & 395.7 & 1.02x \\
-\texttt{yaair/rust-native} & 224.0 & 335.3 & 1522.6 & 1756.6 & 6110.1 & 1041.9 & 2.67x \\
-\texttt{yaair/wasm-wasi} & 322.5 & 585.5 & 2363.4 & 2799.5 & 9642.3 & 1645.0 & 4.22x \\
-\texttt{collektive/jvm} & 806.5 & 1075.8 & 2439.5 & 3457.1 & 9387.9 & 2330.2 & 5.98x \\
-\texttt{protelis/jvm} & 661.6 & 1532.7 & 5306.2 & 8142.5 & 10335 & 3397.7 & 8.72x \\
-\texttt{collektive/native} & 1081.5 & 1412.9 & 4099.6 & 4693.6 & 17790 & 3497.2 & 8.97x \\
-\texttt{scafi2/jvm-scala2} & 1298.9 & 2409.8 & 4881.0 & 7176.5 & 11742 & 4187.4 & 10.74x \\
-\texttt{scafi2/jvm-scala3} & 1429.9 & 2752.8 & 6441.1 & 11045 & 9457.7 & 4837.3 & 12.41x \\
-\texttt{phyelds/cpython} & 2040.4 & 2396.2 & 4968.4 & 10169 & 26446 & 5794.6 & 14.86x \\
-\texttt{phyelds/cpython-ft} & 2027.1 & 2430.6 & 5321.2 & 9724.0 & 26348 & 5826.9 & 14.95x \\
-\texttt{scafi3/native} & 437.1 & 8879.4 & 9395.3 & 18885 & 59784 & 8373.6 & 21.48x \\
-\texttt{collektive/js-node} & 3996.3 & 5511.0 & 12114 & 14005 & 38931 & 10778 & 27.65x \\
-\texttt{scafi3/jvm} & 867.2 & 15788 & 19377 & 16544 & 56457 & 11990 & 30.76x \\
-\texttt{scafi2/js-scala2} & 5724.2 & 6233.1 & 16903 & 25905 & 55519 & 15404 & 39.51x \\
-\texttt{scafi2/js-scala3} & 6049.9 & 6975.1 & 18306 & 24319 & 52010 & 15776 & 40.47x \\
-\texttt{phyelds/micropython} & 6791.4 & 8073.7 & 17805 & 28147 & 77262 & 18424 & 47.26x \\
-\texttt{scafi3/js-node} & 2633.8 & 53732 & 59681 & 108952 & 269136 & 47728 & 122.43x \\
+\texttt{fcpp/cpp-clang} & 214.9 & 271.8 & 443.1 & 452.2 & 800.7 & 393.0 & 1.00x \\
+\texttt{fcpp/cpp-gcc} & 203.1 & 267.9 & 430.4 & 460.4 & 892.7 & 395.1 & 1.01x \\
+\texttt{yaair/rust-native} & 228.7 & 339.3 & 1560.1 & 1794.6 & 6176.5 & 1060.6 & 2.70x \\
+\texttt{yaair/wasm-wasi} & 319.7 & 563.5 & 2524.4 & 2815.5 & 8741.6 & 1621.0 & 4.12x \\
+\texttt{collektive/jvm@simulation} & 632.3 & 1089.7 & 2797.8 & 3223.9 & 8730.6 & 2222.8 & 5.66x \\
+\texttt{protelis/jvm} & 718.0 & 1108.1 & 4415.7 & 7799.9 & 9027.6 & 3010.7 & 7.66x \\
+\texttt{collektive/native@simulation} & 1102.5 & 1391.2 & 4163.9 & 4882.9 & 18478 & 3565.5 & 9.07x \\
+\texttt{collektive/jvm@deployment-fast} & 639.0 & 2985.6 & 3968.2 & 4885.0 & 16400 & 3602.2 & 9.17x \\
+\texttt{collektive/jvm@low-memory-js} & 909.0 & 2351.5 & 3829.6 & 6611.4 & 11381 & 3613.3 & 9.19x \\
+\texttt{collektive/jvm@low-memory-fast} & 1217.8 & 2444.5 & 4907.1 & 7124.0 & 10371 & 4042.2 & 10.29x \\
+\texttt{phyelds/cpython@compact} & 1468.3 & 1861.1 & 4056.4 & 6508.4 & 16800 & 4137.2 & 10.53x \\
+\texttt{scafi2/jvm-scala2} & 1054.7 & 2784.6 & 4717.4 & 6751.2 & 13581 & 4176.2 & 10.63x \\
+\texttt{collektive/native@deployment-fast} & 1089.0 & 2119.6 & 4942.5 & 6280.3 & 23032 & 4400.5 & 11.20x \\
+\texttt{collektive/jvm@deployment-crypto} & 634.1 & 3586.4 & 6025.3 & 7880.6 & 20066 & 4646.9 & 11.83x \\
+\texttt{phyelds/cpython-ft@compact} & 1747.5 & 2045.3 & 4443.9 & 7272.0 & 18766 & 4647.2 & 11.83x \\
+\texttt{phyelds/cpython@debug} & 1468.6 & 2120.8 & 4404.2 & 7839.5 & 22014 & 4729.8 & 12.04x \\
+\texttt{scafi2/jvm-scala3} & 1715.0 & 2472.5 & 6616.3 & 11300 & 11794 & 5182.7 & 13.19x \\
+\texttt{phyelds/cpython-ft@debug} & 1719.4 & 2355.5 & 4882.6 & 8815.6 & 23978 & 5299.5 & 13.49x \\
+\texttt{collektive/native@low-memory-js} & 1619.1 & 2203.1 & 5568.8 & 8379.7 & 25435 & 5313.1 & 13.52x \\
+\texttt{collektive/native@deployment-crypto} & 1100.0 & 4404.3 & 8623.0 & 9316.9 & 42099 & 6964.5 & 17.72x \\
+\texttt{scafi3/native} & 415.1 & 9385.3 & 10051 & 19537 & 60014 & 8558.2 & 21.78x \\
+\texttt{collektive/native@low-memory-fast} & 2186.6 & 3794.3 & 9311.0 & 15093 & 47412 & 8881.9 & 22.60x \\
+\texttt{scafi3/jvm} & 1020.6 & 15174 & 15288 & 16712 & 53477 & 11617 & 29.56x \\
+\texttt{collektive/js-node@deployment-fast} & 4025.3 & 7182.7 & 13505 & 15026 & 42211 & 11989 & 30.51x \\
+\texttt{collektive/js-node@simulation} & 4535.8 & 6721.1 & 15000 & 17741 & 44904 & 12951 & 32.96x \\
+\texttt{collektive/js-node@low-memory-js} & 6051.6 & 7241.0 & 14901 & 18930 & 48501 & 14307 & 36.41x \\
+\texttt{phyelds/micropython@compact} & 6115.5 & 7407.4 & 15853 & 20660 & 54656 & 15198 & 38.68x \\
+\texttt{scafi2/js-scala3} & 6011.4 & 6744.0 & 16238 & 23342 & 53275 & 15227 & 38.75x \\
+\texttt{scafi2/js-scala2} & 5706.8 & 6340.8 & 17321 & 25015 & 55692 & 15425 & 39.25x \\
+\texttt{phyelds/micropython@debug} & 6410.2 & 9022.8 & 18885 & 29525 & 83870 & 19339 & 49.21x \\
+\texttt{scafi3/js-node} & 2814.9 & 56767 & 63318 & 112487 & 267238 & 49730 & 126.55x \\
+\texttt{collektive/js-node@low-memory-fast} & 20384 & 39251 & 84282 & 144825 & 428683 & 84018 & 213.81x \\
+\texttt{collektive/js-node@deployment-crypto} & 5040.7 & 153761 & 241275 & 274207 & 1469065 & 149759 & 381.10x \\
 \bottomrule
 \end{tabular}

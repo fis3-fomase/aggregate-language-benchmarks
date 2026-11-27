@@ -1,18 +1,17 @@
 {
-  "published_at": "2026-11-13T08:14:10.809710+00:00",
-  "dashboard_commit": "047c0feb7d95921b472004fa73ea81ca7d0dcc97",
+  "published_at": "2026-11-27T15:04:51.703276+00:00",
+  "dashboard_commit": "5ade4cc1d0294ef2f7ec6a37fe892bb0b81631fc",
   "inputs": [
-    "full-20261112T110231Z.jsonl",
-    "phyelds-10.0.1-reference-20261112.jsonl",
-    "phyelds-10.0.4-local-20261112.jsonl",
-    "protelis-20.1.0-local-20261113.jsonl"
+    "full-profiles-local-20261127.jsonl"
   ],
-  "records": 1296,
+  "records": 2013,
   "runs": [
-    "full-20261112T110231Z",
-    "full-20261112T153221Z",
-    "full-20261113T080437Z",
-    "phyelds-canonical-20261112T153126Z"
+    "full-20261126T145451Z",
+    "full-20261126T182351Z",
+    "full-20261126T184711Z",
+    "full-20261127T113557Z",
+    "full-20261127T115510Z",
+    "full-20261127T121400Z"
   ],
-  "measurements_sha256": "2e1fd646cbb80087dc8b3f8276a722bc8b0a20c3dedce29056812aceb14a893a"
+  "measurements_sha256": "a9ad1991158d376d4990649a53f70ead9b6b7c119950a2efab821ba684e014f9"
 }
